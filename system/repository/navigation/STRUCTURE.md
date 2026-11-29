@@ -1339,6 +1339,8 @@ ai-context/
 │   │   │       ├── 2026-09-02-harmony-v6-ui-audit-and-interaction-fix.md  V6 界面审计与交互修复
 │   │   │       └── 2026-09-02-product-v7-ui-and-profile-center.md  V7 产品界面与个人中心修订
 │   │   ├── ai-training/  AI培训项目：各单位培训场次、方案与讲后反馈
+│   │   │   ├── crrc-tangshan/  中车唐山文化品牌宣传培训的场次事实与课件案例
+│   │   │   │   └── README.md  受众、课题、课件链接、本机素材位置与各课题用的案例
 │   │   │   ├── jinan-cadre-ai/  济南市总工会干部AI培训的方案与设计反馈
 │   │   │   │   ├── proposal.md  当前对外培训方案正文
 │   │   │   │   ├── README.md  培训事实、当前设计与文件入口
