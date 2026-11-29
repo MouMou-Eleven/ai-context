@@ -8,6 +8,7 @@
 
 | 场次 | 主办方 / 受众 | 内容 | 状态 |
 |---|---|---|---|
+| 华润万象生活 · AI办公与创意应用实战 | 华润万象生活；具体参训岗位、人数、日期及时长未确认 | [课程总页](https://hv21wf9uao9.feishu.cn/wiki/PxZRw0iIWikNpckorfYcEHpqnmg)，已读AI认知、办公三件套及Word/Excel/PPT子页、办公智能体案例、秒哒与即梦等配套内容；不将课程示例当真实学员成果 | 2026-11-29本人提供4张授课现场照并授权[培训案例](https://jianwei.appmiaoda.com/works/MNETvOgnTXKxkzOlebrwag)发布；只登记现有索引，不新建目录；课程原文和练习附件未对外发布 |
 | [济南市领导干部 AI 专题培训](jinan-cadre-ai/README.md) | 济南市总工会；各区县副处级以上约 200 人 | 工具全景、提示词、六类工作场景；方案见[正文](jinan-cadre-ai/proposal.md) | 方案设计阶段，授课日期未确认 |
 | [济南市图书馆培训](jinan-city-library/README.md) | 济南市图书馆 | 秒哒网页美化、秒哒进阶、[别让 Bug 打败你](jinan-city-library/bug-repair/README.md)；[豆包工作 × WorkBuddy AI 办公实战训练营](jinan-city-library/workbuddy-camp/README.md) | AI 编程那期 2026-09-16 建委确认；训练营 2026-11 开讲，第 1—3 课已讲（建委 2026-11-21 提到），第 4 课 2026-11-23 写入飞书待看 |
 | [山东省图书馆 · WorkBuddy AI 办公实战课](shandong-library/README.md) | 山东省图书馆；馆内工作人员 | WorkBuddy AI 办公 90／180 分钟两版大纲，杨建委、江坤主讲；含山东省图书馆要的大纲格式 | 大纲已交付，授课日期待确认 |
