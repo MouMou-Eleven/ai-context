@@ -2099,7 +2099,7 @@
       "priority": 45,
       "dependencies": [
         {
-          "path": "work/domains/training/standards/provenance.md",
+          "path": "work/projects/ai-training/README.md",
           "whenAny": [],
           "intents": []
         }
@@ -4294,16 +4294,34 @@
         },
         {
           "whenAny": [
-            "岗",
-            "部门",
-            "行业",
-            "员工",
-            "集团",
-            "单位",
-            "公司"
+            "宣传岗",
+            "宣传部",
+            "宣传干事",
+            "新闻",
+            "信息联络",
+            "网评",
+            "舆情",
+            "通讯员"
           ],
           "paths": [
-            "work/domains/training/knowledge-pack/roles-and-industries.md"
+            "work/domains/training/knowledge-pack/audiences/publicity-staff.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "电力",
+            "电网",
+            "设计院",
+            "咨询院",
+            "技经",
+            "CAD",
+            "图纸",
+            "变电",
+            "电力工程",
+            "工程咨询"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/audiences/power-engineering.md"
           ]
         },
         {
@@ -4313,17 +4331,7 @@
             "说清需求"
           ],
           "paths": [
-            "work/domains/training/knowledge-pack/prompting.md"
-          ]
-        },
-        {
-          "whenAny": [
-            "Skill",
-            "skill",
-            "技能"
-          ],
-          "paths": [
-            "work/domains/training/knowledge-pack/skills.md"
+            "work/domains/training/knowledge-pack/foundations/prompting.md"
           ]
         },
         {
@@ -4334,43 +4342,135 @@
             "会干活",
             "AI时代",
             "宏观",
-            "安全使用"
+            "选工具"
           ],
           "paths": [
-            "work/domains/training/knowledge-pack/ai-landscape.md"
+            "work/domains/training/knowledge-pack/foundations/ai-landscape.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "安全",
+            "保密",
+            "涉密",
+            "脱敏",
+            "隐私",
+            "不能上传",
+            "人审"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/foundations/ai-safety.md"
           ]
         },
         {
           "whenAny": [
             "概念",
             "名词",
-            "MCP",
             "API",
             "CLI",
-            "连接器",
             "上下文",
-            "幻觉"
+            "幻觉",
+            "Harness"
           ],
           "paths": [
-            "work/domains/training/knowledge-pack/ai-concepts.md"
+            "work/domains/training/knowledge-pack/foundations/ai-concepts.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "Skill",
+            "skill",
+            "技能"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/agents/skills.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "专家",
+            "专家团",
+            "数字员工",
+            "智能体"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/agents/experts.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "连接器",
+            "MCP",
+            "企微",
+            "企业微信",
+            "个人微信",
+            "远程"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/agents/connectors-and-mcp.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "定时",
+            "自动化",
+            "定期",
+            "自动跑",
+            "到点"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/agents/scheduled-tasks.md"
           ]
         },
         {
           "whenAny": [
             "Excel",
             "excel",
-            "Word",
-            "word",
             "表格",
-            "公文",
-            "排版",
             "发票",
-            "证书",
-            "文件整理",
+            "报销",
+            "公式",
+            "VBA",
             "办公"
           ],
           "paths": [
-            "work/domains/training/knowledge-pack/office.md"
+            "work/domains/training/knowledge-pack/office/excel.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "Word",
+            "word",
+            "公文",
+            "排版",
+            "批量生成",
+            "办公"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/office/word.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "文件整理",
+            "文件夹",
+            "改名",
+            "照片"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/office/file-management.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "图表",
+            "透视",
+            "大屏",
+            "可视化",
+            "数据分析"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/office/data-visualization.md"
           ]
         },
         {
@@ -4381,7 +4481,19 @@
             "演示文稿"
           ],
           "paths": [
-            "work/domains/training/knowledge-pack/ppt.md"
+            "work/domains/training/knowledge-pack/office/ppt.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "知识库",
+            "ima",
+            "转写",
+            "录音",
+            "制度"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/office/knowledge-base.md"
           ]
         },
         {
@@ -4394,7 +4506,7 @@
             "推文"
           ],
           "paths": [
-            "work/domains/training/knowledge-pack/writing.md"
+            "work/domains/training/knowledge-pack/publicity/writing.md"
           ]
         },
         {
@@ -4406,48 +4518,43 @@
             "宣传"
           ],
           "paths": [
-            "work/domains/training/knowledge-pack/visual-design.md"
+            "work/domains/training/knowledge-pack/publicity/visual-design.md"
           ]
         },
         {
           "whenAny": [
-            "定时",
-            "智能体",
-            "专家",
-            "数字员工",
-            "工作台",
-            "自动化",
-            "远程"
-          ],
-          "paths": [
-            "work/domains/training/knowledge-pack/automation-and-agents.md"
-          ]
-        },
-        {
-          "whenAny": [
-            "知识库",
-            "ima",
             "搜索",
             "舆情",
             "公开报道",
-            "转写"
+            "信息收集"
           ],
           "paths": [
-            "work/domains/training/knowledge-pack/knowledge-base-and-search.md"
+            "work/domains/training/knowledge-pack/publicity/public-info.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "工作台",
+            "小工具",
+            "发布成链接",
+            "本机"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/building/workbench.md"
           ]
         },
         {
           "whenAny": [
             "编程",
             "秒哒",
-            "小工具",
             "网页",
             "Bug",
             "bug",
-            "报错"
+            "报错",
+            "代码"
           ],
           "paths": [
-            "work/domains/training/knowledge-pack/ai-coding.md"
+            "work/domains/training/knowledge-pack/building/ai-coding.md"
           ]
         },
         {
@@ -4456,7 +4563,7 @@
             "workbuddy"
           ],
           "paths": [
-            "work/domains/training/knowledge-pack/workbuddy-facts.md"
+            "work/domains/training/knowledge-pack/tools/workbuddy.md"
           ]
         }
       ],
@@ -4518,16 +4625,32 @@
         },
         {
           "whenAny": [
-            "岗",
-            "部门",
-            "行业",
-            "员工",
-            "集团",
-            "单位",
-            "公司"
+            "宣传岗",
+            "宣传部",
+            "宣传干事",
+            "新闻",
+            "信息联络",
+            "网评",
+            "舆情",
+            "通讯员"
           ],
           "paths": [
-            "work/domains/training/knowledge-pack/roles-and-industries.md"
+            "work/domains/training/knowledge-pack/audiences/publicity-staff.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "电力",
+            "电网",
+            "设计院",
+            "咨询院",
+            "技经",
+            "CAD",
+            "图纸",
+            "工程"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/audiences/power-engineering.md"
           ]
         },
         {
@@ -4538,6 +4661,248 @@
           ],
           "paths": [
             "personal/README.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "提示词",
+            "交代需求",
+            "说清需求"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/foundations/prompting.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "全景",
+            "通识",
+            "入门",
+            "会干活",
+            "AI时代",
+            "宏观",
+            "选工具"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/foundations/ai-landscape.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "安全",
+            "保密",
+            "涉密",
+            "脱敏",
+            "隐私",
+            "不能上传",
+            "人审"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/foundations/ai-safety.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "概念",
+            "名词",
+            "API",
+            "CLI",
+            "上下文",
+            "幻觉",
+            "Harness"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/foundations/ai-concepts.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "Skill",
+            "skill",
+            "技能"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/agents/skills.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "专家",
+            "专家团",
+            "数字员工",
+            "智能体"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/agents/experts.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "连接器",
+            "MCP",
+            "企微",
+            "企业微信",
+            "个人微信",
+            "远程"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/agents/connectors-and-mcp.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "定时",
+            "自动化",
+            "定期",
+            "自动跑",
+            "到点"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/agents/scheduled-tasks.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "Excel",
+            "excel",
+            "表格",
+            "发票",
+            "报销",
+            "公式",
+            "VBA",
+            "办公"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/office/excel.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "Word",
+            "word",
+            "公文",
+            "排版",
+            "批量生成",
+            "办公"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/office/word.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "文件整理",
+            "文件夹",
+            "改名",
+            "照片"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/office/file-management.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "图表",
+            "透视",
+            "大屏",
+            "可视化",
+            "数据分析"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/office/data-visualization.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "PPT",
+            "ppt",
+            "幻灯片",
+            "演示文稿"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/office/ppt.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "知识库",
+            "ima",
+            "转写",
+            "录音",
+            "制度"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/office/knowledge-base.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "写稿",
+            "稿件",
+            "新闻稿",
+            "通讯稿",
+            "改稿",
+            "推文"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/publicity/writing.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "海报",
+            "品牌",
+            "影像",
+            "生图",
+            "宣传"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/publicity/visual-design.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "搜索",
+            "舆情",
+            "公开报道",
+            "信息收集"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/publicity/public-info.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "工作台",
+            "小工具",
+            "发布成链接",
+            "本机"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/building/workbench.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "编程",
+            "秒哒",
+            "网页",
+            "Bug",
+            "bug",
+            "报错",
+            "代码"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/building/ai-coding.md"
+          ]
+        },
+        {
+          "whenAny": [
+            "WorkBuddy",
+            "workbuddy"
+          ],
+          "paths": [
+            "work/domains/training/knowledge-pack/tools/workbuddy.md"
           ]
         }
       ]

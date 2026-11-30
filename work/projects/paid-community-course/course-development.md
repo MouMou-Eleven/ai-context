@@ -69,7 +69,7 @@
 
 新增或修改资料时：
 
-1. 先依[培训归属与更新规则](../../domains/training/standards/provenance.md)核实是本社群资料，再将资料标题、链接、revision、核验日期与授课状态分开更新到 `course-materials-index.md`。
+1. 先依[培训归属与更新规则](../ai-training/README.md#资料归属怎么判断)核实是本社群资料，再将资料标题、链接、revision、核验日期与授课状态分开更新到 `course-materials-index.md`。
 2. 12 节课程规划和某节课的章节调整只更新 `curriculum-design.md`。
 3. 产品名、价格、周期或权益改变时先更新项目 README。
 4. 通用教学方法改变时更新 AI 培训经验文件，并新增修订记录说明原因。

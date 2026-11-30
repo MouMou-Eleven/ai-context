@@ -43,7 +43,7 @@
 
 | 编号 | 来源 | 可复用结论及边界 |
 |---|---|---|
-| T1 | [培训默认风格与高频失误](../../work/domains/training/standards/courseware-style.md)及[培训来源表](../../work/domains/training/standards/provenance.md) | 已整理多轮课堂反馈：学员视角、可朗读、每部分有知识、媒体不复读、保护编辑成果；课程系列仍按来源表区分 |
+| T1 | [培训默认风格与高频失误](../../work/domains/training/standards/courseware-style.md)及[培训来源表](../../work/domains/training/standards/README.md#方法从哪来来源表) | 已整理多轮课堂反馈：学员视角、可朗读、每部分有知识、媒体不复读、保护编辑成果；课程系列仍按来源表区分 |
 | T2 | [问题驱动技术讲解](../../work/domains/training/standards/technical-explanation.md) | 具体动作、机制与限制替代抽象话；包含外部参考提炼，不把全文称为建委逐句改稿 |
 | B1 | [当前出版规则](../../work/projects/feishu-efficient-office/writing-style-analysis.md) | 小白可操作、唯一案例主线、删同义复述、保护已接受稿；飞书功能仍需按版本核验 |
 | B2 | [第2章编辑反馈](../../work/projects/feishu-efficient-office/ch2-editor-feedback-lessons.md)与[出版验收](../../work/projects/feishu-efficient-office/publication-acceptance-checklist.md) | 实际编辑与图文要求；具体章节、专名与排版例外不提升为所有写作默认 |
@@ -60,7 +60,7 @@
 | O1 | 建委2026-08-02提供的两段短视频逐字稿；作者、原链接、日期、平台与授权未提供 | 结果与具体场景、疑问与论据的承接方式已压缩到[口语样稿](./voice-samples.md)，商业方法留M1。不能复制金句、补造画面、继承赚钱论断或声称提高完播率 |
 | O2 | 2026-07-23整理的“飞天闪客”技术科普参考；作者标注来自用户材料，原视频链接与转载授权未独立核验 | 问题、旧办法、缺口、新机制及限制的讲解方法留T2；模型参数、排行与时效事实不能直接引用 |
 | O3 | 2026-09-15核对writing-dna-skill主仓与其引用研究，版本、评分与范围见[审计记录](https://github.com/MouMou-Eleven/ai-context/blob/9f56e5d47cdf3926c2b7d17bd637ad775d5762d9/repository/revisions/2026-09-15-writing-dna-review-and-method-routing.md) | 借鉴带证据的分层提炼、样本边界与写前校准，落实为下方提炼流程；未安装Skill，不导入作者人格、固定文风或上游统计结论 |
-| O4 | 秋芝2046《手把手彻底学会 Agent Skills！【小白教程】》（B站 BV1G3FNznEiS，2026-02-02，19分19秒）；2026-11-16 客户推荐、建委认可其由浅入深讲法，AI 下载音频转写并按每4秒抽帧对照画面分析 | 同一案例逐级升级、替学员说出质疑、比喻逐项对应留T2；把看不见的过程画出来的画面手法留[培训风格·能看见](../../work/domains/training/standards/courseware-style.md#四能看见画面真实截图和可运行的案例默认)。不复制口头禅、品牌案例和作者个人表达 |
+| O4 | 秋芝2046《手把手彻底学会 Agent Skills！【小白教程】》（B站 BV1G3FNznEiS，2026-02-02，19分19秒）；2026-11-16 客户推荐、建委认可其由浅入深讲法，AI 下载音频转写并按每4秒抽帧对照画面分析 | 同一案例逐级升级、替学员说出质疑、比喻逐项对应留T2；把看不见的过程画出来的画面手法留[培训风格·能看见](../../work/domains/training/standards/courseware-style.md#三能看见画面真实截图和可运行的案例默认)。不复制口头禅、品牌案例和作者个人表达 |
 
 需要重新核对原措辞时，可查固定旧版本的[两段短视频原稿](https://github.com/MouMou-Eleven/ai-context/blob/da9d88eba870ea221043ceb8c7ea9be4ea031e62/system/expression/chinese-datasets/short-video-outcome-and-motivation/raw/two-video-transcripts.md)和[技术科普原稿](https://github.com/MouMou-Eleven/ai-context/blob/da9d88eba870ea221043ceb8c7ea9be4ea031e62/system/expression/chinese-datasets/feitian-shanke/raw/feitian-shanke-transcript.txt)。它们不作为当前默认读链，也不是本轮新核验的外部原视频来源。原稿精简不损失已提炼的专项方法，不把这些材料声明为可训练语料。
 

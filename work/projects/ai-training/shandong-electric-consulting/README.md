@@ -25,7 +25,7 @@
 
 认识会干活的 AI 与技能/专家/连接器/定时任务（10）→ 设计咨询日常工作实操：清单汇总与概算比对、设计说明编制与版本对比、规范知识库（30）→ **Skill 原理与定制（35，重点）**：用“设计说明书预检”Skill 逐级升级四版（现场跑其中两版）讲渐进式加载，再讲五步法和问答式生成 → AI + CAD 两项：AI 与 CAD 结合的三种方式（看图、读图、画图改图）+ 案例演示电气接线图 DXF → 设备材料表 Excel（25；改图签、生成示意图按建委要求删掉，时间紧）→ 数字员工（专家、专家团）与工作台、安全使用（20）。
 
-独立审稿后定的口径（AI 一侧叫“预检”不叫“校核”、专业名称怎么写、不写保证类说法）以后同类单位照用，正文在[岗位与行业场景 · 电力工程咨询](../../../domains/training/knowledge-pack/roles-and-industries.md#电力工程咨询设计技经项目管理)。
+独立审稿后定的口径（AI 一侧叫“预检”不叫“校核”、专业名称怎么写、不写保证类说法）以后同类单位照用，正文在[岗位与行业场景 · 电力工程咨询](../../../domains/training/knowledge-pack/audiences/power-engineering.md)。
 
 Skill 部分的“同一案例逐级升级、每级由一个新需求引出”借鉴自上面那条参考视频的讲法。
 
@@ -50,7 +50,7 @@ Skill 部分的“同一案例逐级升级、每级由一个新需求引出”�
 - “AI 直接在 AutoCAD 里画图”的 MCP（如 daobataotie/CAD-MCP）都没写明支持 AutoCAD 2007，方案里只写了“介绍”，要演示得在讲师电脑装较新版 AutoCAD 先彩排。
 - 材料表演示：答案和讲法见上面“课件”一节；现场电脑要先装好“主接线图材料统计”技能（素材包 02_主接线图 ③），提前开跑或只放截图。
 - 院内网络能不能 pip 安装 ezdxf、能不能用 ima 要提前问（课前技术条件的通用清单见[培训标准 · SOP](../../../domains/training/standards/README.md#从接洽到交付的sop默认)）。
-- WorkBuddy 里配置 MCP 的入口还没实测，登记在[WorkBuddy 工具事实](../../../domains/training/knowledge-pack/workbuddy-facts.md#还没核实的)。
+- WorkBuddy 里配置 MCP 的入口还没实测，登记在[WorkBuddy 工具事实](../../../domains/training/knowledge-pack/tools/workbuddy.md#还没核实的)。
 
 ## 对外培训案例
 

@@ -24,7 +24,7 @@ class AgentsRoutes(unittest.TestCase):
     def test_every_row_is_parsed(self):
         rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
         self.assertGreater(len(rows), 25)
-        self.assertIn('work/domains/training/knowledge-pack/roles-and-industries.md',
+        self.assertIn('work/domains/training/knowledge-pack/README.md',
                       next(v for k, v in rows.items() if k.startswith('写培训**课件**'))[0])
         self.assertIn('work/domains/training/README.md', next(v for k, v in rows.items() if k.startswith('写培训**课件**'))[1])
 

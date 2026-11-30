@@ -152,8 +152,8 @@ class Routes(unittest.TestCase):
             self.assertEqual(result['selectedCandidate'], 'course-number')
             self.assertTrue(result['courseSeriesUnresolved'])
             self.assertIn('work/projects/ai-training/sessions-index.md', result['read'])
-            self.assertIn('work/domains/training/standards/provenance.md', result['read'])
-            self.assertFalse(any(('/training/standards/' in path and not path.endswith('provenance.md')) or 'paid-community-course' in path for path in result['read']))
+            self.assertIn('work/projects/ai-training/README.md', result['read'])
+            self.assertFalse(any('/training/standards/' in path or 'paid-community-course' in path for path in result['read']))
 
     def test_status_query_does_not_load_training_writing_rules(self):
         result = router.resolve('会员社群课程进度', 'read')

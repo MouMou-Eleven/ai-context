@@ -1,6 +1,6 @@
 # 2026-09-01：AI 培训规则适用场景与课堂交付边界修订
 
-> 历史记录：参数解释已由[同日后续修订](./2026-09-01-training-rule-single-source-and-technical-selection.md)纠正；课程归属、进度与跨域读取已由2026-09-12的[培训归属与更新规则](../../../domains/training/standards/provenance.md)和[培训入口](../../../domains/training/README.md)替代。下文保留当时记录，不作为当前命令。
+> 历史记录：参数解释已由[同日后续修订](./2026-09-01-training-rule-single-source-and-technical-selection.md)纠正；课程归属、进度与跨域读取已由2026-09-12的[培训归属与更新规则](../../ai-training/README.md#资料归属怎么判断)和[培训入口](../../../domains/training/README.md)替代。下文保留当时记录，不作为当前命令。
 
 ## 反馈来源
 
