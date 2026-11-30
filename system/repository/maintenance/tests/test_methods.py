@@ -16,7 +16,7 @@ CATALOG = 'system/repository/navigation/routes.json'
 TECHNICAL = 'problem-driven-explanation'
 PROMOTION = 'reader-question-promotion'
 VIDEO_WORKBENCH = 'interactive-video-production-workbench'
-TRAINING_STYLE = 'work/domains/training/experience/jianwei-training-style.md'
+TRAINING_STYLE = 'work/domains/training/standards/courseware-style.md'
 BOOK_STYLE = 'work/projects/feishu-efficient-office/writing-style-analysis.md'
 
 
@@ -254,7 +254,7 @@ class MethodRegistry(unittest.TestCase):
     def test_new_method_works_by_registration_without_code_change(self):
         extra = copy.deepcopy(self.method)
         extra.update(id='new-example', label='New example', whenAll=[['对照'], ['选项']],
-                     path='work/domains/training/experience/comparison-example.md')
+                     path='work/domains/training/standards/comparison-example.md')
         self.catalog['methodRules'].append(extra)
         write_text(self.root / extra['path'], '# Example body that must not be copied into entries\n')
         self.save()

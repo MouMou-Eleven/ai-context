@@ -116,7 +116,7 @@ def enrich(root, result, scope=None):
     result['needsTaskDescription'] = selected is None and scope is None and not tokens(result['task'])
     result['readingStatus'] = 'planned-not-read'
     creative = result['intent'] in {'create', 'write'}
-    training = 'work/domains/training/experience/jianwei-training-style.md' in result['read']
+    training = 'work/domains/training/standards/courseware-style.md' in result['read']
     profile = 'general'
     if creative and training:
         profile = 'learner'

@@ -20,4 +20,4 @@
 - Skill：“宣传稿件预检”，示例新闻稿埋 11 处问题；第一版找到 7 处；补了公司品牌与稿件规范清单（按稿件类型分三份，中文稿不读对外传播）后，同一篇稿子 11 处全找到。
 - 影像：拍我AI 四段式提示词生成 5 秒厂房镜头；品牌设计：Lovart 一句话出“百年匠心”文创一套 5 张。
 
-知识点的讲法不在这里重复，见[常讲课题](../../../domains/training/topics.md)（提示词第二节、Skill 第八节）。
+知识点的讲法不在这里重复，见[培训素材包](../../../domains/training/knowledge-pack/README.md)（[提示词](../../../domains/training/knowledge-pack/prompting.md)、[Skill](../../../domains/training/knowledge-pack/skills.md)）。

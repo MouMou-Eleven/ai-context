@@ -49,7 +49,7 @@ class TitleRouting(unittest.TestCase):
         self.assertIn(SKILL, result['read'])
         self.assertIn('work/projects/paid-community-course/README.md', result['read'])
         self.assertIn('work/domains/self-media/marketing-copy/reader-question-led-promotion.md', result['read'])
-        self.assertNotIn('work/domains/training/experience/jianwei-training-style.md', result['read'])
+        self.assertNotIn('work/domains/training/standards/courseware-style.md', result['read'])
 
     def test_scope_only_article_still_discovers_and_reads_title_skill(self):
         result = router.resolve('帮我写这篇文章', 'auto', scope='work/domains/self-media/articles')

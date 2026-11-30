@@ -64,7 +64,7 @@ class DeliverableChecks(unittest.TestCase):
             self.assertEqual({x['rule'] for x in checker.check(path, 'competition')['findings']}, {'contest-review-link-target'})
 
     def test_domain_sops_keep_ownership_when_using_commercial_standards(self):
-        proposal = 'work/domains/training/experience/external-proposal-design.md'
+        proposal = 'work/domains/training/standards/proposal-and-outline.md'
         training = router.resolve('写AI培训方案给组织方，Word格式', 'create')
         self.assertEqual(training['selectedCandidate'], 'training')
         self.assertIn(proposal, training['read'])
@@ -82,12 +82,12 @@ class DeliverableChecks(unittest.TestCase):
         result = router.resolve('修改济南市总工会AI培训方案，实操先工具全景后场景', 'create')
         self.assertEqual(result['selectedCandidate'], 'external-training')
         self.assertIn('work/projects/ai-training/jinan-cadre-ai/README.md', result['read'])
-        self.assertIn('work/domains/training/experience/demo-driven-course-design.md', result['read'])
-        self.assertIn('work/domains/training/experience/external-proposal-design.md',result['read'])
+        self.assertIn('work/domains/training/standards/course-design.md', result['read'])
+        self.assertIn('work/domains/training/standards/proposal-and-outline.md',result['read'])
         self.assertEqual(checker.inspect('提示词设计与任务表达：讲解提示词构成、优化工具与效果比较。', 'external-proposal'), [])
         result = router.resolve('只查济南市总工会培训方案位置', 'read')
         self.assertIn('work/projects/ai-training/jinan-cadre-ai/README.md', result['read'])
-        self.assertNotIn('work/domains/training/experience/demo-driven-course-design.md', result['read'])
+        self.assertNotIn('work/domains/training/standards/course-design.md', result['read'])
 
     def test_external_proposal_rejected_fragments(self):
         fragments = ['以公开真实材料为基础，以可核验的工作成果为落点。',
@@ -160,11 +160,11 @@ class DeliverableChecks(unittest.TestCase):
 
     def test_proposal_routes_include_audience_and_format_methods(self):
         result = router.resolve('写AI培训方案给组织方，Word格式', 'create')
-        for name in ['work/domains/training/experience/external-proposal-design.md', 'work/domains/other/commercial/delivery-formats/gov-enterprise-word.md']:
+        for name in ['work/domains/training/standards/proposal-and-outline.md', 'work/domains/other/commercial/delivery-formats/gov-enterprise-word.md']:
             self.assertIn(name, result['read'])
         for task in ['给讲师写内部备课稿', '写内部培训方案', '只查培训方案位置']:
             result = router.resolve(task, 'read' if task.startswith('只查') else 'create')
-            self.assertNotIn('work/domains/training/experience/external-proposal-design.md',result['read'])
+            self.assertNotIn('work/domains/training/standards/proposal-and-outline.md',result['read'])
 
     def test_original_failure_excerpt_is_detected(self):
         # Actual headings/callout fragments from the 2026-09-13 draft; no model facts.
@@ -210,7 +210,7 @@ class DeliverableChecks(unittest.TestCase):
         for task in ['整理模型分享资料，讲两个小时', '写分享内容供学员阅读', '修改讲课文档']:
             result = router.resolve(task, 'create')
             self.assertEqual(result['selectedCandidate'], 'training')
-            self.assertIn('work/domains/training/experience/jianwei-training-style.md', result['read'])
+            self.assertIn('work/domains/training/standards/courseware-style.md', result['read'])
             self.assertIn('system/repository/execution-checks.md', result['read'])
 
     def test_general_delivery_checks_apply_across_domains(self):
@@ -223,7 +223,7 @@ class DeliverableChecks(unittest.TestCase):
     def test_sharing_a_post_does_not_become_classroom_creation(self):
         result = router.resolve('把分享资料写成朋友圈宣传', 'create')
         self.assertEqual(result['selectedCandidate'], 'self-media')
-        self.assertNotIn('work/domains/training/experience/jianwei-training-style.md', result['read'])
+        self.assertNotIn('work/domains/training/standards/courseware-style.md', result['read'])
 
     def test_promotion_reads_method_and_project_without_teacher_draft_rules(self):
         for task in ['给会员社群写介绍页，讲解AI编程课程有什么价值',
@@ -234,12 +234,12 @@ class DeliverableChecks(unittest.TestCase):
             self.assertEqual(result['selectedCandidate'], 'self-media', task)
             self.assertIn('work/domains/self-media/marketing-copy/reader-question-led-promotion.md', result['read'])
             self.assertIn('work/projects/paid-community-course/README.md', result['read'])
-            self.assertNotIn('work/domains/training/experience/jianwei-training-style.md', result['read'])
+            self.assertNotIn('work/domains/training/standards/courseware-style.md', result['read'])
 
     def test_teaching_promotion_as_a_subject_still_uses_training(self):
         result = router.resolve('给会员社群写一节教学课件，教大家怎样写产品介绍页', 'create')
         self.assertEqual(result['selectedCandidate'], 'community')
-        self.assertIn('work/domains/training/experience/jianwei-training-style.md', result['read'])
+        self.assertIn('work/domains/training/standards/courseware-style.md', result['read'])
 
     def test_plain_articles_and_pure_teaching_do_not_load_sales_questions(self):
         for task in ['写一篇AI自媒体科普文章', '写AI培训文给学员，纯教学不招生',

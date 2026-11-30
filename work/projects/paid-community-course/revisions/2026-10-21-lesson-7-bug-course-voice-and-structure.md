@@ -43,7 +43,7 @@
 
 第三稿（revision 46）全篇按这个逻辑改写：每段直接交代"我做了什么、结果是什么、为什么重要、跟今天的方法有什么关系"，用"首先……然后是第二级……最后是第五级"串结构；全篇标了 35 处加红必讲点，按段落读取核对红字已生效；保留建委手改的"技能"一词和对"英文界面"的加粗。
 
-仓库同时按"总—分"整理培训方法：原"飞书课堂文档可视化与口语化""备课与课件设计"两份并入[培训风格](../../../domains/training/experience/jianwei-training-style.md)总纲，总纲先讲前提再推出各部分做法；[培训方法入口](../../../domains/training/experience/README.md)改为说明各文件关系和读取顺序。
+仓库同时按"总—分"整理培训方法：原"飞书课堂文档可视化与口语化""备课与课件设计"两份并入[培训风格](../../../domains/training/standards/courseware-style.md)总纲，总纲先讲前提再推出各部分做法；[培训方法入口](../../../domains/training/standards/README.md)改为说明各文件关系和读取顺序。
 
 ## 核验记录
 
@@ -58,5 +58,5 @@
 
 ## 转为通用方法的部分
 
-- 口吻问题：已补进[培训风格](../../../domains/training/experience/jianwei-training-style.md)的对照表和高频失误表。
-- 排错课程结构：已更新[课程组织 · 故障类课程](../../../domains/training/experience/demo-driven-course-design.md#故障类课程使用证据阶梯和单一训练台)。
+- 口吻问题：已补进[培训风格](../../../domains/training/standards/courseware-style.md)的对照表和高频失误表。
+- 排错课程结构：已更新[课程组织 · 故障类课程](../../../domains/training/standards/course-design.md#故障类课程使用证据阶梯和单一训练台)。

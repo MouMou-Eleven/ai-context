@@ -37,7 +37,7 @@
 | 产品定位、课程主题、会员权益、项目运营与招生事实 | 本项目目录 | 任务明确涉及 AI 超级个体陪跑社群时 |
 | 通用自媒体标题、文章、口播、直播销售与增长经验 | [`../../domains/self-media/README.md`](../../domains/self-media/README.md) | 自媒体任务调用；需要技术解释时补相关方法，不带入其他培训项目事实 |
 | AI 讲师备课、培训课件、反馈与复盘方法 | [`../../domains/training/README.md`](../../domains/training/README.md) | 任务明确是培训交付、备课或课程复盘时 |
-| 面向学员的保姆级教程写法 | [`../../domains/training/experience/tutorial-writing.md`](../../domains/training/experience/tutorial-writing.md) | 任务明确要写学员教程时 |
+| 面向学员的保姆级教程写法 | [`../../domains/training/standards/tutorial-writing.md`](../../domains/training/standards/tutorial-writing.md) | 任务明确要写学员教程时 |
 | AI 表达基础层 | [`../../../system/expression/README.md`](../../../system/expression/README.md) | 生成、改写或润色本项目中文内容时默认调用 |
 | 建委本人的思维认知 | [`../../../brain/README.md`](../../../brain/README.md) | 任务需要解释建委个人判断时读取相关来源 |
 | 商业案例与产品价值承接 | [`../../domains/other/commercial/experience/case-result-narrative.md`](../../domains/other/commercial/experience/case-result-narrative.md) | 案例用于招生、销售、商业提案或产品价值证明时；纯教学不触发 |
@@ -97,7 +97,7 @@
 | 已明确属于社群的资料标题、飞书链接、资料/授课状态与归属依据 | [`course-materials-index.md`](./course-materials-index.md) | 先核实资料归属，再按独立状态更新；课程规划确实改变时才修改 `curriculum-design.md` |
 | 课程研发筛选原则和项目特有教学边界 | [`course-development.md`](./course-development.md) | 不在课程结构或运营文件里维护第二套方法 |
 | 招生、直播销售、私聊和运营方法 | [`operations-playbook.md`](./operations-playbook.md) | 使用前从本 README 注入当前价格、权益和产品事实 |
-| 通用 AI 培训方法 | [`../../domains/training/experience/README.md`](../../domains/training/experience/README.md) | 具体课程文件不复制另一套通用规则 |
+| 通用 AI 培训方法 | [培训标准](../../domains/training/standards/README.md) | 具体课程文件不复制另一套通用规则 |
 | 旧口径和变化原因 | [`revisions/README.md`](./revisions/README.md) 与 [`history.md`](./history.md) | 只用于追溯，不能覆盖当前活动文件 |
 
 如果同一事实需要出现在销售话术或课程说明中，可以引用，但 AI 生成内容前必须回到唯一来源核对，不能把引用位置当成新的事实维护点。
@@ -137,7 +137,7 @@
 
 ### AI 写入时自动处理
 
-- 执行[培训归属与更新规则](../../domains/training/attribution-and-updates.md)：先确认资料属于本社群，再按变化更新大纲、资料索引与授课状态。AI 自动同步相关 README、引用和方法入口，建委不需要逐个提醒。只有课程筛选原则或项目特有教学边界改变时才更新 `course-development.md`。
+- 执行[培训归属与更新规则](../../domains/training/standards/provenance.md)：先确认资料属于本社群，再按变化更新大纲、资料索引与授课状态。AI 自动同步相关 README、引用和方法入口，建委不需要逐个提醒。只有课程筛选原则或项目特有教学边界改变时才更新 `course-development.md`。
 - 后续收集自媒体账号打法、爆款脚本结构、口播模板、选题库时，更新 AI 自媒体目录；这里只保留与本社群直接相关的运营事实。
 - 如果社群定位、价格、周期、目标人群或第一季度方向发生明显变化，同步本README，并把原因与新旧差异写入 `revisions/YYYY-MM-DD-slug.md`；`history.md`只追加摘要和链接。
 - 如果调整的是社群总定位、“超级个体”的定义、长期内容方向或对外表达边界，同时更新 `positioning-and-vision.md`，不得只改某一张海报或某一篇飞书介绍页。

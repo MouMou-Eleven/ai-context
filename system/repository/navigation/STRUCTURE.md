@@ -1304,20 +1304,30 @@ ai-context/
 │   │   │       ├── README.md  口播与短视频脚本入口
 │   │   │       └── script-patterns.md  脚本结构模式
 │   │   └── training/  查备课、学员资料与复盘方法，先区分授课系列
-│   │       ├── attribution-and-updates.md  判定课程或文章归属，并同步入口和修订记录
-│   │       ├── experience/  培训经验
-│   │       │   ├── demo-driven-course-design.md  演示驱动课程设计
-│   │       │   ├── external-proposal-design.md  培训方案与课程大纲的受众、内容筛选、语言及验收
-│   │       │   ├── jianwei-training-style.md  培训风格总纲：为什么这样写、怎么讲、怎么标重点、怎么配画面
-│   │       │   ├── README.md  培训方法总览与读取顺序
-│   │       │   ├── role-specific-scenarios.md  各岗位与行业专属的AI应用场景、风险点与说法边界
-│   │       │   ├── sources.md  核对教学方法的来源、课程身份与验证范围
-│   │       │   ├── technical-explanation/  技术解释方法
-│   │       │   │   ├── problem-driven-technical-explanation.md  问题驱动的技术解释方法
-│   │       │   │   └── README.md  方法索引
-│   │       │   └── tutorial-writing.md  学员教程写法
+│   │       ├── knowledge-pack/  培训素材包：按课题分好的知识点（讲什么）
+│   │       │   ├── ai-coding.md  AI 编程做小工具：工具选择、PRD、网页常识、报错
+│   │       │   ├── ai-concepts.md  AI 概念与名词：Prompt、Skill、MCP、API、CLI 等补的是哪一环
+│   │       │   ├── ai-landscape.md  AI 通识：全景图、会干活的 AI、人该做什么、选工具、安全使用
+│   │       │   ├── automation-and-agents.md  自动化与智能体：定时任务、专家、网页工作台、本机小工具
+│   │       │   ├── knowledge-base-and-search.md  知识库按制度带条款号回答、搜索回到原始出处、定时汇总公开报道、录音转写
+│   │       │   ├── office.md  AI 办公：Excel、Word、文件整理的知识点
+│   │       │   ├── ppt.md  PPT：演讲还是实操文档、汇报 PPT、让 AI 做 PPT
+│   │       │   ├── prompting.md  提示词：八个方面的备课对照表与现在的写法
+│   │       │   ├── README.md  素材包说明：课题总表、怎么用、怎样自主补充知识点
+│   │       │   ├── roles-and-industries.md  各岗位与行业用什么例子、特有的风险与说法
+│   │       │   ├── skills.md  Skill：是什么、怎么建、怎么调用、跟提示词的区别
+│   │       │   ├── visual-design.md  宣传设计：海报、品牌、影像的课堂知识点
+│   │       │   ├── workbuddy-facts.md  WorkBuddy 按钮、入口、限制等工具事实，标版本与最后核实日期，各培训场次共用
+│   │       │   └── writing.md  一份素材出几种稿、改稿只改要改的地方、交稿前让 AI 初检、写稿规范做成技能
 │   │       ├── README.md  培训接洽、选题、大纲确认、课程开发与授课复盘的总入口
-│   │       └── topics.md  建委常讲的培训课题库与往期大纲，写大纲和方案前先读
+│   │       └── standards/  培训标准：建委怎么讲课、写课件和方案（与课题无关）
+│   │           ├── course-design.md  课程组织：一节课的内容怎么组织、演示和案例怎么备
+│   │           ├── courseware-style.md  课件风格总纲：课件是建委拿着就能讲的提纲和画面
+│   │           ├── proposal-and-outline.md  给主办方的方案：写什么、不写什么、内外稿边界和交付前怎么验收
+│   │           ├── provenance.md  培训资料的归属判定与方法来源
+│   │           ├── README.md  培训标准总览：文件关系、从接洽到交付的流程、讲完课怎样沉淀
+│   │           ├── technical-explanation.md  技术概念讲法：从问题推导概念
+│   │           └── tutorial-writing.md  面向普通学员的保姆级教程写法
 │   ├── projects/  项目与案例：这件事具体怎样了
 │   │   ├── ai-sixty-jiazi-music-ip/  三级目录：AI 六十甲子古音律与 IP 孵化
 │   │   │   ├── current-operations.md  查当前Web演示的访问和操作方式
@@ -1368,9 +1378,8 @@ ai-context/
 │   │   │   │   └── README.md  对方需求原话、方案结构、交付文件与讲前待办
 │   │   │   ├── shandong-library/  山东省图书馆WorkBuddy办公课的场次事实与大纲格式
 │   │   │   │   └── README.md  主办、受众、讲师、课程结构与交付文件
-│   │   │   ├── wanrong-commissioned/  万融委托培训的WorkBuddy企业版推广口径、植入点与触发条件
-│   │   │   │   └── README.md  触发条件、软植入原则、对外口径、企业版事实与联系人
-│   │   │   └── workbuddy-tool-facts.md  WorkBuddy 按钮、入口、限制等工具事实，标版本与最后核实日期，各培训场次共用
+│   │   │   └── wanrong-commissioned/  万融委托培训的WorkBuddy企业版推广口径、植入点与触发条件
+│   │   │       └── README.md  触发条件、软植入原则、对外口径、企业版事实与联系人
 │   │   ├── archive/  查已退出当前主线的项目，避免把旧状态当现状
 │   │   │   ├── openclaw-agent/  追溯已归档AI Agent项目的资料和决策
 │   │   │   │   └── README.md  OpenClaw Agent 历史档案

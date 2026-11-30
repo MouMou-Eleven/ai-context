@@ -35,7 +35,7 @@
 | work/domains/development/industry-cases/education/tianjin-agent-contest/platform/build-sop.md:54 | 天津大赛评审链接 | 保持原样；目前没有新的天津订单，有了再沉淀 | 红线，不动 |
 | work/domains/design/video/promo/competition/ai-code-ae-pipeline.md:104 | 只渲模板里用到的那一段 | 确认：比如 30 秒模板只用了 10 秒，就只渲那 10 秒 | 默认，补上这个例子 |
 | brain/preferences.md:29 | 讲 AI 培训的站位 | 纠正：不是从建委的长处出发，核心是让大家用 AI 的思维找解决方案，而不是传统的角度和思维 | 默认，按纠正重写 |
-| work/domains/training/experience/jianwei-training-style.md:29 | 同一条规则在培训风格里的具体做法 | 随上一条 | 默认，标题和“为什么”按纠正重写，具体做法和对照例子保留 |
+| work/domains/training/standards/jianwei-training-style.md:29 | 同一条规则在培训风格里的具体做法 | 随上一条 | 默认，标题和“为什么”按纠正重写，具体做法和对照例子保留 |
 
 ## 保留的红线（35 处）
 
@@ -67,9 +67,9 @@
 | work/domains/other/commercial/quotations/method.md:16 | - 红线：标注价格状态。 用户亲述基准、历史个案、AI建议、已确认报价、实际… | 把估价写成成交（编造事实） |
 | work/domains/other/skills/anything2explainer/README.md:5 | 许可（红线） | 违反许可 |
 | work/domains/self-media/experience/media-growth.md:24 | 把人接到下一步（红线＋默认） | 标题“红线＋默认”，红线只指下一行 |
-| work/domains/training/experience/jianwei-training-style.md:108 | 真实软件界面、按钮、路径、价格、操作结果  真实截图（红线 3：不用 AI … | 用 AI 生图仿造软件界面（编造事实） |
-| work/domains/training/experience/jianwei-training-style.md:129 | 红线 1：学员视角，不写讲师安排。 正文、标题、表头、提示框里都不出现时长（… | 内部讲师安排交给学员 |
-| work/domains/training/experience/jianwei-training-style.md:147 | 红线 2：保护建委的成果。 局部改，不整篇覆盖；必须整篇重写时，先完整备份当… | 删改建委亲手改过的成果 |
+| work/domains/training/standards/jianwei-training-style.md:108 | 真实软件界面、按钮、路径、价格、操作结果  真实截图（红线 3：不用 AI … | 用 AI 生图仿造软件界面（编造事实） |
+| work/domains/training/standards/jianwei-training-style.md:129 | 红线 1：学员视角，不写讲师安排。 正文、标题、表头、提示框里都不出现时长（… | 内部讲师安排交给学员 |
+| work/domains/training/standards/jianwei-training-style.md:147 | 红线 2：保护建委的成果。 局部改，不整篇覆盖；必须整篇重写时，先完整备份当… | 删改建委亲手改过的成果 |
 | work/projects/README.md:11 | 接手项目先核对身份（红线） | 接手错项目会改坏别人的代码和部署 |
 | work/domains/development/tools/miaoda/topics/runtime-diagnostics.md:13 | 红线：源码、检查、产物生成、部署和浏览器验收分别报告。不能把 lint 通过… | 部署进度分开报告，不把部分通过写成全部生效（虚报进度） |
 | work/domains/development/industry-cases/education/tianjin-agent-contest/platform/build-sop.md:38 | 四、验收：六个状态分开记（红线） | 把前一个状态当成后一个，就是虚报做到了哪一步 |
@@ -207,8 +207,8 @@
 | work/domains/development/tools/miaoda/topics/seo-optimization.md:135 | 红线（必须遵守）： | 提示词模板里写给秒哒等模型的“红线”字样，是提示词内容 |
 | work/domains/development/tools/miaoda/topics/uploads.md:46 | 红线： | 提示词模板里写给秒哒等模型的“红线”字样，是提示词内容 |
 | work/domains/development/tools/miaoda/topics/wechat-urlsec-verification.md:104 | 红线： | 提示词模板里写给秒哒等模型的“红线”字样，是提示词内容 |
-| work/domains/training/experience/jianwei-training-style.md:27 | 规则分级：标了红线的不能违反；其余为默认，有更好的理由可以变通，但要跟建委说… | 只是提到“红线”这个词或链接到红线小节，不是一条规则；链接已随标题更新 |
-| work/domains/training/experience/jianwei-training-style.md:84 | - 建委自己已有的标红保留，不改色、不挪位置（见第六部分红线 2）。 | 只是提到“红线”这个词或链接到红线小节，不是一条规则；链接已随标题更新 |
+| work/domains/training/standards/jianwei-training-style.md:27 | 规则分级：标了红线的不能违反；其余为默认，有更好的理由可以变通，但要跟建委说… | 只是提到“红线”这个词或链接到红线小节，不是一条规则；链接已随标题更新 |
+| work/domains/training/standards/jianwei-training-style.md:84 | - 建委自己已有的标红保留，不改色、不挪位置（见第六部分红线 2）。 | 只是提到“红线”这个词或链接到红线小节，不是一条规则；链接已随标题更新 |
 | work/domains/development/tools/miaoda/pitfalls.md:585 等 | “3. 红线：第二个应用不新建表……”及“红线段”字样 | 写给秒哒的提示词里的段落名，不是本仓库规则的级别 |
 | work/projects/feishu-efficient-office/writing-style-history.md:204 | 重复图片属于出版红线 | 《飞书高效办公》书稿的出版要求，属于项目事实，原样不动 |
 

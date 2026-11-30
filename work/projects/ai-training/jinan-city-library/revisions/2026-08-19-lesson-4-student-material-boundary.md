@@ -27,5 +27,5 @@
 ## 影响范围
 
 - 飞书第 4 课：revision 245。
-- 通用培训规则：`work/domains/training/experience/demo-driven-course-design.md`、`teaching-and-course-design.md`。
+- 通用培训规则：`work/domains/training/standards/course-design.md`、`teaching-and-course-design.md`。
 - 后续所有面向学员的课程正文，默认执行“展示负责证据，正文负责结论与复用”的边界。

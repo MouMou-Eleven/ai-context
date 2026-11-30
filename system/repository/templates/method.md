@@ -2,7 +2,7 @@
 
 **什么时候写方法**：一个做法在一次真实任务里有效，并且下次同类任务还能用。先搜仓库：已有讲同一件事的方法，就改那一处，不新建。
 
-**放哪**：对应领域的目录，例如 `work/domains/training/experience/`、`work/domains/design/video/promo/`。只在某个工具上成立的放 `tools/<工具>/`；在两个以上领域都成立的才放 `common/`。
+**放哪**：对应领域的目录，例如 `work/domains/training/standards/`、`work/domains/design/video/promo/`。只在某个工具上成立的放 `tools/<工具>/`；在两个以上领域都成立的才放 `common/`。
 
 ---
 

@@ -20,8 +20,8 @@
 
 | 你的任务 | AI 会自动读 | 重点检查 |
 |---|---|---|
-| 银行/政府/企业 AI 办公课件 | [培训风格](../../work/domains/training/experience/jianwei-training-style.md) | 学员视角、可朗读、每部分有知识、媒体不复读 |
-| 学员实操教程（手把手那种） | [教程写法](../../work/domains/training/experience/tutorial-writing.md) | 前提、操作、结果、失败分支都写清楚 |
+| 银行/政府/企业 AI 办公课件 | [课件风格](../../work/domains/training/standards/courseware-style.md) | 学员视角、可朗读、每部分有知识、媒体不复读 |
+| 学员实操教程（手把手那种） | [教程写法](../../work/domains/training/standards/tutorial-writing.md) | 前提、操作、结果、失败分支都写清楚 |
 | 公众号、朋友圈、视频脚本 | [自媒体入口](../../work/domains/self-media/README.md) | 观点有依据、结尾与目的匹配、不虚构经历 |
 | 培训方案、商业计划、比赛申报 | [对外交付语言](../../work/domains/other/commercial/experience/external-deliverable-language.md) | 目标、依据、范围、行动、资源、验收都交代清楚 |
 | 《飞书高效办公》书稿 | [出版规则](../../work/projects/feishu-efficient-office/writing-style-analysis.md) | 小白可操作、唯一案例主线、保护已接受稿 |

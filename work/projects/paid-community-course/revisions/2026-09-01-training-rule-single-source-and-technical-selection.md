@@ -45,7 +45,7 @@
 | 已发布课程最终标题、飞书链接、状态和 revision | `course-materials-index.md` |
 | 课程筛选原则和项目特有教学边界 | `course-development.md` |
 | 招生、直播、私聊和运营方法 | `operations-playbook.md`，使用前从项目 README 注入当前事实 |
-| 通用 AI 培训方法 | `work/domains/training/experience/` 对应活动文件 |
+| 通用 AI 培训方法 | `work/domains/training/standards/` 对应活动文件 |
 
 `course-development.md` 已删除重复的 12 节课标题清单。旧的第3课标题“从提示词到 Skills、MCP、CLI”不再存在于活动文件；当前已发布标题统一从课程资料索引读取，课程结构使用“Prompt、Skill、MCP、CLI、API 与 Harness”的最新内容。
 

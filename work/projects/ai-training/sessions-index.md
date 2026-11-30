@@ -25,10 +25,10 @@
 | 要找的资料 | 入口 |
 |---|---|
 | 会员社群的系统课程与配套文章 | [社群资料索引](../paid-community-course/course-materials-index.md) |
-| 新出现但还没确认归属的资料 | 登记在下面“待归属”小节，判断规则见[归属规则](../../domains/training/attribution-and-updates.md)；不要默认归入社群 |
+| 新出现但还没确认归属的资料 | 登记在下面“待归属”小节，判断规则见[归属规则](../../domains/training/standards/provenance.md)；不要默认归入社群 |
 
 ## 待归属
 
 归属还没确认的资料登记在这里（标题、链接、来源、待确认什么），确认后移到对应场次。目前没有。
 
-写新方案或大纲先看[常讲课题](../../domains/training/topics.md)，写课件按[培训入口](../../domains/training/README.md)读方法。确认课件当前内容时要实际打开飞书，旧 revision 不能代替。
+写新方案或大纲先看[培训素材包](../../domains/training/knowledge-pack/README.md)，写课件按[培训入口](../../domains/training/README.md)读方法。确认课件当前内容时要实际打开飞书，旧 revision 不能代替。

@@ -3,7 +3,7 @@
 建委到企业、机关、图书馆、夜校讲 AI 课的长期业务。每家单位或每一场培训是本目录下的一个子目录。
 
 **本目录放什么**：各场次的事实（主办方、受众、需求对接、方案、实际报价、场次安排、授课状态、讲后反馈）。
-**不放什么**：可复用的培训接洽、大纲、课件和讲法，统一在[培训与教学](../../domains/training/README.md)维护；给主办方的方案写法见[培训方案与大纲设计](../../domains/training/experience/external-proposal-design.md)。AI 培训和[会员社群](../paid-community-course/README.md)是两回事。
+**不放什么**：可复用的培训接洽、大纲、课件和讲法，统一在[培训与教学](../../domains/training/README.md)维护；给主办方的方案写法见[培训方案与大纲设计](../../domains/training/standards/proposal-and-outline.md)。AI 培训和[会员社群](../paid-community-course/README.md)是两回事。
 
 ## 各场次
 
@@ -18,18 +18,28 @@
 
 **万融委托的场次**（目前是山东电力咨询院、济南城市建设集团）写方案和课件时要软植入 WorkBuddy 企业版推广，口径见[万融委托培训](wanrong-commissioned/README.md)；其他场次不植入。新场次在 README 基本情况里写明委托方。
 
-更多已讲过但还没收进仓库的单位、按课件找资料、归属不明的资料，见[场次索引](sessions-index.md)。常讲课题见[常讲课题](../../domains/training/topics.md)。
+更多已讲过但还没收进仓库的单位、按课件找资料、归属不明的资料，见[场次索引](sessions-index.md)。每个课题讲哪些知识点、怎么讲，见[培训素材包](../../domains/training/knowledge-pack/README.md)。
 
 ## 新的一场怎么沉淀
 
-这一场的事实写在本目录：新建或更新 `<单位英文短名>/README.md`（主办方、委托方、日期、受众、时长、课题、资料链接、授课状态、讲后反馈，不知道的写"待确认"），并在上表和[场次索引](sessions-index.md)各加一行。WorkBuddy 这类工具的按钮、入口、限制写进[WorkBuddy 工具事实](workbuddy-tool-facts.md)，不写在场次里。事实之外的部分（能复用的做法改哪个方法文件、一条反馈怎么下结论）按[讲完课怎样沉淀](../../domains/training/experience/README.md#讲完课怎样沉淀)做。
+这一场的事实写在本目录：新建或更新 `<单位英文短名>/README.md`（主办方、委托方、日期、受众、时长、课题、资料链接、授课状态、讲后反馈，不知道的写"待确认"），并在上表和[场次索引](sessions-index.md)各加一行。WorkBuddy 这类工具的按钮、入口、限制写进[WorkBuddy 工具事实](../../domains/training/knowledge-pack/workbuddy-facts.md)，不写在场次里。本目录只放场次记录和简要总结，**不记知识点**：这一场讲的知识点如果是新的，按[素材包 · 怎样补充](../../domains/training/knowledge-pack/README.md#怎样补充)进培训素材包；怎么讲的新做法和一条反馈怎么下结论，按[讲完课怎样沉淀](../../domains/training/standards/README.md#讲完课怎样沉淀)做。
+
+## 讲课电脑上的准备（WorkBuddy）
+
+建委这台讲课电脑和账号上的事实。通用的工具行为（重启、删技能专家的步骤）见[WorkBuddy 工具事实](../../domains/training/knowledge-pack/workbuddy-facts.md#讲课电脑上的准备)。
+
+- 备课时为了自动截图、录屏，用调试端口启动过 WorkBuddy 的，**上课前正常重启一次**（训练营第 3 课、城建工作坊都这样做过）。
+- 演示会在建委账号里留下产物，课后可删或停用：
+  - 山东电力咨询院课件（2026-11-25）：技能、专家和概算比对工作台课后已按建委要求删掉，课件附件压缩包里留有副本。本机删干净的做法：先退出 WorkBuddy；删 `~/.workbuddy/skills/<技能名>`；专家要删 `plugins/marketplaces/my-experts/plugins/<专家名>`，再从同一 marketplace 的 `.codebuddy-plugin/marketplace.json` 和 `experts/custom/<账号>/experts.json` 里去掉这一项；重启后技能缓存会自己刷新。
+  - 训练营第 4 课（2026-11-23）：定时任务“每周一 门店销售周汇总”（开启，每周一 9:00）、技能 gongwen-paiban、已发布的差旅费计算器网站。
+  - 城建工作坊（2026-11-20）：技能“城建写稿规范”、定时任务“济南城市建设集团 每日公开报道汇总”（工作日 8:30）。
 
 ## 本目录的文件
 
 | 文件 | 内容 |
 |---|---|
 | [sessions-index.md](sessions-index.md) | 场次索引：按资料身份找课件正文、待归属资料 |
-| [workbuddy-tool-facts.md](workbuddy-tool-facts.md) | WorkBuddy 的按钮、入口、限制，标了版本和最后核实日期；各场次实测记下的工具事实都集中在这里 |
+| （已移走）WorkBuddy 工具事实 | 2026-12-01 移到[培训素材包 · WorkBuddy 工具事实](../../domains/training/knowledge-pack/workbuddy-facts.md)：按钮、入口、限制是讲课要用的工具知识，不是场次事实 |
 | 各场次子目录 | 见上面“各场次”表；万融委托的植入口径在 [wanrong-commissioned](wanrong-commissioned/README.md) |
 
 ## 网站培训案例发布

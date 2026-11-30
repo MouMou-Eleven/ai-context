@@ -24,7 +24,7 @@ class AgentsRoutes(unittest.TestCase):
     def test_every_row_is_parsed(self):
         rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
         self.assertGreater(len(rows), 25)
-        self.assertIn('work/domains/training/experience/role-specific-scenarios.md',
+        self.assertIn('work/domains/training/knowledge-pack/roles-and-industries.md',
                       next(v for k, v in rows.items() if k.startswith('写培训**课件**'))[0])
         self.assertIn('work/domains/training/README.md', next(v for k, v in rows.items() if k.startswith('写培训**课件**'))[1])
 
@@ -50,8 +50,8 @@ class AgentsRoutes(unittest.TestCase):
 
     def test_file_added_to_agents_but_not_routes_is_blocked(self):
         extra = '[审美标尺](work/domains/design/common/design-principles/taste-benchmarks.md)'
-        errors = self.drift(edit_agents=lambda t: t.replace('| [教程写法](work/domains/training/experience/tutorial-writing.md)',
-                                                          '| ' + extra + ' + [教程写法](work/domains/training/experience/tutorial-writing.md)', 1))
+        errors = self.drift(edit_agents=lambda t: t.replace('| [教程写法](work/domains/training/standards/tutorial-writing.md)',
+                                                          '| ' + extra + ' + [教程写法](work/domains/training/standards/tutorial-writing.md)', 1))
         self.assertTrue(any('taste-benchmarks.md' in e and '读不到' in e for e in errors))
 
     def test_renamed_row_leaves_stale_example(self):

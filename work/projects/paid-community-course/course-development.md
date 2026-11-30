@@ -12,7 +12,7 @@
 | 当前产品名、价格、周期、权益和总定位 | [`README.md`](./README.md) 的“当前确认事实” |
 | 第一季度完整课程结构和每节课内容 | [`curriculum-design.md`](./curriculum-design.md) |
 | 已确认社群资料的标题、链接、revision与独立状态 | [`course-materials-index.md`](./course-materials-index.md) |
-| 通用课堂设计、技术解释和教程写法 | [`../../experience/README.md`](../../domains/training/experience/README.md) |
+| 通用课堂设计、技术解释和教程写法 | [`../../experience/README.md`](../../domains/training/standards/README.md) |
 | 招生、直播销售、私聊和运营 | [`operations-playbook.md`](./operations-playbook.md) |
 | 历史口径和修订原因 | [`revisions/README.md`](./revisions/README.md) 与 [`history.md`](./history.md) |
 
@@ -59,7 +59,7 @@
 
 ## 课堂交付边界
 
-本项目遵循 [`../../experience/README.md`](../../domains/training/experience/README.md) 和 [`../../experience/jianwei-training-style.md`](../../domains/training/experience/jianwei-training-style.md) 的通用培训方法（课堂主文档的媒体和编辑保护也在培训风格里）。本文件只记录会员社群的项目事实、课程规划和项目特有边界，不复制通用规则。
+本项目遵循[培训标准](../../domains/training/standards/README.md)和[课件风格](../../domains/training/standards/courseware-style.md)的通用培训方法（课堂主文档的媒体和编辑保护也在课件风格里），各课题的知识点以[培训素材包](../../domains/training/knowledge-pack/README.md)为准。本文件只记录会员社群的项目事实、课程规划和项目特有边界，不复制通用规则。
 
 单节时长、章节顺序和具体交付形式服从建委当次任务要求，仓库不固定 90 分钟或 120 分钟模板。
 
@@ -69,7 +69,7 @@
 
 新增或修改资料时：
 
-1. 先依[培训归属与更新规则](../../domains/training/attribution-and-updates.md)核实是本社群资料，再将资料标题、链接、revision、核验日期与授课状态分开更新到 `course-materials-index.md`。
+1. 先依[培训归属与更新规则](../../domains/training/standards/provenance.md)核实是本社群资料，再将资料标题、链接、revision、核验日期与授课状态分开更新到 `course-materials-index.md`。
 2. 12 节课程规划和某节课的章节调整只更新 `curriculum-design.md`。
 3. 产品名、价格、周期或权益改变时先更新项目 README。
 4. 通用教学方法改变时更新 AI 培训经验文件，并新增修订记录说明原因。

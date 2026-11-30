@@ -18,10 +18,10 @@
 
 | 任务 | 必读 |
 |---|---|
-| 准备演讲 / 对外分享 / 主题分享（台下是听众，没有评委） | [培训入口](work/domains/training/README.md) + [演讲与分享方法](work/domains/training/experience/demo-driven-course-design.md#演讲与对外分享问题含义现实事例可灵活) + [口语样稿](system/expression/voice-samples.md) |
-| 写培训**课件** / 分享资料 / 课堂文档（讲什么、怎么讲） | [培训入口](work/domains/training/README.md) → [培训风格](work/domains/training/experience/jianwei-training-style.md) + [口语样稿](system/expression/voice-samples.md) + [课程组织](work/domains/training/experience/demo-driven-course-design.md)；讲提示词加读[常讲课题](work/domains/training/topics.md)第二节，培训对象是具体岗位加读[岗位与行业场景](work/domains/training/experience/role-specific-scenarios.md) |
-| 写培训**方案 / 大纲**（给主办方） | [常讲课题](work/domains/training/topics.md) + [对外方案写法](work/domains/training/experience/external-proposal-design.md) + [岗位与行业场景](work/domains/training/experience/role-specific-scenarios.md)（有对应岗位时） + [内外稿边界](work/domains/other/commercial/experience/external-deliverable-language.md)；Word 加读[政企排版](work/domains/other/commercial/delivery-formats/gov-enterprise-word.md)；含讲师介绍加读[个人信息](personal/README.md) |
-| 写实操教程、保姆级教程（不管讲什么主题） | [教程写法](work/domains/training/experience/tutorial-writing.md) + 主题所在领域的方法 |
+| 准备演讲 / 对外分享 / 主题分享（台下是听众，没有评委） | [培训入口](work/domains/training/README.md) + [演讲与分享方法](work/domains/training/standards/course-design.md#演讲与对外分享问题含义现实事例可灵活) + [口语样稿](system/expression/voice-samples.md) |
+| 写培训**课件** / 分享资料 / 课堂文档（讲什么、怎么讲） | [培训入口](work/domains/training/README.md) → [课件风格](work/domains/training/standards/courseware-style.md) + [口语样稿](system/expression/voice-samples.md) + [课程组织](work/domains/training/standards/course-design.md) + [素材包说明](work/domains/training/knowledge-pack/README.md)，再读这节课讲到的每个课题文件（提示词、Skill、办公、PPT……）；培训对象是具体岗位加读[岗位与行业场景](work/domains/training/knowledge-pack/roles-and-industries.md) |
+| 写培训**方案 / 大纲**（给主办方） | [素材包说明](work/domains/training/knowledge-pack/README.md)（选课题，再读选中的课题文件挑知识点） + [对外方案写法](work/domains/training/standards/proposal-and-outline.md) + [岗位与行业场景](work/domains/training/knowledge-pack/roles-and-industries.md)（有对应岗位时） + [内外稿边界](work/domains/other/commercial/experience/external-deliverable-language.md)；Word 加读[政企排版](work/domains/other/commercial/delivery-formats/gov-enterprise-word.md)；含讲师介绍加读[个人信息](personal/README.md) |
+| 写实操教程、保姆级教程（不管讲什么主题） | [教程写法](work/domains/training/standards/tutorial-writing.md) + 主题所在领域的方法 |
 | 写这个仓库本身：个人或企业知识库、数字分身怎么搭、怎么演进（文章、分享、介绍都算） | 按成品类型读上下行；仓库的事实只从[仓库重大变化](system/repository/revisions/README.md)、[历次升级](system/repository/usage-log.md#历次升级)和 `git log` 取，日期、文件数、哪一轮被推翻都要对着提交记录核对，不凭记忆写 |
 | 公众号 / 图文文章 | [自媒体入口](work/domains/self-media/README.md) → [文章](work/domains/self-media/articles/README.md) + [标题](work/domains/self-media/titles/README.md) |
 | 宣传、招生、产品介绍、报名页 | [宣传写法](work/domains/self-media/marketing-copy/reader-question-led-promotion.md) + [口语样稿](system/expression/voice-samples.md) + 对应项目的事实；要发到已有网站或后台（荣誉、案例、文章）时，同时按“其他网站”行读影响面一节，先找同栏目已发的一条当参照 |
@@ -66,7 +66,7 @@
 | 培训宣传文章（有干货也要招生） | 自媒体宣传写法 | 培训：干货内容和课题；项目：课程事实、权益 |
 | 培训方案（给主办方） | 培训：接洽、方案与课程设计 | 商业化只提供通用内外稿和文书标准；场次记录提供受众、时长 |
 | 培训课件里需要演示视频或做个小工具 | 培训：课件 | 设计或开发：制作方法（只用在那一段） |
-| 自媒体内容讲 AI 技术 | 自媒体 | 培训：[技术概念讲法](work/domains/training/experience/technical-explanation/problem-driven-technical-explanation.md) |
+| 自媒体内容讲 AI 技术 | 自媒体 | 培训：[技术概念讲法](work/domains/training/standards/technical-explanation.md) |
 | 秒哒开发项目（如言剪） | 秒哒流程 | 项目：当前进度和要求；通用开发经验：测试、UI、后端 |
 | 培训＋自媒体＋商业化一起（比如一场付费公开课的招生文章） | 自媒体宣传写法 | 培训：课程讲什么；商业化：[对外表达不假大空](work/domains/other/commercial/experience/external-deliverable-language.md)；项目：价格与权益 |
 

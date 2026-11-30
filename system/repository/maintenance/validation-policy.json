@@ -66,7 +66,7 @@
     "work/domains/development/experience",
     "work/domains/other/skills",
     "work/projects",
-    "work/domains/training/experience",
+    "work/domains/training/standards",
     "work/domains/design/video/common/ai-generation/seedance",
     "work/domains/self-media/titles",
     "work/domains/self-media/articles",
@@ -124,7 +124,7 @@
       "work/projects/paid-community-course/README.md",
       "work/projects/ai-training/sessions-index.md",
       "work/domains/design/video/education/README.md",
-      "work/domains/training/topics.md",
+      "work/domains/training/knowledge-pack/README.md",
       "system/expression/voice-samples.md"
     ],
     "work/domains/design/video/education/README.md": [
@@ -137,9 +137,9 @@
       "system/expression/README.md",
       "system/repository/ingestion-workflow.md",
       "system/expression/voice-samples.md",
-      "work/domains/training/topics.md"
+      "work/domains/training/knowledge-pack/README.md"
     ],
-    "work/domains/training/experience/jianwei-training-style.md": [
+    "work/domains/training/standards/courseware-style.md": [
       "system/repository/execution-checks.md"
     ],
     "system/repository/execution-checks.md": [
@@ -190,7 +190,7 @@
     "work/domains/other/commercial/quotations/method.md": 1,
     "work/domains/other/skills/anything2explainer/README.md": 1,
     "work/domains/self-media/experience/media-growth.md": 2,
-    "work/domains/training/experience/jianwei-training-style.md": 4,
+    "work/domains/training/standards/courseware-style.md": 4,
     "work/projects/README.md": 2
   }
 }

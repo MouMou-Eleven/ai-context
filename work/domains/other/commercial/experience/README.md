@@ -2,7 +2,7 @@
 
 > 这里记录建委确认可跨行业复用的内容经营与正式商业交付经验。每项经验必须能直接转化为分析、写作、测试、承接、审核或交付动作。
 
-对外材料先读取[内外稿边界](external-deliverable-language.md)；培训方案进入[培训领域](../../../training/experience/external-proposal-design.md)，文件排版再选择[交付格式](../delivery-formats/README.md)。两者分开验收，不能只检查敏感词。
+对外材料先读取[内外稿边界](external-deliverable-language.md)；培训方案进入[培训领域](../../../training/standards/proposal-and-outline.md)，文件排版再选择[交付格式](../delivery-formats/README.md)。两者分开验收，不能只检查敏感词。
 
 ## 当前经验
 

@@ -22,8 +22,8 @@ class RealTasks(unittest.TestCase):
 
     def test_bank_office_courseware(self):
         read = self.reads('帮我写一份给银行员工的AI办公培训课件，3小时')
-        for path in [TR + 'experience/jianwei-training-style.md', VOICE,
-                     TR + 'experience/demo-driven-course-design.md', TR + 'topics.md']:
+        for path in [TR + 'standards/courseware-style.md', VOICE,
+                     TR + 'standards/course-design.md', TR + 'knowledge-pack/README.md']:
             self.assertIn(path, read)
 
     def test_prepare_next_lesson_reads_training_style(self):
@@ -31,23 +31,23 @@ class RealTasks(unittest.TestCase):
         for task in ['给我准备一节AI办公课，素材你来做，要真实操作截图',
                      '帮我做WorkBuddy训练营第3课']:
             read = self.reads(task)
-            self.assertIn(TR + 'experience/jianwei-training-style.md', read, task)
-            self.assertIn(TR + 'experience/demo-driven-course-design.md', read, task)
+            self.assertIn(TR + 'standards/courseware-style.md', read, task)
+            self.assertIn(TR + 'standards/course-design.md', read, task)
         camp = router.resolve('帮我做WorkBuddy训练营第3课', 'auto')
         self.assertEqual(camp['selectedCandidate'], 'workbuddy-camp')
 
     def test_training_promotion_article_combines_domains(self):
         read = self.reads('写一篇公众号文章，宣传我下个月的AI培训，既要有干货又要招生')
         self.assertIn('work/domains/self-media/marketing-copy/reader-question-led-promotion.md', read)
-        self.assertIn(TR + 'topics.md', read)
+        self.assertIn(TR + 'knowledge-pack/README.md', read)
         self.assertIn(VOICE, read)
 
     def test_training_proposal_is_creation_and_reads_proposal_method(self):
         result = router.resolve('给济南某企业出一份AI培训方案', 'auto')
         self.assertEqual(result['intent'], 'create')
-        self.assertIn(TR + 'experience/external-proposal-design.md', result['read'])
+        self.assertIn(TR + 'standards/proposal-and-outline.md', result['read'])
         self.assertIn(CM + 'experience/external-deliverable-language.md', result['read'])
-        self.assertIn(TR + 'topics.md', result['read'])
+        self.assertIn(TR + 'knowledge-pack/README.md', result['read'])
 
     def test_miaoda_payment_reads_workflow_and_topic(self):
         read = self.reads('用秒哒做一个带支付的小程序')
@@ -86,7 +86,7 @@ class RealTasks(unittest.TestCase):
             result = router.resolve(task, 'create')
             self.assertEqual(result['selectedCandidate'], 'ppt', task)
             self.assertIn('work/domains/design/graphic/ppt/ai-assisted-design/workflow.md', result['read'], task)
-            self.assertNotIn(TR + 'experience/jianwei-training-style.md', result['read'], task)
+            self.assertNotIn(TR + 'standards/courseware-style.md', result['read'], task)
         self.assertEqual(router.resolve('帮我写一份给银行员工的AI办公培训课件', 'create')['selectedCandidate'], 'training')
 
     def test_roadshow_is_commercial_and_speech_is_training(self):
@@ -181,7 +181,7 @@ class RealTasks(unittest.TestCase):
         self.assertIn('work/domains/design/graphic/ppt/ai-assisted-design/layout-and-pagination.md', router.resolve('做一份公司介绍PPT', 'create')['read'])
 
     def test_tutorial_and_article_genres_load_writing_methods_for_any_topic(self):
-        self.assertIn(TR + 'experience/tutorial-writing.md', self.reads('把PPT设计流程写成保姆级教程'))
+        self.assertIn(TR + 'standards/tutorial-writing.md', self.reads('把PPT设计流程写成保姆级教程'))
         self.assertIn('work/domains/self-media/articles/README.md', router.resolve('写一篇公众号文章介绍我的AI做PPT方法', 'create')['read'])
 
     def test_expression_source_anchors_resolve(self):

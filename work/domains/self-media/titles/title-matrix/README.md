@@ -34,7 +34,7 @@
 
 ## 与现有经验怎样配合
 
-[文章与图文](../../articles/README.md)负责正文结构；[读者问题宣传](../../marketing-copy/reader-question-led-promotion.md)负责真实购买问题及回答顺序；[技术解释](../../../training/experience/technical-explanation/problem-driven-technical-explanation.md)负责概念理解。本Skill只接标题／开头工作，不能倒过来为了标题编正文事实或把所有小标题改成营销钩子。项目价格、权益、课程归属仍回项目核对。
+[文章与图文](../../articles/README.md)负责正文结构；[读者问题宣传](../../marketing-copy/reader-question-led-promotion.md)负责真实购买问题及回答顺序；[技术解释](../../../training/standards/technical-explanation.md)负责概念理解。本Skill只接标题／开头工作，不能倒过来为了标题编正文事实或把所有小标题改成营销钩子。项目价格、权益、课程归属仍回项目核对。
 
 本仓事实、专业用途、用户保留边界与[表达规则](../../../../../system/expression/README.md)优先。上游快照原样保留，但以下表述不直接升级为本仓硬规则：
 

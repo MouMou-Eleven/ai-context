@@ -90,10 +90,10 @@
 | 百度秒嗒平台 | SEO、关键词 | 创作/修改/沉淀 | [正文](../../../work/domains/development/tools/miaoda/topics/seo-optimization.md) |
 | 百度秒嗒平台 | 备案、整改 | 创作/修改/沉淀 | [正文](../../../work/domains/development/tools/miaoda/topics/content-rectification.md) |
 | 百度秒嗒平台 | Skill、CLI、外部调用、附件、代码仓库、直接查看、直接读取 | 按所查问题 | [正文](../../../work/domains/development/tools/miaoda/development/skill-as-callable.md) |
-| 培训备课与复盘（先核对归属） | 本类任务 | 创作/修改/沉淀 | [正文](../../../work/domains/training/experience/README.md) |
-| 培训备课与复盘（先核对归属） | 本类任务 | 创作/修改/沉淀 | [正文](../../../work/domains/training/experience/jianwei-training-style.md) |
-| 培训备课与复盘（先核对归属） | 实操、教程、跟做、操作步骤；排除：宣传、朋友圈、招生、只查、查询位置 | 创作/修改/沉淀 | [正文](../../../work/domains/training/experience/tutorial-writing.md) |
-| 培训备课与复盘（先核对归属） | 课程结构、课程大纲、演示、场景实操；排除：宣传、朋友圈、招生、只查、查询位置 | 创作/修改/沉淀 | [正文](../../../work/domains/training/experience/demo-driven-course-design.md) |
+| 培训备课与复盘（先核对归属） | 本类任务 | 创作/修改/沉淀 | [正文](../../../work/domains/training/standards/README.md) |
+| 培训备课与复盘（先核对归属） | 本类任务 | 创作/修改/沉淀 | [正文](../../../work/domains/training/standards/courseware-style.md) |
+| 培训备课与复盘（先核对归属） | 实操、教程、跟做、操作步骤；排除：宣传、朋友圈、招生、只查、查询位置 | 创作/修改/沉淀 | [正文](../../../work/domains/training/standards/tutorial-writing.md) |
+| 培训备课与复盘（先核对归属） | 课程结构、课程大纲、演示、场景实操；排除：宣传、朋友圈、招生、只查、查询位置 | 创作/修改/沉淀 | [正文](../../../work/domains/training/standards/course-design.md) |
 | 培训备课与复盘（先核对归属） | 本类任务；排除：社群、会员 | 按所查问题 | [正文](../../../work/projects/ai-training/README.md) |
 | 自媒体、个人IP与渠道表达 | 朋友圈、个人IP、个人 IP、建委口吻、我的口吻 | 创作/修改/沉淀 | [正文](../../expression/README.md) |
 | 自媒体、个人IP与渠道表达 | 公众号、图文、长文、文章 | 创作/修改/沉淀 | [正文](../../../work/domains/self-media/articles/README.md) |
@@ -127,15 +127,15 @@
 
 | 需要解决什么 | 方法正文 | 不适用／保留边界 | 成品怎样检查 |
 |---|---|---|---|
-| 准备演讲或对外分享时主动读取课程组织中的三层结构，评估是否适合围绕真实问题讲清观点、现实意义与事例；读取不等于强制采用 | [演讲分享：问题—含义—现实事例](../../../work/domains/training/experience/demo-driven-course-design.md) | 实操步骤、礼仪串词、纯查询与逐字保护不套用；商业路演与销售由原领域主导；缺乏适配问题或事例时换结构 | 问题得到回答，含义具体且与听众有关，事例支持同一判断并核验来源；假设示例不冒充实绩，同一段不拼接多套主线；交付说明采用或跳过理由 |
+| 准备演讲或对外分享时主动读取课程组织中的三层结构，评估是否适合围绕真实问题讲清观点、现实意义与事例；读取不等于强制采用 | [演讲分享：问题—含义—现实事例](../../../work/domains/training/standards/course-design.md) | 实操步骤、礼仪串词、纯查询与逐字保护不套用；商业路演与销售由原领域主导；缺乏适配问题或事例时换结构 | 问题得到回答，含义具体且与听众有关，事例支持同一判断并核验来源；假设示例不冒充实绩，同一段不拼接多套主线；交付说明采用或跳过理由 |
 | 微课需要按教学设计、逐字稿、音频或混合素材组织分镜、参考图、提示词、状态与返工时 | [微课交互式制作工作台](../../../work/domains/design/video/education/interactive-production-workbench.md) | 不适用于创赛宣传片、企业宣传片、普通视频或故事影片；简单微课可用短分镜表，最终成片及多人协作另行验收；精品课录课用的录制剪辑工作台不走本方法，按精品课逐页录制操作稿 | 检查输入素材与画面逐项对应、提示词复制、图片路径、单元锚点、状态反馈和窄屏布局；有音频时再测试时间码与播放，网页打开不能替代交互与成片验收 |
 | 加功能、改功能、加一种类型或页面，修改多处使用的功能，或新旧行为、样式不一致时 | [加功能、改功能的影响面与同级样式](../../../work/domains/development/experience/delivery-and-testing.md) | 查过没有别处共用的单处文字或样式修改，或只查询资料的位置 | 新界面与同级参照并排对比；影响面清单逐行用同一条记录实走（后台、列表、全部、详情、搜索、标签、权限、导出）；换一个新名字复验 |
 | 页面改版、组件选择、响应式适配、编辑器交互或需要判断界面设计质量时 | [前端 UI 质量标准](../../../work/domains/development/experience/frontend-ui-quality-standards.md) | 纯后端、数据库迁移、命令行脚本或无界面任务 | 读方法正文与目标项目 README；检查 1920/1024/768/390/360 布局；验证加载、失败、触控和键盘状态 |
-| 非技术读者需要理解概念、机制或技术差别，不能只背定义时；主题可以来自提示，也可以来自AI读到的材料 | [从问题推导概念](../../../work/domains/training/experience/technical-explanation/problem-driven-technical-explanation.md) | 纯查询、术语速查、直接操作、已接受稿逐字保护时不展开推导；出版只借解释逻辑，保留出版书面语与编辑规则 | 读者能说出原问题、关键变化及使用判断；不虚构历史发展、事实或作者经历，不混入讲师指令 |
+| 非技术读者需要理解概念、机制或技术差别，不能只背定义时；主题可以来自提示，也可以来自AI读到的材料 | [从问题推导概念](../../../work/domains/training/standards/technical-explanation.md) | 纯查询、术语速查、直接操作、已接受稿逐字保护时不展开推导；出版只借解释逻辑，保留出版书面语与编辑规则 | 读者能说出原问题、关键变化及使用判断；不虚构历史发展、事实或作者经历，不混入讲师指令 |
 | 产品介绍、报名页或购买顾虑说明，需要把整体内容、当前内容和真实价值讲清时 | [用读者问题组织宣传](../../../work/domains/self-media/marketing-copy/reader-question-led-promotion.md) | 纯教学、普通科普、内部复盘不套招生问答；具体价格、权益与已发布状态回项目核对 | 每问影响读者理解或决定；答案直接回应，后一问承接前一答；不是只增加问号 |
-| 培训业务需要向主办方提交方案、课程大纲与培训提案时 | [培训方案与课程大纲](../../../work/domains/training/experience/external-proposal-design.md) | 课堂课件、讲师备课、教程、研究报告和合同不按方案删去其必要信息 | 逐段确认内容、场景和价值；移出提示词、操作路径、内部分工、核验过程与免责话语；检查实际DOCX和来源留存 |
+| 培训业务需要向主办方提交方案、课程大纲与培训提案时 | [培训方案与课程大纲](../../../work/domains/training/standards/proposal-and-outline.md) | 课堂课件、讲师备课、教程、研究报告和合同不按方案删去其必要信息 | 逐段确认内容、场景和价值；移出提示词、操作路径、内部分工、核验过程与免责话语；检查实际DOCX和来源留存 |
 | 政府与企业的培训方案、课程纲要或商业项目方案需要Word排版时 | [政企Word方案排版](../../../work/domains/other/commercial/delivery-formats/gov-enterprise-word.md) | 法定公文、合同、指定标书模板、画册及其他用户明确视觉要求 | 主副标题居中、深蓝层级、宋体正文、首行缩进；按参考渲染逐页查看，不把参考内容当项目事实 |
-| 面向跨岗位学员设计AI工具全景与工作场景实操课程时 | [工具全景到工作场景](../../../work/domains/training/experience/demo-driven-course-design.md) | 单工具进阶课不强制全景；事实查询不读课程方法；方案不含讲师脚本 | 类别帮助选择，提示词连接任务，场景说明熟悉工作与可见成果；本地存储与模型处理分别核对 |
+| 面向跨岗位学员设计AI工具全景与工作场景实操课程时 | [工具全景到工作场景](../../../work/domains/training/standards/course-design.md) | 单工具进阶课不强制全景；事实查询不读课程方法；方案不含讲师脚本 | 类别帮助选择，提示词连接任务，场景说明熟悉工作与可见成果；本地存储与模型处理分别核对 |
 | 接到任何创赛宣传片任务：弄清交付范围，读文稿和素材建立原句、画面、素材对应，按指向性给每个画面选做法时 | [创赛宣传片基础](../../../work/domains/design/video/promo/competition/competition-promo-basics.md) | 不用于教师微课；不固定所有视频的叙事顺序、设备、蓝色背景或镜头数量，按具体场景借鉴 | 核对文稿每个信息点都有画面、证据镜头和概念镜头不混用、每个画面的做法按指向性选定 |
 | 创赛片里要用AI视频生成片头、片尾、背景、过渡或缺口画面，写或改Seedance提示词、参考图、照片动态化时 | [创赛片AI生视频方法](../../../work/domains/design/video/promo/competition/ai-video-generation.md) | 不用于教师微课；不固定所有视频的叙事顺序、设备、蓝色背景或镜头数量，按具体场景借鉴 | 提示词只引用实际上传素材；片头落版、运镜、光线和多轮调校在生成结果里逐段核对 |
 | AI要在After Effects里读工程、改模板、做动画或包装、渲染出片时，不管片型（MG、自媒体、特效包装、企业片、创赛片） | [AI与AE协作（两个AE MCP）](../../../work/domains/design/video/common/ae/ai-ae-collaboration.md) | 只写AE风格的视频提示词，或只用Remotion、Python代码做动画不碰AE时；片型自己的版面和设计规则仍读片型目录 | 交付前检查表填实测值：用了哪个MCP的哪些工具、命令行脚本几次及原因、两个MCP版本、ae_proof结果；成片按出片检查的通用验收表查黑帧频闪接缝 |

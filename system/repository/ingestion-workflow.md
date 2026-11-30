@@ -19,7 +19,7 @@
 | "记一下""这个要记住" | 按第一步判断属于哪类，写进对应位置 |
 | 什么都没说，但对话里纠正了 AI、表达了观点或偏好 | 见下面"建委大脑自动提炼" |
 
-写完后用几句话告诉建委：**这次拆成了几样，每样放到了哪个文件的哪一节，哪些没写以及为什么。**例如："事实写进了 `ai-training/jinan-cadre-ai/README.md` 的讲后反馈；'先演示再讲原理'这条做法改进了 `training/experience/demo-driven-course-design.md` 第三节；学员名单只跟这一场有关，没写。"
+写完后用几句话告诉建委：**这次拆成了几样，每样放到了哪个文件的哪一节，哪些没写以及为什么。**例如："事实写进了 `ai-training/jinan-cadre-ai/README.md` 的讲后反馈；'先演示再讲原理'这条做法改进了 `training/standards/course-design.md` 第四节；学员名单只跟这一场有关，没写。"
 
 ### 建委大脑自动提炼
 
@@ -65,7 +65,7 @@
 | 通用中文表达问题 | `system/expression/corrections.md` | 跨场景反复出现的病句 |
 | 电脑、网络、本机工具 | `system/environment/` | 代理端口、软件路径 |
 
-一件事常常两样都有。比如一次培训复盘，场次事实写进 `work/projects/ai-training/<场次>/`，能复用的做法写进 `training/experience/`，两边互相链接，不要复制正文。
+一件事常常两样都有。比如一次培训复盘，场次事实写进 `work/projects/ai-training/<场次>/`，能复用的做法写进 `training/standards/`（怎么讲课）或 `training/knowledge-pack/`（讲什么知识点），两边互相链接，不要复制正文。
 
 ### 先按业务确定归属（默认）
 
@@ -116,7 +116,7 @@
 | 视频单（宣传片、微课、故事片、漫剧、MG、自媒体短视频） | 案例里 | `design/video/<片型>/` | 按下方[视频经验写到哪一层](#视频经验写到哪一层默认)分到四层：设计原则、视频通用、制作方法（Seedance / 代码 / AE）、片型或比赛 |
 | 用秒哒开发 | 长期的建项目；一次性的写进案例 | 项目目录，或 `development/tools/miaoda/topics/` | 秒哒特有的改 `tools/miaoda/`；所有 AI 编程都成立的改 `development/experience/` |
 | 用其他工具开发 | 同上 | 项目目录 | `development/experience/`，工具特有的改 `tools/<工具>/`（新工具要先问建委） |
-| 一场培训 | `projects/ai-training/<场次>/README.md`，并在 [sessions-index.md](../../work/projects/ai-training/sessions-index.md) 登记 | 同一个 README 里写讲后反馈 | 接洽、方案、大纲、课件与授课SOP均改 `training/experience/`；跨领域文书、报价、表达标准引用 `other/commercial/`；新课题补 `training/topics.md` |
+| 一场培训 | `projects/ai-training/<场次>/README.md`，并在 [sessions-index.md](../../work/projects/ai-training/sessions-index.md) 登记 | 同一个 README 里写讲后反馈 | 接洽、方案、大纲、课件与授课SOP均改 `training/standards/`；跨领域文书、报价、表达标准引用 `other/commercial/`；新知识点按[素材包说明](../../work/domains/training/knowledge-pack/README.md#怎样补充)补进 `training/knowledge-pack/` 对应主题 |
 | 一篇文章、一条宣传 | 不单独记，除非建委要求 | 不建 | 写法改 `self-media/` 对应类别；建委认可的口语原文补 `voice-samples.md` |
 | 一份商业方案、比赛申报 | 案例里 | `other/commercial/` 下对应方法旁边 | `other/commercial/experience/` |
 | 一个新比赛（任何赛事的全包） | 该比赛的作品案例 | 该比赛文件夹 | 见下方“比赛怎么沉淀” |

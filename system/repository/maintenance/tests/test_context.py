@@ -85,11 +85,11 @@ class Routes(unittest.TestCase):
         result = router.resolve('给济南市图书馆写课件解释API概念', 'create')
         self.assertEqual(result['selectedCandidate'], 'jinan-library')
         self.assertIn('work/projects/ai-training/jinan-city-library/README.md', result['read'])
-        self.assertIn('work/domains/training/experience/jianwei-training-style.md', result['read'])
+        self.assertIn('work/domains/training/standards/courseware-style.md', result['read'])
         self.assertTrue(any(m['id'] == 'problem-driven-explanation' for m in result['methods']))
         self.assertFalse(any('paid-community-course' in path for path in result['read']))
         query = router.resolve('查济南市图书馆资料', 'read')
-        self.assertFalse(any('/training/experience/' in path for path in query['read']))
+        self.assertFalse(any('/training/standards/' in path for path in query['read']))
 
     def test_generic_library_does_not_invent_jinan_and_bug_keeps_identity(self):
         generic = router.resolve('去图书馆讲课', 'create')
@@ -104,7 +104,7 @@ class Routes(unittest.TestCase):
         for tool in ['Remotion动效', '秒哒']:
             result = router.resolve('给会员社群写一节' + tool + '课程', 'create')
             self.assertEqual(result['selectedCandidate'], 'community')
-            self.assertIn('work/domains/training/experience/jianwei-training-style.md', result['read'])
+            self.assertIn('work/domains/training/standards/courseware-style.md', result['read'])
             self.assertTrue(any('/development/' in path or 'work/domains/other/skills/' in path for path in result['read']))
 
     def test_external_training_keeps_tool_as_dependency(self):
@@ -124,7 +124,7 @@ class Routes(unittest.TestCase):
         result = router.resolve('给会员社群做招生海报', 'create')
         self.assertEqual(result['selectedCandidate'], 'poster')
         self.assertIn('work/projects/paid-community-course/README.md', result['read'])
-        self.assertFalse(any('/training/experience/' in path for path in result['read']))
+        self.assertFalse(any('/training/standards/' in path for path in result['read']))
 
     def test_explicit_noncommunity_training_excludes_community(self):
         result = router.resolve('不是会员社群，给企业培训写课程', 'create')
@@ -152,16 +152,16 @@ class Routes(unittest.TestCase):
             self.assertEqual(result['selectedCandidate'], 'course-number')
             self.assertTrue(result['courseSeriesUnresolved'])
             self.assertIn('work/projects/ai-training/sessions-index.md', result['read'])
-            self.assertIn('work/domains/training/attribution-and-updates.md', result['read'])
-            self.assertFalse(any('/training/experience/' in path or 'paid-community-course' in path for path in result['read']))
+            self.assertIn('work/domains/training/standards/provenance.md', result['read'])
+            self.assertFalse(any(('/training/standards/' in path and not path.endswith('provenance.md')) or 'paid-community-course' in path for path in result['read']))
 
     def test_status_query_does_not_load_training_writing_rules(self):
         result = router.resolve('会员社群课程进度', 'read')
-        self.assertFalse(any('/training/experience/' in path for path in result['read']))
+        self.assertFalse(any('/training/standards/' in path for path in result['read']))
 
     def test_create_course_loads_training_methods(self):
         result = router.resolve('写企业培训课件', 'create')
-        self.assertIn('work/domains/training/experience/jianwei-training-style.md', result['read'])
+        self.assertIn('work/domains/training/standards/courseware-style.md', result['read'])
 
     def test_design_automatically_reads_ai_video_dependency(self):
         result = router.resolve('做MG动画微课，AI生成镜头和视频提示词', 'create')
@@ -214,7 +214,7 @@ class Routes(unittest.TestCase):
         self.assertEqual(result['selectedCandidate'], 'self-media')
         self.assertIn('work/projects/paid-community-course/README.md', result['read'])
         self.assertIn('system/expression/README.md', result['read'])
-        self.assertFalse(any('/training/experience/' in path for path in result['read']))
+        self.assertFalse(any('/training/standards/' in path for path in result['read']))
 
     def test_channel_output_and_training_fact_boundaries(self):
         tasks = [
@@ -226,14 +226,14 @@ class Routes(unittest.TestCase):
             result = router.resolve(task, intent)
             self.assertEqual(result['selectedCandidate'], selected)
             self.assertIn(project, result['read'])
-            self.assertFalse(any('/training/experience/' in path for path in result['read']))
+            self.assertFalse(any('/training/standards/' in path for path in result['read']))
         result = router.resolve('不属于会员课程，为外训写朋友圈宣传', 'create')
         self.assertNotIn('work/projects/paid-community-course/README.md', result['read'])
 
     def test_teaching_how_to_make_a_post_still_reads_teaching_methods(self):
         result = router.resolve('给会员课程备课，教会员写朋友圈宣传', 'create')
         self.assertEqual(result['selectedCandidate'], 'community')
-        self.assertIn('work/domains/training/experience/jianwei-training-style.md', result['read'])
+        self.assertIn('work/domains/training/standards/courseware-style.md', result['read'])
 
     def test_ae_matches_chinese_boundaries_without_matching_unrelated_words(self):
         result = router.resolve('用AE做企业MG宣传片', 'create')
@@ -245,7 +245,7 @@ class Routes(unittest.TestCase):
 
     def test_classroom_material_loads_expression_standards(self):
         result = router.resolve('修改并沉淀企业培训课件', 'write')
-        self.assertIn('work/domains/training/experience/jianwei-training-style.md', result['read'])
+        self.assertIn('work/domains/training/standards/courseware-style.md', result['read'])
         self.assertIn('system/expression/README.md', result['read'])
         result = router.resolve('写一份企业培训课件朗读稿', 'create')
         self.assertIn('system/expression/README.md', result['read'])

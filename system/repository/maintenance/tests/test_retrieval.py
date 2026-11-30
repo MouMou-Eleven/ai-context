@@ -39,7 +39,7 @@ class TaskRetrieval(unittest.TestCase):
         result = router.resolve('给会员社群写一篇课程宣传文章', 'auto')
         self.assertIn('work/projects/paid-community-course/positioning-and-vision.md', result['read'])
         self.assertIn('work/projects/paid-community-course/course-materials-index.md', result['read'])
-        self.assertNotIn('work/domains/training/experience/jianwei-training-style.md', result['read'])
+        self.assertNotIn('work/domains/training/standards/courseware-style.md', result['read'])
 
     def test_unknown_vocabulary_is_search_review_not_missing_user_goal(self):
         result = enrich(ROOT, router.resolve('帮我整理客户预约的数据去重方案', 'auto'))
@@ -61,7 +61,7 @@ class TaskRetrieval(unittest.TestCase):
         self.assertIn('work/domains/self-media/articles/README.md', result['read'])
         result = router.resolve('给会员社群写朋友圈宣传', 'auto', scope='work/domains/training')
         self.assertEqual(result['selectedCandidate'], 'self-media')
-        self.assertNotIn('work/domains/training/experience/jianwei-training-style.md', result['read'])
+        self.assertNotIn('work/domains/training/standards/courseware-style.md', result['read'])
 
     def test_training_audience_is_a_delivery_gate_not_route_success(self):
         for task, expected in [('帮我做一份培训分享资料，讲两小时', 'learner'),
@@ -89,9 +89,9 @@ class DiscoveryEvidence(unittest.TestCase):
         self.assertEqual((self.root / path).read_text(encoding='utf-8').splitlines()[hits[0]['line']-1], hits[0]['excerpt'])
 
     def test_history_raw_and_inactive_method_are_not_active_search_results(self):
-        active = 'work/domains/training/experience/current.md'
+        active = 'work/domains/training/standards/current.md'
         paths = [active, 'work/domains/training/revisions/old.md',
-                 'work/domains/training/raw/sample.md', 'work/domains/training/experience/retired.md']
+                 'work/domains/training/raw/sample.md', 'work/domains/training/standards/retired.md']
         for p in paths:
             write_text(self.root / p, '# 学员视角检查\n学员标题与表头。\n')
         hits = discover(self.root, '学员视角检查', ['work/domains/training'], excluded_paths=[paths[-1]])
