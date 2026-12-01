@@ -48,7 +48,7 @@
 | | [数据可视化](./office/data-visualization.md) | 统计透视图表与汇报、数据大屏 |
 | | [PPT](./office/ppt.md) | 演讲用 PPT 还是实操用文档、汇报 PPT；让 AI 做 PPT 的几种做法（待补） |
 | | [知识库与 AI 联动](./office/knowledge-base.md) | 知识库和直接问 AI 的区别、传制度按制度答、录音转写 |
-| **publicity/ 宣传** | [写稿与改稿](./publicity/writing.md) | 一份素材出几种稿、改稿只说差异、稿件初检、写稿规范做成技能 |
+| **publicity/ 宣传** | [写稿与改稿](./publicity/writing.md) | 一份素材出几种稿、改稿只说差异、稿件初检、写稿规范做成技能、传统写作和 AI 写作、动笔前想清楚的几样、AI 味、渐进式提纲法 |
 | | [宣传设计](./publicity/visual-design.md) | 海报的课堂演示和交付两种做法、画面怎么写；品牌、影像（待补） |
 | | [公开信息搜集与汇总](./publicity/public-info.md) | AI 搜索回到原始出处、定时汇总公开报道 |
 | **building/ 做工具** | [工作台与小工具](./building/workbench.md) | 个人工作台、发布成链接、数据不能上云时的本机小工具 |
