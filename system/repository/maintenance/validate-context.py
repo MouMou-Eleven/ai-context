@@ -309,6 +309,35 @@ def agents_task_rows(text):
     return rows
 
 
+CONDITION_WORDS = ('加读', '再读', '时，必读', '时必读')
+
+
+def agents_conditional_links(text):
+    """{row: links that row only asks for under a condition}. AGENTS cells read “A + B；要写提示词再读 C；
+    含讲师介绍加读 D” and “[E](e.md)（有对应岗位时）”: C, D and E are not required for every task of the row.
+    A part after “；” that names a condition (加读 / 再读 / 时，必读) is conditional, and so is a link directly
+    followed by a bracket ending in 时."""
+    section = text.split('### 第 2 步')[1].split('### 第 3 步')[0] if '### 第 2 步' in text else ''
+    conditional = {}
+    for line in section.splitlines():
+        if not line.startswith('| ') or set(line) <= set('|-: '):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip('|').split('|')]
+        body = ' | '.join(cells[1:])
+        found, plain = set(), set()
+        for n, part in enumerate(body.split('；')):
+            links = set(re.findall(r'\]\(([^)#\s:]+)', part))
+            if n and any(word in part for word in CONDITION_WORDS):
+                found |= links
+            else:
+                bracketed = set(re.findall(r'\]\(([^)#\s:]+)[^)]*\)（[^）]*时）', part))
+                found |= bracketed
+                plain |= set(re.findall(r'\]\(([^)#\s:]+)[^)]*\)(?!（[^）]*时）)', part))
+        # A file the row also asks for without a condition stays required.
+        conditional[cells[0]] = found - plain
+    return conditional
+
+
 ROUTE_CASES = 'system/repository/navigation/route-cases.json'
 REACH_HOPS = 3
 ROW_HOPS = 2  # a case tied to an AGENTS row: its extra files within 2 links of that row's own links
@@ -333,6 +362,32 @@ def markdown_links(root, rel):
 def reachable_from_agents(root, hops=REACH_HOPS):
     """Files an AI can reach by following links from AGENTS.md in at most `hops` steps."""
     seen, frontier = {'AGENTS.md'}, ['AGENTS.md']
+    for _ in range(hops):
+        following = []
+        for rel in frontier:
+            for target in markdown_links(root, rel) - seen:
+                seen.add(target)
+                following.append(target)
+        frontier = following
+    return seen
+
+
+def case_agents_rows(case):
+    """agentsRow may name one AGENTS row or a list of rows (one sentence can be several kinds of task).
+    Returns a list of row names, or None when the field has the wrong shape."""
+    row = case.get('agentsRow')
+    if row is None:
+        return []
+    if isinstance(row, str) and row.strip():
+        return [row]
+    if isinstance(row, list) and row and all(isinstance(r, str) and r.strip() for r in row):
+        return row
+    return None
+
+
+def closure(root, start, hops):
+    """Files reachable from `start` by following Markdown links at most `hops` times (start included)."""
+    seen, frontier = set(start), list(start)
     for _ in range(hops):
         following = []
         for rel in frontier:
@@ -373,8 +428,11 @@ def check_route_cases(root):
         if task in tasks:
             errors.append(f'{ROUTE_CASES}: duplicate task: {task[:30]}')
         tasks.add(task)
-        row = case.get('agentsRow')
-        if row is not None:
+        case_rows = case_agents_rows(case)
+        if case_rows is None:
+            errors.append(f'{ROUTE_CASES}: agentsRow must be a row name or a list of row names: {task[:30]}')
+            continue
+        for row in case_rows:
             if row not in rows:
                 errors.append(f'{ROUTE_CASES} 的示例对应的 AGENTS 任务表行已不存在（入口表改了名或删了，这里要跟着改）: {row[:40]}')
             covered.add(row)
@@ -384,24 +442,18 @@ def check_route_cases(root):
             errors.append(f'{ROUTE_CASES}: {"/".join(bad)} must be lists of non-empty strings: {task[:30]}')
             continue
         must, must_not = fields['mustRead'], fields['mustNotRead']
-        if row is None and not any(fields.values()):
+        if not case_rows and not any(fields.values()):
             errors.append(f'{ROUTE_CASES}: case needs agentsRow, mustRead, mustNotRead, mustReadUnder or mustNotReadUnder: {task[:30]}')
         if set(must) & set(must_not):
             errors.append(f'{ROUTE_CASES}: same file is both must and must-not: {task[:30]}')
         for rel in must + must_not:
             if not (root / rel).is_file():
                 errors.append(f'{ROUTE_CASES}: file does not exist: {rel}')
-        if row in rows:
-            # A row case must reach its extra files from that row's own links, not from anywhere in AGENTS.md.
-            near, frontier = set(rows[row][0]), list(rows[row][0])
-            for _ in range(ROW_HOPS):
-                following = []
-                for rel in frontier:
-                    for target in markdown_links(root, rel) - near:
-                        near.add(target)
-                        following.append(target)
-                frontier = following
-            where, hops = f'入口表“{row[:12]}”这一行的链接', ROW_HOPS
+        known = [row for row in case_rows if row in rows]
+        if known:
+            # A row case must reach its extra files from its own rows' links, not from anywhere in AGENTS.md.
+            near = closure(root, set().union(*(rows[row][0] for row in known)), ROW_HOPS)
+            where, hops = f'入口表“{known[0][:12]}”这一行的链接', ROW_HOPS
         else:
             near, where, hops = reachable, 'AGENTS.md', REACH_HOPS
         for rel in must:

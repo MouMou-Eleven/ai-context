@@ -1,6 +1,6 @@
 # AI 读取和写入本仓库的规则
 
-这是杨建委（建委）的长期上下文仓库：他是谁、怎么想、会做什么、在做什么。任何 AI（GPT、Claude、GLM、Gemini 等，不论哪个版本）接到建委的任务都按本页执行，规则不因换模型而变。本页是唯一入口，读完就知道下一步读什么，不需要运行脚本。
+这是杨建委（建委）的长期上下文仓库：他是谁、怎么想、会做什么、在做什么。任何 AI（GPT、Claude、GLM、Gemini 等，不论哪个版本）接到建委的任务都按本页执行。本页是唯一入口，读完本页就知道下一步读什么，不需要运行脚本。本页的规则对所有模型一样，不因为换了模型就换一套做法。
 
 ## 一、读取：接到任务怎么找经验
 
@@ -12,9 +12,9 @@
 
 表里的文件都要读完正文，只看标题或目录不算读过。一个任务同时属于几行时，每行都读。
 
-读完表里的文件，再打开[观察记录](system/repository/observations.md)，按本次的项目名和交付物类别（课件、PPT、视频、方案等）找状态为“待定”的行：建委刚纠正过、还没升成通用规则的判断，同类成品这一单也照做。它们不在任何领域文件里，不看就读不到（2026-11-18 付费社群第 10 课的表格列宽就这样漏了）。
+读完表里的文件，再打开[观察记录](system/repository/observations.md)，按本次的项目名和交付物类别（课件、PPT、视频、方案等）找状态为“待定”的行。那是建委刚纠正过、还没升成通用规则的判断，同类成品这一单也照做；它们不在任何领域文件里，不看观察表就读不到（2026-11-18 付费社群第 10 课的表格列宽就是这样漏的）。
 
-表里找不到对应的任务时：从 [work/domains/README.md](work/domains/README.md) 和 [work/projects/README.md](work/projects/README.md) 按领域和项目名找最接近的目录，读它的 README，再用任务关键词搜仓库。实在找不到，照常完成任务，并告诉建委"仓库里没找到相关经验"，不要编造"仓库里说……"。
+表里找不到对应的任务时：打开 [work/domains/README.md](work/domains/README.md) 和 [work/projects/README.md](work/projects/README.md)，按领域和项目名找最接近的目录，读它的 README；再用任务里的关键词搜仓库。实在找不到，照常完成任务，并告诉建委"仓库里没找到相关经验"，不要编造"仓库里说……"。
 
 | 任务 | 必读 |
 |---|---|
@@ -46,7 +46,7 @@
 | 用 Skill | [Skill 库](work/domains/other/skills/README.md) |
 | 访问网站、查看在线对话、浏览器操作或网站验收 | [本机浏览器调用约定](system/environment/computers/desktop-1/README.md#浏览器调用约定2026-11-05建委明确要求) |
 | 电脑、网络、本机工具 | [设备环境](system/environment/README.md) |
-| 往仓库里写东西 | 本页第二部分 + [写入规范](system/repository/ingestion-workflow.md)；建委纠正或认可成品时加读[进化机制](system/repository/evolution.md) |
+| 往仓库里写东西 | [写入规范](system/repository/ingestion-workflow.md)（先读开头的核心规则）；建委纠正或认可成品时加读[进化机制](system/repository/evolution.md) |
 | 仓库该升级了、维护或整改仓库 | [进化机制 · 升级怎么做](system/repository/evolution.md#七升级怎么做) + [使用日志](system/repository/usage-log.md) + [观察记录](system/repository/observations.md) + [写入规范](system/repository/ingestion-workflow.md) |
 
 **按交付物自动叠加（默认）**：不管主任务是什么，只要这次要交出下面这些东西，就自动加读右边的规范，不等建委提：
@@ -92,9 +92,9 @@
 
 ### 第 4 步：交付前自查，并告诉建委用了什么
 
-开工时把要守的规则抄成本单检查单，交付前逐条对照成品；正式交付前另开一个全新的审查者再查（只给它成品、要求和检查单，不给自己的结论），方法见[成品自查](system/repository/execution-checks.md)。交付时一两句话告诉建委：读了哪几个文件、用了哪几条经验、哪条没照做及原因。这一步不能省，建委靠它判断经验有没有被用上。
+开工时把这次要守的规则抄成本单检查单，交付前逐条对照成品检查；正式交付前另开一个全新的审查者再查一遍（只给它成品、要求和检查单，不给自己的结论）。方法都在[成品自查](system/repository/execution-checks.md)。交付时用一两句话告诉建委：这次读了仓库里哪几个文件、用了哪几条经验、有没有哪条没照做以及原因。这一步不能省，建委靠它判断经验有没有被用上。
 
-交付后在[使用日志](system/repository/usage-log.md)记一行（只查事实、只回答问题的不记；同一单返修改原来那一行）：读了哪些文件（写成链接）、返工几轮、错在哪类（A 没读到、B 读了没做到、C 照做了仍不好）。这是升级仓库的依据，写法见[进化机制](system/repository/evolution.md)。
+交付后在[使用日志](system/repository/usage-log.md)记一行（只查事实、只回答问题的不记；同一单返修时改原来那一行）：读了什么（写成文件链接）、返工几轮、错在哪一类（A 没读到、B 读了没做到、C 照做了仍不好）。这是以后升级仓库的依据，写法见[进化机制](system/repository/evolution.md)。
 
 **仓库升级提醒**：开工读完本页后，运行 `python -B system/repository/maintenance/evolution-status.py`（不能运行脚本就按[进化机制第六节](system/repository/evolution.md#六仓库什么时候该升级看内容量不看日期)自己数）。显示“该升级”时，在每次回复末尾用一句话提醒建委，直到升级完成。
 
@@ -104,6 +104,7 @@
 - **培训 ≠ 会员社群。** 企业、机关、图书馆、夜校的培训属于 [AI 培训项目](work/projects/ai-training/README.md)；课号只在自己的系列里有效。
 - **给学员的 ≠ 给讲师的 ≠ 给主办方的（红线）。** 同一场培训，课件、备课稿、方案是三种东西，分开写。
 - **课件有两种。** 建委自己去讲课用的课件（培训大纲、培训内容、演示用的 Word/Excel 案例）属于[培训](work/domains/training/README.md)；给老师做或美化的课件是客户订单，属于设计：有指定模板或要录课合成走[精品课](work/domains/design/graphic/ppt/premium-course/README.md)，没有约束走[自由视觉PPT](work/domains/design/graphic/ppt/ai-assisted-design/README.md)。教育领域说的**万彩微课就是 MG 动画**，走[微课与教育交互](work/domains/design/video/education/README.md)；企业的 MG 动画按普通视频走。
+- **“出一份××培训”默认是课件。** 建委说“出一份培训”“做一场培训”，没提方案、大纲、主办方时，要交的是讲课用的课件，按课件行读；提了“方案”“大纲”“给主办方”才按方案行读（2026-12-01 用建委原话抽测时，这类说法被读成了方案）。
 - **路演 ≠ 演讲。** 路演、答辩是项目做出来后面对评委或投资人、要回答提问，归[商业化](work/domains/other/commercial/README.md)；演讲、分享是公开讲自己的观点，台下没有评委，归[培训](work/domains/training/README.md)。
 - **比赛宣传片、参赛视频 ≠ 创赛。** 只有大学生创新创业比赛才用创赛方法，其他比赛按[视频入口](work/domains/design/video/README.md)的比赛分流走。
 - **天津 AI 教育大赛的申报书、技术报告、演示视频**走[大赛入口](work/domains/development/industry-cases/education/tianjin-agent-contest/README.md)，不走创赛或普通商业计划书；商业化的[赛事对外边界](work/domains/other/commercial/experience/competition-and-investor-materials.md)只作通用补充。
@@ -111,18 +112,7 @@
 
 ## 二、写入：往仓库里沉淀经验
 
-建委说"沉淀一下""记到仓库""这些是培训的经验，沉淀到培训板块"时执行这部分。**建委只说一句话，拆分和归位由 AI 完成**：把内容拆成事实（写项目或场次）、案例（`case-*.md`，放在它证明的方法旁边）、方法（改领域里的方法原文），写完告诉建委每样放到了哪个文件。详细步骤见[写入规范](system/repository/ingestion-workflow.md)。核心规则：
-
-1. **先拉最新。** 写之前 `git pull`，本地落后远端时提交会被拦下。本机的旧副本不要用。
-2. **先找已有位置。** 先搜仓库里有没有讲同一件事的文件。有就改那一处：补充、修正或替换过时内容，不另起新文件、不在末尾追加意思相近的规则。没有才新增，先过[两道关](system/repository/ingestion-workflow.md#第三步改原文不要追加)：能交给脚本查吗？能并进已有条款吗？
-3. **一条规则只写一处。** 规则已经在别的文件有正文，就改那里，别处只放一句话加链接；建委的纠正要写成规则时（要不要写，见本部分末尾“建委纠正或认可成品时”），改规则的家，不要在入口、README、大脑各补一遍。各类规则的家见[写入规范](system/repository/ingestion-workflow.md#一条规则只有一个家默认)。方法正文只写做法，来源和验证状态放文件末尾。
-4. **写清楚，不要压缩成口号。** 每条经验写明：什么场景、怎么做、一个正例或反例、为什么。"注意口语化"这种一句话规则没法执行；要写"像这样说，不要像那样说"。
-5. **标级别。** 新规则标上默认或可灵活。红线只有建委能定，AI 不自己加；提交检查会拦下任何文件红线数的增加。
-6. **按业务归属放，事实和方法分开。** 归属怎么判断见[写入规范](system/repository/ingestion-workflow.md#先按业务确定归属默认)。某个项目的事实（价格、进度、客户、本机路径）放项目或案例；能用到别处的做法放领域，两边互相链接。
-7. **新建目录或新分类，先问建委。** 问的时候同时给两个方案：A. 放进已有的哪个位置；B. 新建什么、叫什么。并说明理由。建委同意后再建。**例外**：建委已经点名了位置和名字（如"在微课与教育交互下建一个精品课板块"），直接建，并且板块里必须有方法文件，不能只堆案例。[培训素材包](work/domains/training/knowledge-pack/README.md)内新开文件或文件夹，按它的归类规则由 AI 直接分（建委 2026-12-01 授权）。不建"合集""其他""杂项"这类汇总文件夹。
-8. **过时的内容直接改掉或删掉。** 不要新旧并列，Git 历史能找回旧版本。被推翻的规则在[已退役的说法](system/repository/retired-rules.md)登记一行，提交检查会拦住旧说法回到正文。不再单独写"修订记录"文件，除非改的是整个仓库的结构。
-9. **同步索引。** 新增、移动、删除文件后，更新最近一层 README 的目录。移动文件后运行 `python system/repository/maintenance/relink.py 旧路径=新路径` 修正链接。
-10. **校验后再推送。** 运行 `python -B system/repository/maintenance/sync-navigation.py`、`sync-structure.py`、`validate-context.py`，没有错误再提交。
+建委说"沉淀一下""记到仓库""这些是培训的经验，沉淀到培训板块"时，先完整读[写入规范 · 核心规则](system/repository/ingestion-workflow.md#核心规则原入口页第二部分)（拆分归位、先找已有位置、一条规则只写一处、写清楚、标级别、新建目录先问建委、过时直接改、同步索引、校验后推送），再按其中的步骤做。
 
 **建委纠正或认可成品时（任何对话都适用）**：这一单马上照他说的改；要不要写成以后通用的规则，先把原话和成品记进[观察记录](system/repository/observations.md)，由 AI 按[晋升条件](system/repository/evolution.md#三什么时候把观察升成通用规则ai-自己判断默认)自己判断，升了什么在回复末尾告诉建委。建委明确说“记住这条”“以后都这样”“沉淀到××”时，直接按写入规范写进方法。
 

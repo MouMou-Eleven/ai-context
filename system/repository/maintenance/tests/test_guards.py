@@ -44,6 +44,44 @@ class Guards(unittest.TestCase):
         size = len((ROOT / 'AGENTS.md').read_text(encoding='utf-8').encode('utf-8'))
         self.assertLessEqual(size, guards.AGENTS_MAX_BYTES)
 
+    def test_on_demand_cap_counts_the_real_day_across_commits(self):
+        # Five committed today plus one more in a second commit today is six on one day: blocked.
+        from datetime import date
+        from unittest import mock
+        today = date.today().isoformat()
+        registry = {f'work/domains/x/f{i}.md': {'path': f'work/domains/x/f{i}.md', 'since': f'2026-0{i % 9 + 1}-01', 'reason': 'r'}
+                    for i in range(6)}
+        committed = {name: today for name in list(registry)[:5]}
+        with mock.patch.object(guards, 'added_on_demand_dates', return_value=(committed, today)):
+            errors = guards.on_demand_errors(str(ROOT), [], registry)
+        self.assertTrue(any('实际新登记了 6 个' in e for e in errors), errors)
+        older = {name: '2026-01-01' for name in list(registry)[:5]}
+        with mock.patch.object(guards, 'added_on_demand_dates', return_value=(older, today)):
+            errors = guards.on_demand_errors(str(ROOT), [], registry)
+        self.assertFalse(any('实际新登记' in e for e in errors), errors)
+
+    def test_on_demand_mark_must_be_registered(self):
+        # 2026-12-01 review: the 按需搜 mark takes a file out of the demotion count, so it cannot be added in bulk.
+        import tempfile
+        name = 'work/domains/x/pitfalls.md'
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / name).parent.mkdir(parents=True)
+            (Path(tmp) / name).write_text('# 踩坑\n\n按需搜，不通读。\n', encoding='utf-8')
+            errors = guards.on_demand_errors(tmp, [name], {})
+            self.assertTrue(any('onDemandFiles' in e for e in errors), errors)
+            entry = {'path': name, 'since': '2026-12-01', 'reason': '按症状查'}
+            self.assertEqual(guards.on_demand_errors(tmp, [name], {name: entry}), [])
+            (Path(tmp) / name).write_text('# 踩坑\n\n正文。\n', encoding='utf-8')
+            errors = guards.on_demand_errors(tmp, [name], {name: entry})
+            self.assertTrue(any('开头五行没写' in e for e in errors), errors)
+            errors = guards.on_demand_errors(tmp, [name], {name: {'path': name}})
+            self.assertTrue(any('since' in e for e in errors), errors)
+            bulk = {f'work/domains/x/f{i}.md': {'path': f'work/domains/x/f{i}.md', 'since': '2027-03-01', 'reason': 'r'} for i in range(6)}
+            for rel in bulk:
+                (Path(tmp) / rel).write_text('# f\n按需搜。\n', encoding='utf-8')
+            errors = guards.on_demand_errors(tmp, list(bulk), bulk)
+            self.assertTrue(any('每天最多' in e for e in errors), errors)
+
 
 if __name__ == '__main__':
     unittest.main()

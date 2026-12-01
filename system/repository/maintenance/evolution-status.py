@@ -39,7 +39,26 @@ PROJECTS_FOR_PROMOTION = 2
 # links in the 读了 column; before that most rows named files in plain words and cannot be counted.
 CITATION_START = '2026-12-01'
 UNUSED_DAYS = 90
-METHOD_ROOTS = ('work/domains', 'brain', 'system/expression')
+# Once-a-year work (contests) is judged over a year, not three months (2026-12-01 review: 创赛 would swing).
+SEASONAL_DAYS = 365
+SEASONAL_MARKERS = ('competition', 'contest')
+# Files that keep Jianwei's own words: 建委原话, or a quote right after 建委 (建委：“…”, 建委说“…”, 建委原话：…).
+# Erring on the side of keeping: a file wrongly matched is only never demoted, a file wrongly missed could be deleted.
+JIANWEI_WORDS = re.compile(r'建委原话|建委[^。\n“]{0,8}[：:]\s*“|建委[^。\n“]{0,6}说[^。\n“]{0,4}“')
+# Jianwei's own thinking and facts are never demoted or deleted; history and logs are already cold.
+METHOD_ROOTS = ('work/domains',)
+# Deletion (evolution.md 四 · 删除通道): a file registered as on-demand that nobody linked for
+# DELETE_AFTER_DAYS after it was registered is listed for Jianwei; nothing is deleted without him.
+POLICY = 'system/repository/maintenance/validation-policy.json'
+DELETE_AFTER_DAYS = 180
+# A rule written from one case only carries <!-- single-source: YYYY-MM-DD --> under its heading.
+SINGLE_SOURCE = re.compile(r'<!--\s*single-source:\s*(\d{4}-\d{2}-\d{2})\s*-->')
+SINGLE_SOURCE_DAYS = 180
+# Reading budget: the files one AGENTS row links directly, in bytes (evolution.md 四 · 每类任务的必读量).
+ROW_BUDGET_BYTES = 80000
+# A rule followed in a case it does not fit (C-场合) twice means it is written too wide.
+MISFIT = 'C-场合'
+REPEATED_MISFIT = 2
 
 for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, 'reconfigure'):
@@ -106,15 +125,34 @@ def cited_files(cell):
 
 
 def method_files(root):
-    """Method and rule files that can be demoted: not READMEs, cases or vendor snapshots."""
+    """Method and rule files that can be demoted: not READMEs, cases, vendor snapshots or protected files."""
     files = []
     for base in METHOD_ROOTS:
         for path in sorted((Path(root) / base).rglob('*.md')):
             rel = path.relative_to(root).as_posix()
-            if path.name == 'README.md' or path.name.startswith('case-') or '/source/' in rel:
+            if path.name == 'README.md' or path.name.startswith('case-') or '/source/' in rel or protected(rel, root):
                 continue
             files.append(rel)
     return files
+
+
+def protected(rel, root=None):
+    """Never demoted or deleted: Jianwei's thinking, facts and expression, history, the taste benchmarks, and any
+    file that keeps his own words (建委原话)."""
+    if rel.startswith(('brain/', 'personal/', 'work/projects/', 'system/expression/')) or '/revisions/' in rel \
+            or rel.endswith('taste-benchmarks.md'):
+        return True
+    path = Path(root) / rel if root else None
+    return bool(path and path.is_file() and JIANWEI_WORDS.search(path.read_text(encoding='utf-8', errors='ignore')))
+
+
+def on_demand_registry(root):
+    """{path: since} of files registered as on-demand in validation-policy.json (onDemandFiles)."""
+    path = Path(root) / POLICY
+    if not path.is_file():
+        return {}
+    entries = json.loads(path.read_text(encoding='utf-8-sig')).get('onDemandFiles', [])
+    return {entry['path']: entry['since'] for entry in entries if isinstance(entry, dict) and 'path' in entry}
 
 
 def agents_links(root):
@@ -122,28 +160,129 @@ def agents_links(root):
     return {Path(os.path.normpath(t.split('#')[0])).as_posix() for t in LINK_TARGET.findall(text) if ':' not in t}
 
 
+def used_since(rows, day):
+    """Repository files linked in 读了 or 涉及规则 of log rows dated on or after `day`."""
+    used = set()
+    for cells in rows:
+        if cells[0] >= day:
+            used |= cited_files(cells[2]) | cited_files(cells[5])
+    return used
+
+
 def demotion(root, rows, today):
-    """(candidates, rows since CITATION_START whose 读了 has no link)."""
+    """(candidates, rows since CITATION_START whose 读了 has no link). Seasonal files use a one-year window;
+    files already registered as on-demand have nothing left to demote (they go to the deletion check)."""
     since = [cells for cells in rows if cells[0] >= CITATION_START]
     unlinked = [f'{cells[0]} {cells[1][:20]}' for cells in since if not LINK_TARGET.search(cells[2])]
     start = date.fromisoformat(CITATION_START)
-    if today < start + timedelta(days=UNUSED_DAYS):
-        return [], unlinked
-    window = (today - timedelta(days=UNUSED_DAYS)).isoformat()
-    used = set()
-    for cells in since:
-        if cells[0] >= window:
-            used |= cited_files(cells[2]) | cited_files(cells[5])
-    required = agents_links(root)
-    return [rel for rel in method_files(root)
-            if rel not in used and rel not in required and not already_on_demand(root, rel)], unlinked
+    required, registry, candidates = agents_links(root), on_demand_registry(root), []
+    for rel in method_files(root):
+        days = SEASONAL_DAYS if any(m in rel for m in SEASONAL_MARKERS) else UNUSED_DAYS
+        if today < start + timedelta(days=days) or rel in required or rel in registry:
+            continue
+        used = used_since(since, (today - timedelta(days=days)).isoformat())
+        if not in_use(rel, used):
+            candidates.append(rel)
+    return candidates, unlinked
 
 
-def already_on_demand(root, rel):
-    """A file whose opening lines say 按需搜 is already in the on-demand layer: nothing left to demote."""
-    with open(Path(root) / rel, encoding='utf-8-sig') as handle:
-        head = ''.join(handle.readline() for _ in range(5))
-    return '按需搜' in head
+def in_use(rel, used):
+    """Used if the file itself was linked, or its folder README was: most reads go in through the README and the
+    log names the README. A sibling file being used does not count (2026-12-01 review: too wide)."""
+    return rel in used or (Path(rel).parent / 'README.md').as_posix() in used
+
+
+def registered_on(root, rel, since, added=None):
+    """The later of the typed `since` and the day this entry was last added in git: a back-dated `since`, or an
+    entry removed and added again, must not make a file reach the deletion list early."""
+    if added is None:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from context_common import on_demand_added_dates
+        added = on_demand_added_dates(root)
+    added = added or {}
+    return max([since] + ([added[rel]] if rel in added else []))
+
+
+def deletion(root, rows, today):
+    """On-demand files nobody linked since they were registered, DELETE_AFTER_DAYS or more ago.
+    Listed for Jianwei at an upgrade with how many files still link to them; never deleted here."""
+    found = []
+    registry = on_demand_registry(root)
+    added = None
+    for rel, since in sorted(registry.items()):
+        if protected(rel, root) or not (Path(root) / rel).is_file():
+            continue
+        if added is None:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from context_common import on_demand_added_dates
+            added = on_demand_added_dates(root) or {}  # one git pass for all entries
+        since = registered_on(root, rel, since, added)
+        if today < date.fromisoformat(since) + timedelta(days=DELETE_AFTER_DAYS):
+            continue
+        if in_use(rel, used_since(rows, since)):
+            continue
+        inbound = sum(1 for path in Path(root).rglob('*.md')
+                      if '/source/' not in path.as_posix() and path.as_posix() != (Path(root) / rel).as_posix()
+                      and Path(rel).name in path.read_text(encoding='utf-8', errors='ignore'))
+        found.append(f'{rel}（登记按需 {since}，之后没人用；{inbound} 个文件还提到它，删前先改）')
+    return found
+
+
+def heading_anchor(heading):
+    text = heading.strip().lower()
+    text = re.sub(r'[^\w\- ]', '', text)
+    return text.replace(' ', '-')
+
+
+def single_source_rules(root, rows, today):
+    """Rules marked single-source that nobody linked (file#anchor) for SINGLE_SOURCE_DAYS since the mark."""
+    due = []
+    for base in METHOD_ROOTS + ('system/repository',):
+        for path in sorted((Path(root) / base).rglob('*.md')):
+            rel = path.relative_to(root).as_posix()
+            if '/source/' in rel:
+                continue
+            heading = ''
+            for line in path.read_text(encoding='utf-8', errors='ignore').splitlines():
+                if line.startswith('#'):
+                    heading = line.lstrip('#').strip()
+                mark = SINGLE_SOURCE.search(line)
+                if not mark or today < date.fromisoformat(mark.group(1)) + timedelta(days=SINGLE_SOURCE_DAYS):
+                    continue
+                anchor = f'{rel}#{heading_anchor(heading)}'
+                cited = any(anchor in {Path(os.path.normpath(os.path.join('system/repository', t.split('?')[0]))).as_posix()
+                                       for t in LINK_TARGET.findall(cells[2] + cells[5])}
+                            for cells in rows if cells[0] >= mark.group(1))
+                if not cited:
+                    due.append(f'{anchor}（单例 {mark.group(1)}）')
+    return due
+
+
+def heavy_rows(root):
+    """AGENTS task rows whose directly linked files together exceed ROW_BUDGET_BYTES."""
+    heavy = []
+    for line in read(root, 'AGENTS.md').splitlines():
+        if not line.startswith('| ') or '](' not in line:
+            continue
+        first = line.strip('|').split('|')[0].strip()
+        # AGENTS says every file in the table is read in full, so a #section link counts as the whole file.
+        files = {Path(os.path.normpath(t.split('#')[0])).as_posix() for t in LINK_TARGET.findall(line) if ':' not in t}
+        size = sum((Path(root) / f).stat().st_size for f in files if (Path(root) / f).is_file())
+        if size > ROW_BUDGET_BYTES:
+            heavy.append(f'{first[:24]}（{size // 1024} KB）')
+    return heavy
+
+
+def review_retries(rows):
+    """Rows since CITATION_START that say the independent review did not run but do not account for all three
+    retries (①②③ each named with what happened, or why it could not be done)."""
+    words = ('独立审查没跑成', '没有独立审查', '独立审查未执行')
+    found = []
+    for cells in rows:
+        text = ' '.join(cells[3:])
+        if cells[0] >= CITATION_START and any(w in text for w in words) and not all(m in text for m in '①②③'):
+            found.append(f'{cells[0]} {cells[1][:20]}')
+    return found
 
 
 def status(root=ROOT, today=None):
@@ -159,7 +298,8 @@ def status(root=ROOT, today=None):
     for name, text, heading in ((LOG, log_text, '日志'), (OBSERVATIONS, read(root, OBSERVATIONS), '观察')):
         if misplaced_rows(text, heading):
             warnings.append(f'{name} 有 {misplaced_rows(text, heading)} 行写在表头和分隔行（|---|）之间，脚本数不到；把分隔行挪回表头正下方，新行写在分隔行下面')
-    cited_rows = [cells for cells in table_rows(read(root, ARCHIVE), '日志') if len(cells) >= 6 and DATE.match(cells[0])]
+    archived = [cells for cells in table_rows(read(root, ARCHIVE), '日志') if len(cells) >= 6 and DATE.match(cells[0])]
+    cited_rows = list(archived)
     for cells in table_rows(log_text, '日志'):
         if len(cells) < 6 or not DATE.match(cells[0]):
             warnings.append(f'使用日志有一行没被计数（日期要写成 YYYY-MM-DD，至少 6 列）：{" | ".join(cells)[:60]}')
@@ -170,7 +310,9 @@ def status(root=ROOT, today=None):
         cited_rows.append(cells)
         entries.append({'date': cells[0], 'types': types,
                         'rules': sorted({normalise_target(t) for t in LINK_TARGET.findall(cells[5])})})
-    recent = [entry for entry in entries if entry['date'] >= last]
+    # Rows archived at the monthly cut still count toward the routine review (2026-12-01 review: otherwise
+    # every monthly cut would reset the count and the 20-row trigger would never fire).
+    recent = [entry for entry in entries if entry['date'] >= last] + [cells for cells in archived if cells[0] >= last]
     reasons = []
     if len(recent) >= ROUTINE_LOG_ROWS:
         reasons.append(f'上次升级（{last}）以来已记 {len(recent)} 条使用日志，该做一次例行复盘')
@@ -182,6 +324,14 @@ def status(root=ROOT, today=None):
     for rule, dates in sorted(b_hits.items()):
         if len(dates) >= REPEATED_B:
             reasons.append(f'{rule} 读了仍被违反 {len(dates)} 次（B 类），写法管不住，要改成检查动作')
+    misfit = defaultdict(list)
+    for cells in table_rows(log_text, '日志'):
+        if len(cells) >= 6 and MISFIT in cells[4]:
+            for rule in {normalise_target(t) for t in LINK_TARGET.findall(cells[5])}:
+                misfit[rule].append(cells[0])
+    for rule, dates in sorted(misfit.items()):
+        if len(dates) >= REPEATED_MISFIT:
+            reasons.append(f'{rule} 有 {len(dates)} 单照做了却用错场合（{MISFIT}），规则写宽了，要收窄适用范围')
     missed = [entry for entry in entries if 'A' in entry['types']]
     if len(missed) >= MISSED_READS:
         reasons.append(f'有 {len(missed)} 次该读的经验没读到（A 类），入口或任务表要改')
@@ -202,7 +352,11 @@ def status(root=ROOT, today=None):
     candidates, unlinked_reads = demotion(root, cited_rows, today)
     return {'lastUpgrade': last, 'entries': len(entries), 'entriesSinceUpgrade': len(recent),
             'due': bool(reasons), 'reasons': reasons, 'disputed': disputed, 'unlinkedB': unlinked_b,
-            'demotionCandidates': candidates, 'unlinkedReads': unlinked_reads, 'warnings': warnings}
+            'demotionCandidates': candidates, 'unlinkedReads': unlinked_reads,
+            'deletionCandidates': deletion(root, cited_rows, today),
+            'singleSourceDue': single_source_rules(root, cited_rows, today),
+            'heavyRows': heavy_rows(root), 'reviewRetriesUnrecorded': review_retries(cited_rows),
+            'warnings': warnings}
 
 
 def reminder(result):
@@ -241,7 +395,17 @@ if __name__ == '__main__':
             print(f'提示：{len(result["unlinkedReads"])} 条日志的“读了”没写成链接，降级计数会把用过的文件当成没人用：'
                   + '；'.join(result['unlinkedReads']))
         if result['demotionCandidates']:
-            print(f'降级候选（{UNUSED_DAYS} 天没在日志里被引用、也不在 AGENTS 链接里）{len(result["demotionCandidates"])} 个，'
+            print(f'降级候选（{UNUSED_DAYS} 天没在日志里被引用、比赛类 {SEASONAL_DAYS} 天，也不在 AGENTS 链接里）{len(result["demotionCandidates"])} 个，'
                   '下次升级按进化机制第四节逐个判断：' + '；'.join(result['demotionCandidates']))
+        if result['deletionCandidates']:
+            print(f'删除候选 {len(result["deletionCandidates"])} 个（升级时列给建委过目，同意才删）：' + '；'.join(result['deletionCandidates']))
+        if result['singleSourceDue']:
+            print(f'单例规则到期复核 {len(result["singleSourceDue"])} 条（只来自一单、{SINGLE_SOURCE_DAYS} 天没被引用）：' + '；'.join(result['singleSourceDue']))
+        if result['heavyRows']:
+            print(f'必读太重的任务行 {len(result["heavyRows"])} 行（直接链接的文件超过 {ROW_BUDGET_BYTES // 1000} KB，升级时按使用时刻拆成开工必读和遇到再查）：'
+                  + '；'.join(result['heavyRows']))
+        if result['reviewRetriesUnrecorded']:
+            print(f'提示：{len(result["reviewRetriesUnrecorded"])} 条日志写了独立审查没跑成，但没写试了哪几种、各报什么错：'
+                  + '；'.join(result['reviewRetriesUnrecorded']))
         for warning in result['warnings']:
             print('注意：' + warning)

@@ -89,6 +89,71 @@ def redline_budget():
     return json.loads(POLICY.read_text(encoding='utf-8')).get('redlineBudget', {})
 
 
+ON_DEMAND_MARK = '按需搜'
+ON_DEMAND_PER_DAY = 5
+
+
+def on_demand_registry():
+    """{path: entry} of validation-policy.json onDemandFiles: files moved from required to on-demand."""
+    import json
+    entries = json.loads(POLICY.read_text(encoding='utf-8')).get('onDemandFiles', [])
+    return {entry.get('path'): entry for entry in entries if isinstance(entry, dict)}
+
+
+def added_on_demand_dates(root):
+    """{path: day it was really registered}: the git day of its last add, or today for entries not committed yet.
+    None when git is not available (staged snapshot, tests): then only the typed dates are checked."""
+    import sys
+    from datetime import date
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from context_common import on_demand_added_dates
+    return on_demand_added_dates(root), date.today().isoformat()
+
+
+def on_demand_errors(root, files, registry):
+    """Marking a file 按需搜 takes it out of the demotion count, so it must be a visible, dated decision:
+    registered with since and reason (2026-12-01 review: otherwise 131 candidates get the mark in bulk)."""
+    errors = []
+    for name in files:
+        if not name.endswith('.md') or not name.startswith(('work/domains/', 'system/expression/')) or vendored(name):
+            continue
+        path = Path(root) / name
+        if not path.is_file():
+            continue
+        head = ''.join(path.read_text(encoding='utf-8', errors='replace').splitlines(keepends=True)[:5])
+        if ON_DEMAND_MARK in head and name not in registry:
+            errors.append(f'{name} 开头写了“{ON_DEMAND_MARK}”但没在 validation-policy.json 的 onDemandFiles 登记（path、since、reason）：标按需是升级时逐个做的决定，不能批量加')
+    per_day = {}
+    for entry in registry.values():
+        per_day[entry.get('since')] = per_day.get(entry.get('since'), 0) + 1
+    for day, count in sorted(per_day.items(), key=lambda item: str(item[0])):
+        if count > ON_DEMAND_PER_DAY:
+            errors.append(f'onDemandFiles 在 {day} 登记了 {count} 个（每天最多 {ON_DEMAND_PER_DAY} 个）：标按需要逐个判断，不能批量')
+    # The typed date can be spread out, and one day can have several commits: count by the day each entry
+    # really reached git (today for the ones in this commit).
+    added, today = added_on_demand_dates(root)
+    if added is not None:
+        real_day = {}
+        for name in registry:
+            day = added.get(name, today)
+            real_day[day] = real_day.get(day, 0) + 1
+        for day, count in sorted(real_day.items()):
+            if count > ON_DEMAND_PER_DAY:
+                errors.append(f'{day} 实际新登记了 {count} 个按需文件（含当天几次提交，每天最多 {ON_DEMAND_PER_DAY} 个）：标按需要逐个判断，不能批量')
+    for name, entry in sorted(registry.items()):
+        if not name or not entry.get('since') or not entry.get('reason'):
+            errors.append(f'onDemandFiles 每一项要写 path、since（日期）、reason: {name}')
+            continue
+        path = Path(root) / name
+        if not path.is_file():
+            errors.append(f'onDemandFiles 登记的文件不存在（删了或改名后同步改登记）: {name}')
+            continue
+        head = ''.join(path.read_text(encoding='utf-8', errors='replace').splitlines(keepends=True)[:5])
+        if ON_DEMAND_MARK not in head:
+            errors.append(f'{name} 登记成按需，但开头五行没写“{ON_DEMAND_MARK}”和怎么查')
+    return errors
+
+
 def redline_counts(root, files):
     root = Path(root)
     counts = {}
@@ -204,7 +269,7 @@ def check(root, files, budget=None):
         if name == 'AGENTS.md':
             size = len(text.encode('utf-8'))
             if size > AGENTS_MAX_BYTES:
-                errors.append(f'AGENTS.md 有 {size} 字节，超过常读层上限 {AGENTS_MAX_BYTES}（建委 2026-12-01 定）：先合并或把细则挪进链接的入口，再加新内容')
+                errors.append(f'AGENTS.md 有 {size} 字节，超过常读层上限 {AGENTS_MAX_BYTES}（建委 2026-12-01 定）：把一整段只有某类任务才用得上的内容原样搬进它所属的文件、入口留一句加链接；不许把句子改短腾地方，搬完跑一次 route-eval 抽测')
             for line, length in long_agents_cells(text):
                 errors.append(f'AGENTS任务表单元格过长（{length}字>{AGENTS_CELL_LIMIT}），细则放进链接的入口: AGENTS.md:{line}')
         if rule_layer(name):
@@ -218,6 +283,7 @@ def check(root, files, budget=None):
             errors.append(f'已退役的说法又出现了（“{word}”，旧说法：{old}），正文按退役表里“现在以哪里为准”的写法改: {name}')
     for score, a, b, excerpt in similar_paragraphs(texts):
         errors.append(f'同一规则写在两处（相似度{score}），只保留一处正文、另一处改为链接: {a} <> {b}: {excerpt}')
+    errors += on_demand_errors(root, files, on_demand_registry())
     for name, n in sorted(redline_counts(root, files).items()):
         if n > budget.get(name, 0):
             errors.append(f'红线标记增加（{name}：{budget.get(name, 0)}处→{n}处）：新的红线只有建委能定，AI 写的规则请标默认；建委确认过的新红线，同时改 validation-policy.json 的 redlineBudget')

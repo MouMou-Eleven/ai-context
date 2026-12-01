@@ -174,30 +174,37 @@ class Evolution(unittest.TestCase):
 
 
 class Demotion(unittest.TestCase):
-    """evolution.md 四 · 常读、按需、冷存三层: unused method files become candidates, never auto-actions."""
+    """evolution.md 四 · 常读、按需、冷存三层: candidates are listed, never acted on automatically."""
     USED = 'work/domains/x/used.md'
-    IDLE = 'work/domains/x/idle.md'
-    REQUIRED = 'work/domains/x/required.md'
+    IDLE = 'work/domains/y/idle.md'
+    REQUIRED = 'work/domains/z/required.md'
+    SEASONAL = 'work/domains/design/video/promo/competition/contest-rule.md'
 
-    def status(self, log_rows, archive_rows='', today='2027-03-15', idle_text='# x\n'):
+    def status(self, log_rows, archive_rows='', today='2027-03-15', idle_text='# x\n', on_demand=None,
+               extra_files=None, agents=None):
         from datetime import date
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             base = root / 'system/repository'
-            base.mkdir(parents=True)
+            (base / 'maintenance').mkdir(parents=True)
             (base / 'usage-log.md').write_text(LOG_HEAD + log_rows, encoding='utf-8')
             archive_head = ('# 归档\n\n## 日志\n\n| 日期 | 任务 | 读了 | 结果 | 失败类型 | 涉及规则 | 说明 |\n'
                             '|---|---|---|---|---|---|---|\n')
             (base / 'usage-log-archive.md').write_text(archive_head + archive_rows, encoding='utf-8')
             (base / 'observations.md').write_text(OBS_HEAD, encoding='utf-8')
-            for rel in [self.USED, self.IDLE, self.REQUIRED, 'work/domains/x/README.md', 'work/domains/x/case-a.md']:
+            (base / 'maintenance/validation-policy.json').write_text(
+                json.dumps({'onDemandFiles': on_demand or []}, ensure_ascii=False), encoding='utf-8')
+            files = {self.USED: '# x\n', self.IDLE: idle_text, self.REQUIRED: '# x\n', 'work/domains/x/README.md': '# x\n',
+                     'work/domains/x/case-a.md': '# x\n', 'brain/thinking.md': '# x\n', self.SEASONAL: '# x\n'}
+            files.update(extra_files or {})
+            for rel, text in files.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
-                (root / rel).write_text(idle_text if rel == self.IDLE else '# x\n', encoding='utf-8')
-            (root / 'AGENTS.md').write_text(f'[必读]({self.REQUIRED})\n', encoding='utf-8')
+                (root / rel).write_text(text, encoding='utf-8')
+            (root / 'AGENTS.md').write_text(agents or f'[必读]({self.REQUIRED})\n', encoding='utf-8')
             return evolution.status(tmp, today=date.fromisoformat(today))
 
-    def read_row(self, day, target):
-        return f'| {day} | 某单 | [方法](../../{target}) | 一次过 | 无 | — | 说明 |\n'
+    def read_row(self, day, target, kind='无', rule='—'):
+        return f'| {day} | 某单 | [方法](../../{target}) | 一次过 | {kind} | {rule} | 说明 |\n'
 
     def test_no_candidates_before_three_months_of_links(self):
         self.assertEqual(self.status(self.read_row('2026-12-02', self.USED), today='2027-02-27')['demotionCandidates'], [])
@@ -207,17 +214,131 @@ class Demotion(unittest.TestCase):
         self.assertEqual(result['demotionCandidates'], [self.IDLE])
         self.assertFalse(result['due'])
 
+    def test_brain_and_projects_are_never_candidates(self):
+        result = self.status(self.read_row('2027-02-01', self.USED))
+        self.assertFalse(any(c.startswith(('brain/', 'work/projects/')) for c in result['demotionCandidates']))
+
+    def test_contest_files_wait_a_year(self):
+        # 2026-12-01 review: a once-a-year contest would swing between required and on-demand.
+        result = self.status(self.read_row('2027-02-01', self.USED))
+        self.assertNotIn(self.SEASONAL, result['demotionCandidates'])
+        later = self.status(self.read_row('2027-11-01', self.USED), today='2027-12-15')
+        self.assertIn(self.SEASONAL, later['demotionCandidates'])
+
+    def test_a_folder_readme_in_use_keeps_its_files(self):
+        readme = 'work/domains/y/README.md'
+        result = self.status(self.read_row('2027-02-01', readme), extra_files={readme: '# y\n'})
+        self.assertNotIn(self.IDLE, result['demotionCandidates'])
+        # A sibling being used does not vouch for the file (2026-12-01 review: too wide).
+        sibling = 'work/domains/y/sibling.md'
+        result = self.status(self.read_row('2027-02-01', sibling), extra_files={sibling: '# s\n'})
+        self.assertIn(self.IDLE, result['demotionCandidates'])
+
+    def test_files_keeping_jianwei_words_are_never_candidates(self):
+        result = self.status(self.read_row('2027-02-01', self.USED), idle_text='# x\n\n建委原话：“不要这样”\n')
+        self.assertNotIn(self.IDLE, result['demotionCandidates'])
+        self.assertTrue(evolution.protected('system/expression/corrections.md'))
+        for quoted in ('建委：“这个太乱了”', '建委当时说：“不要隐藏页”', '建委原话见上'):
+            self.assertTrue(evolution.JIANWEI_WORDS.search(quoted), quoted)
+        self.assertFalse(evolution.JIANWEI_WORDS.search('建委的课件一般 20 页。'))
+
+    def test_registration_date_comes_from_git(self):
+        # A since typed years earlier is ignored, and an entry removed and added again counts from the later add.
+        import os
+        import shutil
+        if not shutil.which('git'):
+            self.skipTest('git not available')
+        rel = 'work/a.md'
+        with tempfile.TemporaryDirectory() as tmp:
+            policy = Path(tmp) / 'system/repository/maintenance/validation-policy.json'
+            policy.parent.mkdir(parents=True)
+            subprocess.run(['git', 'init', '-q', tmp], check=True)
+
+            def commit(day, entries):
+                policy.write_text(json.dumps({'onDemandFiles': entries}, indent=2), encoding='utf-8')
+                env = dict(os.environ, GIT_AUTHOR_DATE=f'{day}T12:00:00', GIT_COMMITTER_DATE=f'{day}T12:00:00')
+                subprocess.run(['git', '-C', tmp, 'add', '-A'], check=True)
+                subprocess.run(['git', '-C', tmp, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.hooksPath=',
+                                'commit', '-q', '-m', day], check=True, env=env)
+
+            entry = {'path': rel, 'since': '2020-01-01', 'reason': 'x'}
+            commit('2026-03-01', [entry])
+            self.assertEqual(evolution.registered_on(tmp, rel, '2020-01-01'), '2026-03-01')
+            commit('2026-04-01', [])
+            commit('2026-09-01', [entry])
+            self.assertEqual(evolution.registered_on(tmp, rel, '2020-01-01'), '2026-09-01')
+            # Reordering the list moves lines in the diff but is not a new registration.
+            other = {'path': 'work/b.md', 'since': '2026-09-01', 'reason': 'y'}
+            commit('2026-09-02', [entry, other])
+            commit('2026-10-01', [other, entry])
+            commit('2026-10-02', [dict(other, reason='changed'), entry])
+            from context_common import on_demand_added_dates
+            self.assertEqual(on_demand_added_dates(tmp), {rel: '2026-09-01', 'work/b.md': '2026-09-02'})
+            # Without git (staged snapshot) the typed date is all there is.
+            self.assertEqual(evolution.registered_on(tmp, rel, '2020-01-01', {}), '2020-01-01')
+
     def test_archived_rows_still_count_as_use(self):
         result = self.status(self.read_row('2027-02-01', self.USED), archive_rows=self.read_row('2027-01-05', self.IDLE))
-        self.assertEqual(result['demotionCandidates'], [])
+        self.assertNotIn(self.IDLE, result['demotionCandidates'])
 
     def test_use_older_than_the_window_does_not_count(self):
         result = self.status(self.read_row('2027-02-01', self.USED), archive_rows=self.read_row('2026-12-05', self.IDLE))
         self.assertEqual(result['demotionCandidates'], [self.IDLE])
 
-    def test_file_already_marked_on_demand_is_not_a_candidate(self):
-        result = self.status(self.read_row('2027-02-01', self.USED), idle_text='# x\n\n按需搜，不通读。\n')
+    def test_registered_on_demand_file_is_not_a_demotion_candidate(self):
+        entry = {'path': self.IDLE, 'since': '2026-12-01', 'reason': '踩坑全集'}
+        result = self.status(self.read_row('2027-02-01', self.USED), on_demand=[entry])
         self.assertEqual(result['demotionCandidates'], [])
+
+    def test_on_demand_file_unused_for_six_months_is_listed_for_deletion(self):
+        entry = {'path': self.IDLE, 'since': '2026-12-01', 'reason': '踩坑全集'}
+        early = self.status(self.read_row('2027-02-01', self.USED), on_demand=[entry], today='2027-05-01')
+        self.assertEqual(early['deletionCandidates'], [])
+        due = self.status(self.read_row('2027-02-01', self.USED), on_demand=[entry], today='2027-06-01')
+        self.assertEqual(len(due['deletionCandidates']), 1)
+        self.assertIn(self.IDLE, due['deletionCandidates'][0])
+        self.assertFalse(due['due'], 'deletion candidates wait for Jianwei, they never make an upgrade due')
+        used = self.status(self.read_row('2027-03-01', self.IDLE), on_demand=[entry], today='2027-06-01')
+        self.assertEqual(used['deletionCandidates'], [])
+
+    def test_protected_files_are_never_listed_for_deletion(self):
+        entry = {'path': 'brain/thinking.md', 'since': '2026-12-01', 'reason': 'x'}
+        result = self.status('', on_demand=[entry], today='2027-12-01')
+        self.assertEqual(result['deletionCandidates'], [])
+
+    def test_single_source_rule_comes_up_for_review(self):
+        text = '# 方法\n\n## 某条规则（默认）\n<!-- single-source: 2026-12-01 -->\n做法。\n'
+        quiet = self.status('', extra_files={'work/domains/w/rule.md': text}, today='2027-06-15')
+        self.assertEqual(len(quiet['singleSourceDue']), 1)
+        self.assertIn('work/domains/w/rule.md#某条规则默认', quiet['singleSourceDue'][0])
+        cited = self.status(self.read_row('2027-03-01', 'work/domains/w/rule.md#某条规则默认'),
+                            extra_files={'work/domains/w/rule.md': text}, today='2027-06-15')
+        self.assertEqual(cited['singleSourceDue'], [])
+
+    def test_rule_misfit_twice_makes_upgrade_due(self):
+        rule = '[某规则](../../work/domains/x/used.md)'
+        once = self.status(self.read_row('2026-12-05', self.USED, 'C-场合', rule))
+        self.assertFalse(once['due'])
+        twice = self.status(self.read_row('2026-12-05', self.USED, 'C-场合', rule) + self.read_row('2026-12-09', self.USED, 'C-场合', rule))
+        self.assertTrue(any('用错场合' in r for r in twice['reasons']), twice['reasons'])
+
+    def test_review_not_run_without_attempts_is_reported(self):
+        bare = '| 2026-12-03 | 某单 | [m](../../x.md) | 独立审查没跑成 | 无 | — | 说明 |\n'
+        partly = '| 2026-12-04 | 另一单 | [m](../../x.md) | 独立审查没跑成：试了①②，都报 HTTP 400 | 无 | — | 说明 |\n'
+        tried = '| 2026-12-05 | 第三单 | [m](../../x.md) | 独立审查没跑成：①新开审查者报 HTTP 400；②做不到：只有这一个客户端；③自己按清单复看 | 无 | — | 说明 |\n'
+        result = self.status(bare + partly + tried, today='2026-12-10')
+        self.assertEqual(len(result['reviewRetriesUnrecorded']), 2)
+
+    def test_heavy_task_row_is_reported(self):
+        big = 'work/domains/z/big.md'
+        agents = f'| 某任务 | [大文件]({big}) + [一节](work/domains/z/required.md#一节) |\n'
+        result = self.status('', extra_files={big: 'x' * 90000}, agents=agents, today='2026-12-10')
+        self.assertEqual(len(result['heavyRows']), 1)
+        self.assertIn('某任务', result['heavyRows'][0])
+        # A #section link still means reading the whole file (AGENTS: 表里的文件都要读完正文).
+        anchored = f'| 另一任务 | [一节]({big}#一节) |\n'
+        result = self.status('', extra_files={big: 'x' * 90000}, agents=anchored, today='2026-12-10')
+        self.assertEqual(len(result['heavyRows']), 1)
 
     def test_plain_text_reads_are_reported(self):
         result = self.status('| 2026-12-03 | 某单 | used.md | 一次过 | 无 | — | 说明 |\n', today='2026-12-10')
@@ -225,7 +346,23 @@ class Demotion(unittest.TestCase):
 
     def test_real_repository_parses(self):
         result = evolution.status(ROOT)
-        self.assertIn('demotionCandidates', result)
+        for key in ('demotionCandidates', 'deletionCandidates', 'singleSourceDue', 'heavyRows'):
+            self.assertIn(key, result)
+
+
+class RoutineCount(unittest.TestCase):
+    def test_monthly_archive_does_not_reset_the_routine_count(self):
+        # 2026-12-01 review: cutting rows to the archive every month would keep the 20-row trigger at zero.
+        rows = ''.join(f'| 2026-11-{d:02d} | 单{d} | [m](../../x.md) | 一次过 | 无 | — | 说明 |\n' for d in range(14, 26))
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / 'system/repository'
+            base.mkdir(parents=True)
+            (base / 'usage-log.md').write_text(LOG_HEAD + rows[:0], encoding='utf-8')
+            (base / 'usage-log-archive.md').write_text('# 归档\n\n## 日志\n\n| 日期 | 任务 | 读了 | 结果 | 失败类型 | 涉及规则 | 说明 |\n|---|---|---|---|---|---|---|\n' + rows, encoding='utf-8')
+            (base / 'observations.md').write_text(OBS_HEAD, encoding='utf-8')
+            result = evolution.status(tmp)
+        # 12 archived rows plus the one row dated on the upgrade day still in the log.
+        self.assertEqual(result['entriesSinceUpgrade'], 13)
 
 
 class RedlineBudget(unittest.TestCase):

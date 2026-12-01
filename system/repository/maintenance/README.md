@@ -11,7 +11,7 @@ python -B system/repository/maintenance/validate-context.py
 python -B -m unittest discover -s system/repository/maintenance/tests -v
 ```
 
-说法回归抽测：`python -B system/repository/maintenance/route-eval.py prompt --sample 20` 生成题目交给全新子代理，回复存成 JSON 后用 `route-eval.py score 回复.json` 打分；做法见[说法回归集](../navigation/README.md#说法回归集route-casesjson)。AI 日常干活不运行任何脚本，按 AGENTS.md 读。
+说法回归抽测：先 `route-eval.py sandbox 新目录` 复制一份不含答案的仓库，再 `route-eval.py prompt --from 建委原话 --repo 新目录` 生成题目交给全新子代理，回复存成 JSON 后用 `route-eval.py score 回复.json --prompt 题目.txt` 打分；做法见[说法回归集](../navigation/README.md#说法回归集route-casesjson)。AI 日常干活不运行任何脚本，按 AGENTS.md 读。
 
 写入完成后依次生成导航与结构，复核变化，再明确暂存本次文件。检查时使用 `--check` 查看导航或结构漂移；校验器有 `--json` 供机器读取。
 
@@ -23,7 +23,7 @@ python -B -m unittest discover -s system/repository/maintenance/tests -v
 
 | 文件 | 作用 |
 |---|---|
-| [route-eval.py](./route-eval.py) | 说法回归抽测：从 route-cases.json 抽题给全新模型，按它列出的文件对照必读 / 不该读打分；不决定任务读什么 |
+| [route-eval.py](./route-eval.py) | 说法回归抽测：复制不含答案的仓库，从 route-cases.json 抽题给全新模型，按它列出的文件对照必读 / 不该读 / 读多了打分；不决定任务读什么 |
 | [check-deliverable.py](./check-deliverable.py) | 检查实际学员稿或对外方案的受众错位；支持原生DOCX、外链和可选政企主标题居中检查，输出hash；无命中仍需语义验收；`--profile competition --layout tianjin-contest-word`检查比赛评审材料 |
 | [sync-navigation.py](./sync-navigation.py) | 生成短llms、项目案例总表、领域关联，以及从 methods.json 生成各 README 的方法短表；处理停用后的旧表，支持只读漂移检查 |
 | [relink.py](./relink.py) | 移动文件或目录后批量修正相对链接与路径引用；先 `git mv`，再运行 `relink.py 旧路径=新路径` |

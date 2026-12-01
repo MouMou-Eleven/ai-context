@@ -24,6 +24,43 @@ def load_module(name, root=ROOT):
     return module
 
 
+ON_DEMAND_POLICY = 'system/repository/maintenance/validation-policy.json'
+_PATH_LINE = re.compile(r'^([+-])\s*"path":\s*"([^"]+)"')
+
+
+def on_demand_added_dates(root):
+    """{path: day the onDemandFiles entry was last added in git} from one pass over the policy file's history.
+    A path removed and added again counts from the later add. None when git is not available (staged snapshot)."""
+    try:
+        out = subprocess.run(['git', '-C', str(root), 'log', '--reverse', '-p', '--format=@@%ad', '--date=short',
+                              '--', ON_DEMAND_POLICY], capture_output=True, encoding='utf-8', errors='replace', timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if out.returncode:
+        return None
+    dates, day, added, removed = {}, None, set(), set()
+
+    def settle():
+        # Whole commit at once: a path both removed and added in one commit was only moved (reordered, edited)
+        # and keeps its date; the order of lines in the diff does not matter.
+        for path in removed - added:
+            dates.pop(path, None)
+        for path in added:
+            if path not in removed or path not in dates:
+                dates[path] = day
+
+    for line in out.stdout.splitlines():
+        if line.startswith('@@') and not line.startswith('@@ '):
+            settle()
+            day, added, removed = line[2:].strip(), set(), set()
+            continue
+        match = _PATH_LINE.match(line)
+        if match and day is not None:
+            (added if match.group(1) == '+' else removed).add(match.group(2))
+    settle()
+    return dates
+
+
 def clean_git_environment():
     env = dict(os.environ)
     try:

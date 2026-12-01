@@ -188,5 +188,12 @@
     "work/domains/self-media/experience/media-growth.md": 2,
     "work/domains/training/standards/courseware-style.md": 4,
     "work/projects/README.md": 2
-  }
+  },
+  "onDemandFiles": [
+    {
+      "path": "work/domains/development/tools/miaoda/pitfalls.md",
+      "since": "2026-12-01",
+      "reason": "秒哒踩坑全集，遇到报错按编号或症状搜到那一条再读，不通读"
+    }
+  ]
 }

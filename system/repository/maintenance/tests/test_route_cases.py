@@ -154,6 +154,77 @@ class RouteEval(unittest.TestCase):
         wrong = evaluator.score(ROOT, cases, {'0': good + [wrong_path]})
         self.assertEqual(wrong['failed'][0]['shouldNotRead'], [wrong_path])
 
+    def test_listing_everything_does_not_pass(self):
+        # 2026-12-01 review: with only must / must-not checks, naming more files could never hurt.
+        i = self.index(lambda c: c.get('agentsRow', '') == '写实操教程、保姆级教程（不管讲什么主题）')
+        right = ['work/domains/training/standards/tutorial-writing.md']
+        self.assertEqual(evaluator.score(ROOT, self.cases, {str(i): right})['passed'], 1)
+        far = ['work/domains/development/tools/miaoda/workflow.md', 'work/domains/design/video/common/ae/ai-ae-collaboration.md',
+               'work/domains/other/commercial/quotations/README.md', 'work/domains/design/graphic/ppt/premium-course/README.md']
+        result = evaluator.score(ROOT, self.cases, {str(i): right + far})
+        self.assertEqual(result['passed'], 0)
+        self.assertEqual(len(result['failed'][0]['overRead']['outsideTask']), 4)
+
+    def test_conditional_links_are_allowed_not_required(self):
+        # “要写视频提示词再读 Seedance”: a promo video task need not read the prompt guide.
+        rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
+        conditional = validator.agents_conditional_links((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
+        video = next(k for k in rows if k.startswith('视频：'))
+        seedance = 'work/domains/design/video/common/ai-generation/seedance/README.md'
+        self.assertIn(seedance, conditional[video])
+        must, _, _ = evaluator.expected(ROOT, {'task': 'x', 'agentsRow': video}, rows, conditional)
+        self.assertNotIn(seedance, must)
+        courseware = next(k for k in rows if k.startswith('写培训**课件**'))
+        self.assertNotIn('work/domains/training/knowledge-pack/README.md', conditional[courseware],
+                         'a file the row also asks for without a condition stays required')
+
+    def test_condition_words_are_phrases(self):
+        # 2026-12-01 review: the single character 时 made required links optional.
+        text = ('### 第 2 步\n\n| 任务 | 必读 |\n|---|---|\n'
+                '| 甲 | [A](a.md)；同时读[B](b.md)；要写提示词再读[C](c.md)；改功能时，必读[D](d.md) |\n\n### 第 3 步\n')
+        self.assertEqual(validator.agents_conditional_links(text)['甲'], {'c.md', 'd.md'})
+
+    def test_sentence_written_in_the_repository_is_not_sampled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'AGENTS.md').write_text('建委说“帮我做一份课件”时读课件行。', encoding='utf-8')
+            cases = [{'task': '帮我做一份课件'}, {'task': '剪一段视频'}]
+            self.assertEqual(evaluator.leaked(root, cases), {0})
+
+    def test_sentences_used_to_fix_the_entry_are_marked(self):
+        fixed = [c for c in self.cases if c.get('usedToFix')]
+        self.assertTrue(fixed)
+        self.assertTrue(all(c.get('from', '').startswith('建委原话') for c in fixed))
+
+    def test_real_wording_cases_check_the_board(self):
+        real = [c for c in self.cases if c.get('from', '').startswith('建委原话')]
+        self.assertTrue(all(c.get('mustNotReadUnder') for c in real), 'every real sentence says which board is wrong')
+
+    def test_cases_without_anything_to_read_are_not_sampled(self):
+        self.assertFalse(evaluator.has_positive({'task': 'x', 'mustNotRead': ['a.md']}))
+        self.assertTrue(evaluator.has_positive({'task': 'x', 'agentsRow': ['a', 'b']}))
+
+    def test_sandbox_leaves_out_the_answer_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'repo'
+            for rel in [CASES, 'system/repository/maintenance/route-eval.py', 'system/repository/maintenance/tests/t.py', 'AGENTS.md']:
+                (source / rel).parent.mkdir(parents=True, exist_ok=True)
+                (source / rel).write_text('x', encoding='utf-8')
+            (source / 'system/repository/usage-log.md').write_text('# 仓库使用日志\n\n| 2026-11-01 | 某单 |\n', encoding='utf-8')
+            box = evaluator.sandbox(source, Path(tmp) / 'box')
+            self.assertTrue((box / 'AGENTS.md').is_file())
+            log = (box / 'system/repository/usage-log.md').read_text(encoding='utf-8')
+            self.assertTrue(log.startswith('# 仓库使用日志'), 'links from AGENTS.md still resolve')
+            self.assertNotIn('某单', log, 'past tasks are not shown')
+            for rel in [CASES, 'system/repository/maintenance/route-eval.py', 'system/repository/maintenance/tests/t.py']:
+                self.assertFalse((box / rel).exists(), rel)
+
+    def test_real_wording_cases_are_labelled(self):
+        sources = {c.get('from', '').split(' ')[0] for c in self.cases}
+        self.assertIn('建委原话', sources)
+        self.assertFalse(any(c.get('from') in ('旧路由测试', '入口表示例') for c in self.cases),
+                         'AI-written cases must say so')
+
 
 class RouteCaseShapes(unittest.TestCase):
     """Shape checks for the folder-fragment fields and row-local reachability."""
@@ -173,6 +244,13 @@ class RouteCaseShapes(unittest.TestCase):
     def test_fragment_only_case_is_accepted(self):
         errors = self.check(edit_cases=lambda c: c.append({'task': '只有目录断言', 'mustNotReadUnder': ['/premium-course/']}))
         self.assertFalse(any('只有目录断言' in e for e in errors), errors)
+
+    def test_row_list_is_accepted_and_bad_shape_blocked(self):
+        rows = list(validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8')))[:2]
+        errors = self.check(edit_cases=lambda c: c.append({'task': '两类任务', 'agentsRow': rows}))
+        self.assertFalse(any('两类任务' in e for e in errors), errors)
+        errors = self.check(edit_cases=lambda c: c.append({'task': '形状不对', 'agentsRow': [rows[0], 3]}))
+        self.assertTrue(any('形状不对' in e for e in errors), errors)
 
     def test_row_case_must_reach_from_its_own_row(self):
         # The AI-generation guide is reachable from AGENTS.md overall, but not from the training row.
