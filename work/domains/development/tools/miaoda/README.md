@@ -47,7 +47,7 @@ miaoda/
 ├── README.md            本页：平台识别 + 读取路由
 ├── llms.txt             给只认 llms.txt 的工具用的短路由
 ├── facts.md             当前事实表：会员、限额、计费、版本
-├── workflow.md          AI × 秒哒协作方法（迭代循环、手动与 Ego 自动两种方式、三条路径、十个阶段）
+├── workflow.md          AI × 秒哒协作方法（迭代循环、默认 Ego 自动闭环、建委说手动时只出包、三条路径、十个阶段）
 ├── prompt-templates.md  可粘贴的提示词模板
 ├── pitfalls.md          踩坑清单
 ├── topics/              专题：数据库、上传、登录、支付（含完整支付案例）、SEO、排错、微信验证

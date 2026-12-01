@@ -20,9 +20,6 @@
     "work/domains/other/commercial/experience/business-growth-loop.md",
     "system/expression/README.md",
     "system/expression/corrections.md",
-    "system/expression/README.md",
-    "system/expression/README.md",
-    "system/expression/corrections.md",
     "work/README.md",
     "work/domains/design/README.md",
     "work/domains/README.md",
@@ -51,9 +48,7 @@
     "system/repository/navigation/history.md",
     "system/README.md",
     "work/projects/README.md",
-    "system/repository/navigation/task-guide.md",
-    "system/expression/README.md",
-    "system/expression/README.md"
+    "system/repository/navigation/task-guide.md"
   ],
   "managedDirectories": [
     "work/domains/design/graphic/ppt",
