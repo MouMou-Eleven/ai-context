@@ -181,13 +181,19 @@ class Demotion(unittest.TestCase):
     SEASONAL = 'work/domains/design/video/promo/competition/contest-rule.md'
 
     def status(self, log_rows, archive_rows='', today='2027-03-15', idle_text='# x\n', on_demand=None,
-               extra_files=None, agents=None):
+               extra_files=None, agents=None, busy=30):
+        # `busy` tasks in January worked in the idle file's area and the contest file's area without reading them:
+        # without such tasks an area is only having a quiet season, and nothing in it is idle.
         from datetime import date
+        for n in range(busy):
+            day = f'2027-01-{n % 28 + 1:02d}'
+            archive_rows += self.read_row(day, 'work/domains/y/sibling.md') + self.read_row(day, 'work/domains/design/video/sibling.md')
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             base = root / 'system/repository'
             (base / 'maintenance').mkdir(parents=True)
-            (base / 'usage-log.md').write_text(LOG_HEAD + log_rows, encoding='utf-8')
+            # The January area tasks were handled at an upgrade on 01-31, so they do not make a routine review due.
+            (base / 'usage-log.md').write_text(LOG_HEAD.replace('2026-11-13', '2027-01-31', 1) + log_rows, encoding='utf-8')
             archive_head = ('# 归档\n\n## 日志\n\n| 日期 | 任务 | 读了 | 结果 | 失败类型 | 涉及规则 | 说明 |\n'
                             '|---|---|---|---|---|---|---|\n')
             (base / 'usage-log-archive.md').write_text(archive_head + archive_rows, encoding='utf-8')
@@ -213,6 +219,41 @@ class Demotion(unittest.TestCase):
         result = self.status(self.read_row('2027-02-01', self.USED))
         self.assertEqual(result['demotionCandidates'], [self.IDLE])
         self.assertFalse(result['due'])
+
+    def test_a_quiet_area_has_no_candidates(self):
+        # Jianwei 2026-12-02: months of development work say nothing about the training files.
+        self.assertEqual(self.status(self.read_row('2027-02-01', self.USED), busy=0)['demotionCandidates'], [])
+        self.assertEqual(self.status(self.read_row('2027-02-01', self.USED), busy=14)['demotionCandidates'], [])
+        self.assertEqual(self.status(self.read_row('2027-02-01', self.USED), busy=15)['demotionCandidates'], [self.IDLE])
+
+    def test_deletion_waits_for_thirty_tasks_in_the_area(self):
+        entry = {'path': self.IDLE, 'since': '2026-12-01', 'reason': '踩坑全集'}
+        few = self.status(self.read_row('2027-02-01', self.USED), on_demand=[entry], today='2027-12-01', busy=29)
+        self.assertEqual(few['deletionCandidates'], [])
+        enough = self.status(self.read_row('2027-02-01', self.USED), on_demand=[entry], today='2027-12-01', busy=30)
+        self.assertEqual(len(enough['deletionCandidates']), 1)
+
+    def test_deletion_counts_tasks_in_the_files_own_folder(self):
+        pit = 'work/domains/y/miaoda/pitfalls.md'
+        entry = {'path': pit, 'since': '2026-12-01', 'reason': '踩坑全集'}
+        # Thirty jobs in a sibling folder of the same domain never touched this folder: nothing to say about the file.
+        elsewhere = ''.join(self.read_row(f'2027-01-{n % 28 + 1:02d}', 'work/domains/y/other/a.md') for n in range(30))
+        far = self.status(elsewhere, on_demand=[entry], today='2027-12-01', busy=0, extra_files={pit: '# p\n'})
+        self.assertEqual(far['deletionCandidates'], [])
+        # The folder README being read does not count as using an on-demand file: those are searched, not read through.
+        readme = ''.join(self.read_row(f'2027-01-{n % 28 + 1:02d}', 'work/domains/y/miaoda/README.md') for n in range(30))
+        listed = self.status(readme, on_demand=[entry], today='2027-12-01', busy=0,
+                             extra_files={pit: '# p\n', 'work/domains/y/miaoda/README.md': '# m\n'})
+        self.assertEqual(len(listed['deletionCandidates']), 1)
+        self.assertIn('其中 30 单读了文件夹 README', listed['deletionCandidates'][0])
+
+    def test_area_is_the_domain_and_its_first_folder(self):
+        # 培训、开发 are whole areas when Jianwei gives a task; 设计 splits into video, graphic (PPT) and common.
+        self.assertEqual(evolution.category('work/domains/training/standards/course-design.md'), 'work/domains/training')
+        self.assertEqual(evolution.category('work/domains/development/tools/miaoda/pitfalls.md'), 'work/domains/development')
+        self.assertEqual(evolution.category('work/domains/design/graphic/ppt/README.md'), 'work/domains/design/graphic')
+        self.assertEqual(evolution.category('work/domains/design/video/common/ae/x.md'), 'work/domains/design/video')
+        self.assertEqual(evolution.category('work/domains/y/idle.md'), 'work/domains/y')
 
     def test_brain_and_projects_are_never_candidates(self):
         result = self.status(self.read_row('2027-02-01', self.USED))
@@ -339,6 +380,32 @@ class Demotion(unittest.TestCase):
         anchored = f'| 另一任务 | [一节]({big}#一节) |\n'
         result = self.status('', extra_files={big: 'x' * 90000}, agents=anchored, today='2026-12-10')
         self.assertEqual(len(result['heavyRows']), 1)
+
+    def test_records_conditional_links_and_accepted_rows_do_not_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rel in ('system/repository/usage-log.md', 'work/domains/z/big.md', 'work/domains/z/rare.md'):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text('x' * 50000, encoding='utf-8')
+            policy = root / 'system/repository/maintenance/validation-policy.json'
+            policy.parent.mkdir(parents=True, exist_ok=True)
+            policy.write_text('{}', encoding='utf-8')
+
+            def heavy(cell):
+                (root / 'AGENTS.md').write_text(f'### 第 2 步\n\n| 某任务 | {cell} |\n\n### 第 3 步\n', encoding='utf-8')
+                return evolution.heavy_rows(tmp)
+
+            # The usage log is the record an upgrade works through, not a method to keep in mind.
+            self.assertEqual(heavy('[方法](work/domains/z/big.md) + [日志](system/repository/usage-log.md)'), [])
+            # A file read only for some tasks of the row (加读) is not part of every task's load.
+            self.assertEqual(heavy('[方法](work/domains/z/big.md)；讲排错课加读[特定课型](work/domains/z/rare.md)'), [])
+            self.assertEqual(len(heavy('[方法](work/domains/z/big.md) + [特定课型](work/domains/z/rare.md)')), 1)
+            # Judged at an upgrade and accepted at this size: quiet until it grows past it.
+            policy.write_text(json.dumps({'rowBudgetAccepted': [{'row': '某任务', 'maxBytes': 100500, 'since': '2026-12-02',
+                                                                  'reason': 'x'}]}), encoding='utf-8')
+            self.assertEqual(heavy('[方法](work/domains/z/big.md) + [特定课型](work/domains/z/rare.md)'), [])
+            (root / 'work/domains/z/rare.md').write_text('x' * 60000, encoding='utf-8')
+            self.assertEqual(len(heavy('[方法](work/domains/z/big.md) + [特定课型](work/domains/z/rare.md)')), 1)
 
     def test_plain_text_reads_are_reported(self):
         result = self.status('| 2026-12-03 | 某单 | used.md | 一次过 | 无 | — | 说明 |\n', today='2026-12-10')

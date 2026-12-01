@@ -119,9 +119,16 @@ def extras(validator, root, case, named, must, through, always):
     return sorted(p for p in named if p not in near and not (folders and p.startswith(folders)))
 
 
+SANDBOX_MARK = '.route-eval-sandbox'
+
+
 def sandbox(root, dest):
-    """Copy the repository without the answer key, for a model that must not see the answers."""
-    dest = Path(dest)
+    """Copy the repository without the answer key, for a model that must not see the answers. The copy is made
+    fresh from this repository, read by the answering model only, and removed with `clean` once scored: it is never
+    a working copy (Jianwei's rule: one repository on this computer, so no task works from stale experience)."""
+    root, dest = Path(root).resolve(), Path(dest).resolve()
+    if dest == root or root in dest.parents:
+        raise SystemExit(f'{dest} is inside the repository; pick a folder outside it')
     if dest.exists() and any(dest.iterdir()):
         raise SystemExit(f'{dest} is not empty; pick a new folder')
     skip = tuple(ANSWER_KEY)
@@ -138,6 +145,16 @@ def sandbox(root, dest):
             title = (root / rel).read_text(encoding='utf-8').splitlines()[0]
             (dest / rel).parent.mkdir(parents=True, exist_ok=True)
             (dest / rel).write_text(f'{title}\n\n抽测副本：内容已去掉。\n', encoding='utf-8')
+    (dest / SANDBOX_MARK).write_text('route-eval sandbox: delete with route-eval.py clean after scoring\n', encoding='utf-8')
+    return dest
+
+
+def clean(dest):
+    """Remove a sandbox; refuses any folder that sandbox() did not make."""
+    dest = Path(dest)
+    if not (dest / SANDBOX_MARK).is_file():
+        raise SystemExit(f'{dest} has no {SANDBOX_MARK}; not a route-eval sandbox, not removed')
+    shutil.rmtree(dest)
     return dest
 
 
@@ -208,7 +225,10 @@ def main():
     parser.add_argument('--root', type=Path, default=ROOT)
     sub = parser.add_subparsers(dest='command', required=True)
     box = sub.add_parser('sandbox', help='copy the repository without the answer key')
-    box.add_argument('dest', type=Path)
+    box.add_argument('dest', type=Path, nargs='?', default=None,
+                     help='a new folder outside the repository (default: the system temp folder, where leftovers are found)')
+    remove = sub.add_parser('clean', help='remove a sandbox after scoring')
+    remove.add_argument('dest', type=Path)
     prompt = sub.add_parser('prompt', help='print a sampling prompt for a fresh model')
     prompt.add_argument('--sample', type=int, default=20, help='how many cases (0 = all)')
     prompt.add_argument('--seed', type=int, default=None)
@@ -222,7 +242,14 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     if args.command == 'sandbox':
-        print(sandbox(root, args.dest))
+        import tempfile
+        import time
+        dest = args.dest or Path(tempfile.gettempdir()) / time.strftime('route-eval-sandbox-%Y%m%d-%H%M%S')
+        print(sandbox(root, dest))
+        print('打完分运行 route-eval.py clean 这个目录，把副本删掉', file=sys.stderr)
+        return 0
+    if args.command == 'clean':
+        print(f'removed {clean(args.dest)}')
         return 0
     cases = load_cases(root)
     if args.command == 'prompt':

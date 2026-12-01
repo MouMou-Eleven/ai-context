@@ -28,7 +28,7 @@ AGENTS_CELL_LIMIT = 130
 AGENTS_MAX_BYTES = 24000
 RETIRED = 'system/repository/retired-rules.md'
 RETIRED_EXEMPT = {RETIRED, 'system/repository/observations.md', 'system/repository/usage-log.md',
-                  'system/repository/usage-log-archive.md',
+                  'system/repository/usage-log-archive.md', 'system/repository/upgrade-history.md',
                   'system/repository/evolution.md'}
 HISTORY_HEADING = re.compile(r'^## .*(来源|来历|来源与状态|修订记录)\s*$')
 # Words just before a retired saying that mark it as superseded (而不是 X / 以前的 X / 替换掉错写的 X) ...
@@ -151,6 +151,35 @@ def on_demand_errors(root, files, registry):
         head = ''.join(path.read_text(encoding='utf-8', errors='replace').splitlines(keepends=True)[:5])
         if ON_DEMAND_MARK not in head:
             errors.append(f'{name} 登记成按需，但开头五行没写“{ON_DEMAND_MARK}”和怎么查')
+    return errors
+
+
+ROW_BUDGET_ACCEPTED_MAX = 3
+ROW_BUDGET_ACCEPTED_CAP = 100000
+
+
+def row_budget_accepted_errors(root):
+    """rowBudgetAccepted silences the 80 KB reminder for a row judged at an upgrade, so it must stay a visible,
+    narrow decision: whole fields, one AGENTS row per entry, few entries, and a ceiling."""
+    import json
+    errors = []
+    entries = json.loads(POLICY.read_text(encoding='utf-8')).get('rowBudgetAccepted', [])
+    if len(entries) > ROW_BUDGET_ACCEPTED_MAX:
+        errors.append(f'rowBudgetAccepted 有 {len(entries)} 行（最多 {ROW_BUDGET_ACCEPTED_MAX} 行）：先按整段搬出减负，确实拆不动的才登记')
+    agents = Path(root) / 'AGENTS.md'
+    rows = [line.strip('|').split('|')[0].strip() for line in agents.read_text(encoding='utf-8').splitlines()
+            if line.startswith('| ') and '](' in line] if agents.is_file() else []
+    for entry in entries:
+        if not isinstance(entry, dict) or not all(entry.get(k) for k in ('row', 'maxBytes', 'since', 'reason')):
+            errors.append(f'rowBudgetAccepted 每一项要写 row、maxBytes、since、reason: {entry}')
+            continue
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(entry['since'])):
+            errors.append(f'rowBudgetAccepted 的 since 要写成 YYYY-MM-DD: {entry["row"]}')
+        if not isinstance(entry['maxBytes'], int) or entry['maxBytes'] > ROW_BUDGET_ACCEPTED_CAP:
+            errors.append(f'rowBudgetAccepted 的 maxBytes 要写判断当时的实际字节数，不超过 {ROW_BUDGET_ACCEPTED_CAP}: {entry["row"]}')
+        matched = [row for row in rows if row.startswith(entry['row'])]
+        if len(matched) != 1:
+            errors.append(f'rowBudgetAccepted 的 row 要正好对上 AGENTS 任务表的一行（现在对上 {len(matched)} 行）: {entry["row"]}')
     return errors
 
 
@@ -284,6 +313,7 @@ def check(root, files, budget=None):
     for score, a, b, excerpt in similar_paragraphs(texts):
         errors.append(f'同一规则写在两处（相似度{score}），只保留一处正文、另一处改为链接: {a} <> {b}: {excerpt}')
     errors += on_demand_errors(root, files, on_demand_registry())
+    errors += row_budget_accepted_errors(root)
     for name, n in sorted(redline_counts(root, files).items()):
         if n > budget.get(name, 0):
             errors.append(f'红线标记增加（{name}：{budget.get(name, 0)}处→{n}处）：新的红线只有建委能定，AI 写的规则请标默认；建委确认过的新红线，同时改 validation-policy.json 的 redlineBudget')

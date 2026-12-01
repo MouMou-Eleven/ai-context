@@ -41,6 +41,14 @@ CITATION_START = '2026-12-01'
 UNUSED_DAYS = 90
 # Once-a-year work (contests) is judged over a year, not three months (2026-12-01 review: 创赛 would swing).
 SEASONAL_DAYS = 365
+# Time alone is not evidence (Jianwei 2026-12-02): a month of development work says nothing about training files.
+# A file is idle only if its area (category(): a domain, or a design sub-folder) had this many tasks and none read
+# it; for deletion the on-demand file's own folder is counted instead (see deletion()).
+# Jianwei names 培训 and 开发 as whole areas, but splits 设计 into 创赛视频 / PPT: areas are domains, and inside these
+# domains their first folders.
+SPLIT_DOMAINS = ('work/domains/design',)
+CATEGORY_TASKS_DEMOTE = 15
+CATEGORY_TASKS_DELETE = 30
 SEASONAL_MARKERS = ('competition', 'contest')
 # Files that keep Jianwei's own words: 建委原话, or a quote right after 建委 (建委：“…”, 建委说“…”, 建委原话：…).
 # Erring on the side of keeping: a file wrongly matched is only never demoted, a file wrongly missed could be deleted.
@@ -56,6 +64,20 @@ SINGLE_SOURCE = re.compile(r'<!--\s*single-source:\s*(\d{4}-\d{2}-\d{2})\s*-->')
 SINGLE_SOURCE_DAYS = 180
 # Reading budget: the files one AGENTS row links directly, in bytes (evolution.md 四 · 每类任务的必读量).
 ROW_BUDGET_BYTES = 80000
+# Records an upgrade works through, not methods to keep in mind while working: their size is kept by archiving.
+UPGRADE_HISTORY = 'system/repository/upgrade-history.md'
+UPGRADE_HISTORY_MAX = 40000  # past this, the oldest rows go to the archive (evolution.md 七 收尾)
+DATA_FILES = (LOG, ARCHIVE, OBSERVATIONS, UPGRADE_HISTORY)
+
+
+def leftover_sandboxes():
+    """route-eval sandboxes still in the system temp folder: they are removed once scored."""
+    import tempfile
+    base = Path(tempfile.gettempdir())
+    try:
+        return sorted(str(p) for p in base.iterdir() if p.is_dir() and (p / '.route-eval-sandbox').is_file())
+    except OSError:
+        return []
 # A rule followed in a case it does not fit (C-场合) twice means it is written too wide.
 MISFIT = 'C-场合'
 REPEATED_MISFIT = 2
@@ -169,9 +191,26 @@ def used_since(rows, day):
     return used
 
 
+def category(rel):
+    """The area a file belongs to, as Jianwei names it when he gives a task: 培训, 开发 as a whole domain
+    (work/domains/training), 设计 split into its first folders (work/domains/design/video, .../graphic).
+    Any log row reading something in the area counts, its README included."""
+    parts = rel.split('/')
+    domain = '/'.join(parts[:3])
+    return '/'.join(parts[:4]) if domain in SPLIT_DOMAINS and len(parts) > 4 else domain
+
+
+def category_rows(rows, cat, day):
+    """Log rows dated on or after `day` that read something in this category, oldest first."""
+    return sorted((cells for cells in rows if cells[0] >= day and
+                   any(f.startswith(cat + '/') for f in cited_files(cells[2]) | cited_files(cells[5]))),
+                  key=lambda cells: cells[0])
+
+
 def demotion(root, rows, today):
-    """(candidates, rows since CITATION_START whose 读了 has no link). Seasonal files use a one-year window;
-    files already registered as on-demand have nothing left to demote (they go to the deletion check)."""
+    """(candidates, rows since CITATION_START whose 读了 has no link). A candidate was not read in the last
+    CATEGORY_TASKS_DEMOTE tasks of its own category AND not in the last UNUSED_DAYS (a year for contest files):
+    a quiet season for a whole area is not evidence. Files registered as on-demand go to the deletion check."""
     since = [cells for cells in rows if cells[0] >= CITATION_START]
     unlinked = [f'{cells[0]} {cells[1][:20]}' for cells in since if not LINK_TARGET.search(cells[2])]
     start = date.fromisoformat(CITATION_START)
@@ -180,9 +219,12 @@ def demotion(root, rows, today):
         days = SEASONAL_DAYS if any(m in rel for m in SEASONAL_MARKERS) else UNUSED_DAYS
         if today < start + timedelta(days=days) or rel in required or rel in registry:
             continue
-        used = used_since(since, (today - timedelta(days=days)).isoformat())
-        if not in_use(rel, used):
-            candidates.append(rel)
+        if in_use(rel, used_since(since, (today - timedelta(days=days)).isoformat())):
+            continue
+        recent = category_rows(since, category(rel), CITATION_START)[-CATEGORY_TASKS_DEMOTE:]
+        if len(recent) < CATEGORY_TASKS_DEMOTE or in_use(rel, used_since(recent, '0000-00-00')):
+            continue
+        candidates.append(rel)
     return candidates, unlinked
 
 
@@ -219,12 +261,23 @@ def deletion(root, rows, today):
         since = registered_on(root, rel, since, added)
         if today < date.fromisoformat(since) + timedelta(days=DELETE_AFTER_DAYS):
             continue
-        if in_use(rel, used_since(rows, since)):
+        # An on-demand file is searched, not read through its README (the README says “遇到……时查”), so only the
+        # file itself counts as use. Tasks are counted in its own folder (development/tools/miaoda), not the whole
+        # domain: thirty development jobs that never touched 秒哒 say nothing about the 秒哒 pitfalls.
+        if rel in used_since(rows, since):
             continue
+        folder = Path(rel).parent.as_posix()
+        folder_rows = category_rows(rows, folder, since)
+        if len(folder_rows) < CATEGORY_TASKS_DELETE:
+            continue
+        # Shown to Jianwei: many reads of the folder README mean the file may have been searched without a link.
+        readme = f'{folder}/README.md'
+        via_readme = sum(1 for cells in folder_rows if readme in cited_files(cells[2]) | cited_files(cells[5]))
         inbound = sum(1 for path in Path(root).rglob('*.md')
                       if '/source/' not in path.as_posix() and path.as_posix() != (Path(root) / rel).as_posix()
                       and Path(rel).name in path.read_text(encoding='utf-8', errors='ignore'))
-        found.append(f'{rel}（登记按需 {since}，之后没人用；{inbound} 个文件还提到它，删前先改）')
+        found.append(f'{rel}（登记按需 {since}，之后这个文件夹的 {len(folder_rows)} 单都没链接到它，其中 {via_readme} 单读了'
+                     f'文件夹 README（可能搜过没记链接，数大就先别删）；{inbound} 个文件还提到它，删前先改）')
     return found
 
 
@@ -258,8 +311,16 @@ def single_source_rules(root, rows, today):
     return due
 
 
-def heavy_rows(root):
-    """AGENTS task rows whose directly linked files together exceed ROW_BUDGET_BYTES."""
+def heavy_rows(root, everything=False):
+    """AGENTS task rows whose directly linked method files together exceed ROW_BUDGET_BYTES. A row judged at an
+    upgrade and accepted (validation-policy.json rowBudgetAccepted: row, maxBytes, since, reason) is only reported
+    again once it grows past the size accepted then."""
+    policy = Path(root) / POLICY
+    accepted = json.loads(policy.read_text(encoding='utf-8-sig')).get('rowBudgetAccepted', []) if policy.is_file() else []
+    # Links a row asks for only under a condition (加读 / 再读 / 时，必读) are read for some tasks, not all.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from context_common import load_module
+    conditional = load_module('validate-context').agents_conditional_links(read(root, 'AGENTS.md'))
     heavy = []
     for line in read(root, 'AGENTS.md').splitlines():
         if not line.startswith('| ') or '](' not in line:
@@ -267,8 +328,17 @@ def heavy_rows(root):
         first = line.strip('|').split('|')[0].strip()
         # AGENTS says every file in the table is read in full, so a #section link counts as the whole file.
         files = {Path(os.path.normpath(t.split('#')[0])).as_posix() for t in LINK_TARGET.findall(line) if ':' not in t}
+        if not everything:
+            files -= set(DATA_FILES) | conditional.get(first, set())
         size = sum((Path(root) / f).stat().st_size for f in files if (Path(root) / f).is_file())
-        if size > ROW_BUDGET_BYTES:
+        if everything:
+            # Reported for reference only: what one task of the row may read at most, records and 加读 included.
+            if size > ROW_BUDGET_BYTES:
+                heavy.append(f'{first[:24]}（{size // 1024} KB）')
+            continue
+        limit = max([ROW_BUDGET_BYTES] + [int(a.get('maxBytes', 0)) for a in accepted
+                                          if isinstance(a, dict) and a.get('row') and first.startswith(a['row'])])
+        if size > limit:
             heavy.append(f'{first[:24]}（{size // 1024} KB）')
     return heavy
 
@@ -355,7 +425,10 @@ def status(root=ROOT, today=None):
             'demotionCandidates': candidates, 'unlinkedReads': unlinked_reads,
             'deletionCandidates': deletion(root, cited_rows, today),
             'singleSourceDue': single_source_rules(root, cited_rows, today),
-            'heavyRows': heavy_rows(root), 'reviewRetriesUnrecorded': review_retries(cited_rows),
+            'heavyRows': heavy_rows(root), 'heavyRowsWithRecords': heavy_rows(root, everything=True),
+            'upgradeHistoryBytes': (root / UPGRADE_HISTORY).stat().st_size if (root / UPGRADE_HISTORY).is_file() else 0,
+            'leftoverSandboxes': leftover_sandboxes(),
+            'reviewRetriesUnrecorded': review_retries(cited_rows),
             'warnings': warnings}
 
 
@@ -404,6 +477,13 @@ if __name__ == '__main__':
         if result['heavyRows']:
             print(f'必读太重的任务行 {len(result["heavyRows"])} 行（直接链接的文件超过 {ROW_BUDGET_BYTES // 1000} KB，升级时按使用时刻拆成开工必读和遇到再查）：'
                   + '；'.join(result['heavyRows']))
+        if result['heavyRowsWithRecords']:
+            print('参考（不算超标）：连使用日志、观察、历次升级和“加读”文件都算上，一单最多要读这么多的行：'
+                  + '；'.join(result['heavyRowsWithRecords']))
+        if result['upgradeHistoryBytes'] > UPGRADE_HISTORY_MAX:
+            print(f'历次升级已有 {result["upgradeHistoryBytes"] // 1024} KB，超过 {UPGRADE_HISTORY_MAX // 1000} KB：升级收尾时把三个月前的行原样剪到日志归档的“历次升级”一节')
+        if result['leftoverSandboxes']:
+            print('抽测副本没删（打完分要用 route-eval.py clean 删掉）：' + '；'.join(result['leftoverSandboxes']))
         if result['reviewRetriesUnrecorded']:
             print(f'提示：{len(result["reviewRetriesUnrecorded"])} 条日志写了独立审查没跑成，但没写试了哪几种、各报什么错：'
                   + '；'.join(result['reviewRetriesUnrecorded']))

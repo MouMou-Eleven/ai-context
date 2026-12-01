@@ -86,7 +86,7 @@
     {"task": "查个人简介", "mustNotRead": ["system/expression/README.md"], "from": "AI 编写：旧路由测试"},
     {"task": "谁是建委", "mustNotRead": ["system/expression/README.md"], "from": "AI 编写：旧路由测试"},
     {"task": "给会员课程备课，教会员写朋友圈宣传", "mustRead": ["work/domains/training/standards/courseware-style.md", "work/projects/paid-community-course/README.md"], "from": "AI 编写：旧路由测试"},
-    {"task": "修改济南市总工会AI培训方案，实操先工具全景后场景", "mustRead": ["work/domains/training/standards/course-design.md", "work/domains/training/standards/proposal-and-outline.md", "work/projects/ai-training/jinan-cadre-ai/README.md", "work/projects/ai-training/sessions-index.md"], "from": "AI 编写：旧路由测试"},
+    {"task": "修改济南市总工会AI培训方案，实操先工具全景后场景", "mustRead": ["work/domains/training/standards/course-types.md", "work/domains/training/standards/proposal-and-outline.md", "work/projects/ai-training/jinan-cadre-ai/README.md", "work/projects/ai-training/sessions-index.md"], "from": "AI 编写：旧路由测试"},
     {"task": "只查济南市总工会培训方案位置", "mustRead": ["work/projects/ai-training/jinan-cadre-ai/README.md"], "mustNotRead": ["work/domains/training/standards/course-design.md"], "from": "AI 编写：旧路由测试"},
     {"task": "写AI培训方案给组织方，Word格式", "mustRead": ["work/domains/other/commercial/delivery-formats/gov-enterprise-word.md", "work/domains/training/README.md", "work/domains/training/standards/proposal-and-outline.md"], "from": "AI 编写：旧路由测试"},
     {"task": "写一份商业计划书给投资人", "mustNotRead": ["work/domains/training/standards/proposal-and-outline.md"], "from": "AI 编写：旧路由测试"},

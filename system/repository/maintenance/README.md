@@ -11,7 +11,7 @@ python -B system/repository/maintenance/validate-context.py
 python -B -m unittest discover -s system/repository/maintenance/tests -v
 ```
 
-说法回归抽测：先 `route-eval.py sandbox 新目录` 复制一份不含答案的仓库，再 `route-eval.py prompt --from 建委原话 --repo 新目录` 生成题目交给全新子代理，回复存成 JSON 后用 `route-eval.py score 回复.json --prompt 题目.txt` 打分；做法见[说法回归集](../navigation/README.md#说法回归集route-casesjson)。AI 日常干活不运行任何脚本，按 AGENTS.md 读。
+说法回归抽测：先 `route-eval.py sandbox` 在系统临时目录现拷一份不含答案的仓库，再 `route-eval.py prompt --from 建委原话 --repo 新目录` 生成题目交给全新子代理，回复存成 JSON 后用 `route-eval.py score 回复.json --prompt 题目.txt` 打分，打完用 `route-eval.py clean 那个目录` 删掉副本；做法见[说法回归集](../navigation/README.md#说法回归集route-casesjson)。AI 日常干活不运行任何脚本，按 AGENTS.md 读。
 
 写入完成后依次生成导航与结构，复核变化，再明确暂存本次文件。检查时使用 `--check` 查看导航或结构漂移；校验器有 `--json` 供机器读取。
 

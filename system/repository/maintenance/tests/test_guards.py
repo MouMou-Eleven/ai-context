@@ -60,6 +60,26 @@ class Guards(unittest.TestCase):
             errors = guards.on_demand_errors(str(ROOT), [], registry)
         self.assertFalse(any('实际新登记' in e for e in errors), errors)
 
+    def test_row_budget_acceptance_is_checked(self):
+        import json
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, 'AGENTS.md').write_text('| 写课件 | [a](a.md) |\n| 写课程大纲 | [b](b.md) |\n', encoding='utf-8')
+            policy = Path(tmp, 'policy.json')
+
+            def errors(entries):
+                policy.write_text(json.dumps({'rowBudgetAccepted': entries}, ensure_ascii=False), encoding='utf-8')
+                with mock.patch.object(guards, 'POLICY', policy):
+                    return guards.row_budget_accepted_errors(tmp)
+
+            good = {'row': '写课件', 'maxBytes': 84089, 'since': '2026-12-02', 'reason': '拆不动'}
+            self.assertEqual(errors([good]), [])
+            self.assertTrue(errors([dict(good, row='写课')]), 'a short name that silences two rows is refused')
+            self.assertTrue(errors([dict(good, maxBytes=200000)]))
+            self.assertTrue(errors([dict(good, reason='')]))
+            self.assertTrue(errors([good] * 4))
+
     def test_on_demand_mark_must_be_registered(self):
         # 2026-12-01 review: the 按需搜 mark takes a file out of the demotion count, so it cannot be added in bulk.
         import tempfile

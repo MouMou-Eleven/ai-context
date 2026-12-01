@@ -22,6 +22,7 @@ AI 在各领域里是工具或主题，不单独成为一个大类。比如"用 
 | [execution-checks.md](./execution-checks.md) | 用仓库经验做成品后怎么自查，正式交付前怎么请独立审查 |
 | [evolution.md](./evolution.md) | 仓库怎么越用越好用：三类失败、使用日志、观察记录、规则晋升与降级、按内容量升级 |
 | [usage-log.md](./usage-log.md) | 使用日志：每次用仓库做完成品记一行，升级仓库的依据 |
+| [upgrade-history.md](./upgrade-history.md) | 历次升级：每次升级仓库做了什么，一次一行；写仓库本身的文章时从这里取事实 |
 | [usage-log-archive.md](./usage-log-archive.md) | 使用日志归档：处理完的日志行原样剪到这里，平时不读，只用来数哪些规则三个月没人用 |
 | [observations.md](./observations.md) | 观察记录：建委纠正或认可成品时的原话和成品，待晋升成规则 |
 | [retired-rules.md](./retired-rules.md) | 已退役的说法：被推翻或取代的规则留痕，提交检查拦住它们回到正文；平时做任务不读 |

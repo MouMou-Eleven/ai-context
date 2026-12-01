@@ -216,6 +216,13 @@ class RouteEval(unittest.TestCase):
             log = (box / 'system/repository/usage-log.md').read_text(encoding='utf-8')
             self.assertTrue(log.startswith('# 仓库使用日志'), 'links from AGENTS.md still resolve')
             self.assertNotIn('某单', log, 'past tasks are not shown')
+            # Removed after scoring; clean refuses folders it did not make, and the copy cannot sit inside the repo.
+            with self.assertRaises(SystemExit):
+                evaluator.clean(source)
+            with self.assertRaises(SystemExit):
+                evaluator.sandbox(source, source / 'inner')
+            evaluator.clean(box)
+            self.assertFalse(box.exists())
             for rel in [CASES, 'system/repository/maintenance/route-eval.py', 'system/repository/maintenance/tests/t.py']:
                 self.assertFalse((box / rel).exists(), rel)
 

@@ -59,4 +59,4 @@
 ## 转为通用方法的部分
 
 - 口吻问题：已补进[培训风格](../../../domains/training/standards/courseware-style.md)的对照表和高频失误表。
-- 排错课程结构：已更新[课程组织 · 故障类课程](../../../domains/training/standards/course-design.md#故障类课程使用证据阶梯和单一训练台)。
+- 排错课程结构：已更新[课程组织 · 故障类课程](../../../domains/training/standards/course-types.md#故障类课程使用证据阶梯和单一训练台)。
