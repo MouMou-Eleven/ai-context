@@ -29,17 +29,17 @@
 
 ## 写入与触发（默认）
 
-本目录每个文件夹管什么、什么任务会读到它、什么经验写进来，统一按这张表；各文件夹 README 不另写一套。任务说法会自动读到哪里由[路由表](../../../../../system/repository/navigation/routes.json)执行，表中最后一列是路由编号和例句，例句由回归测试逐句跑，改了这张表要同步改路由和测试。
+本目录每个文件夹管什么、什么任务会读到它、什么经验写进来，统一按这张表；各文件夹 README 不另写一套。表中最后一列是建委会怎么说的例句，已收进[说法回归集](../../../../../system/repository/navigation/route-cases.json)：每次提交检查例句要读到的文件能从入口链到，升级时用全新模型抽测；改了这张表的例句，同步改那里。
 
-| 文件夹 | 触发：什么任务读、从哪进 | 写进来：什么经验、写到哪个文件 | 不写进来（去哪） | 路由 · 例句 |
+| 文件夹 | 触发：什么任务读、从哪进 | 写进来：什么经验、写到哪个文件 | 不写进来（去哪） | 例句 |
 |---|---|---|---|---|
-| [video-craft/](video-craft/README.md) | AI 自己动手出任何视频：剪辑、包装、加字幕标题标注、做动画、出成片，不管哪种做法，开工前读入口 | 换成任何做法、任何片型都成立的：尺寸间距进 [layout-and-sizing](video-craft/layout-and-sizing.md)；节奏、转场、停留、跟配音进 [motion-and-verification](video-craft/motion-and-verification.md)；怎么查、验收表进 [verification](video-craft/verification.md) | 放到一页 PPT 上也成立的（进设计原则）；只在某种做法成立的（进那种做法的文件夹） | hands-on-video · “把这段录屏加上字幕和标题”“这个创赛视频帮我做一下片头和转场” |
-| [ai-generation/](./ai-generation/README.md) | 要 AI 生成镜头、写视频提示词、让参考图动起来；从入口进，再进对应模型的文件夹 | 跟模型有关的：按模型一个文件夹（目前 [seedance/](./ai-generation/seedance/README.md)，里面实战流程进 practical-workflow、可复用提示词进 prompt-templates、跑过的案例进 prompt-cases）；换哪个模型都成立的输入方式写法，写进入口 | 生图、生视频都成立的（进[设计中用 AI 生成的原则](../../common/ai-generation-principles.md)）；第三方模板库原文不改（awesome-seedance/source） | video-prompt、ai-generation-video · “帮我写一段 Seedance 视频提示词”“把这张参考图动起来”“用AI生成一段工厂视频镜头” |
-| [code-generation/](./code-generation/README.md) | AI 写代码出画面：three.js、HTML、Python 逐帧合成、Remotion；从入口进，再进对应门类 | 按效果类型分门类，一个门类一个文件夹（3d-scene、footage-overlay），门类里按片型写用法；跨门类的定调、镜头脚本、确定性、渲染管线、迭代进 [workflow](./code-generation/workflow.md) | 用 Blender 的（进 blender/）；画面排版和验收（进 video-craft） | code-video、code-generation-video · “用 three.js 做一段工厂三维运镜动画”“用Remotion做一段数据动画”“用HyperFrames做个片头” |
-| [blender/](./blender/README.md) | 任务里出现 Blender、白模、动态分镜、三维解说；从入口进，再按用法读 | 两种用法共用的开工方式、环境检查写进入口；建模解说片的流程、建模、交接、配音对齐进 [modeled-explainer](./blender/modeled-explainer.md)；白模预演、交给视频模型进 [previs-for-ai-video](./blender/previs-for-ai-video.md)；出现第三种用法时另建一个文件，登记在入口表 | 视频模型提示词本身怎么写（进 ai-generation）；成片验收（进 video-craft） | blender-video · “先搭白模再用 AI 生成视频”“用Blender做一段桥梁建模解说动画” |
-| [ae/](./ae/README.md) | AI 要在 After Effects 里读工程、改模板、做动画包装、渲染；不管用户提没提 MCP | 怎么连、两个 MCP 怎么挑、操作和渲染的坑进 [ai-ae-collaboration](./ae/ai-ae-collaboration.md)；拿模板做画面时的设计判断和改模板验收进 [ae-template-design](./ae/ae-template-design.md)；脚本放 tools/ | 某个片型、比赛的模板要求（进片型目录，如创赛 ae-template-layout）；某一单的工程路径、模板名（进项目记录） | ae · “用 AE 模板改一段片头并渲染”“在AE里做个标题动画” |
+| [video-craft/](video-craft/README.md) | AI 自己动手出任何视频：剪辑、包装、加字幕标题标注、做动画、出成片，不管哪种做法，开工前读入口 | 换成任何做法、任何片型都成立的：尺寸间距进 [layout-and-sizing](video-craft/layout-and-sizing.md)；节奏、转场、停留、跟配音进 [motion-and-verification](video-craft/motion-and-verification.md)；怎么查、验收表进 [verification](video-craft/verification.md) | 放到一页 PPT 上也成立的（进设计原则）；只在某种做法成立的（进那种做法的文件夹） | “把这段录屏加上字幕和标题”“这个创赛视频帮我做一下片头和转场” |
+| [ai-generation/](./ai-generation/README.md) | 要 AI 生成镜头、写视频提示词、让参考图动起来；从入口进，再进对应模型的文件夹 | 跟模型有关的：按模型一个文件夹（目前 [seedance/](./ai-generation/seedance/README.md)，里面实战流程进 practical-workflow、可复用提示词进 prompt-templates、跑过的案例进 prompt-cases）；换哪个模型都成立的输入方式写法，写进入口 | 生图、生视频都成立的（进[设计中用 AI 生成的原则](../../common/ai-generation-principles.md)）；第三方模板库原文不改（awesome-seedance/source） | “帮我写一段 Seedance 视频提示词”“把这张参考图动起来”“用AI生成一段工厂视频镜头” |
+| [code-generation/](./code-generation/README.md) | AI 写代码出画面：three.js、HTML、Python 逐帧合成、Remotion；从入口进，再进对应门类 | 按效果类型分门类，一个门类一个文件夹（3d-scene、footage-overlay），门类里按片型写用法；跨门类的定调、镜头脚本、确定性、渲染管线、迭代进 [workflow](./code-generation/workflow.md) | 用 Blender 的（进 blender/）；画面排版和验收（进 video-craft） | “用 three.js 做一段工厂三维运镜动画”“用Remotion做一段数据动画”“用HyperFrames做个片头” |
+| [blender/](./blender/README.md) | 任务里出现 Blender、白模、动态分镜、三维解说；从入口进，再按用法读 | 两种用法共用的开工方式、环境检查写进入口；建模解说片的流程、建模、交接、配音对齐进 [modeled-explainer](./blender/modeled-explainer.md)；白模预演、交给视频模型进 [previs-for-ai-video](./blender/previs-for-ai-video.md)；出现第三种用法时另建一个文件，登记在入口表 | 视频模型提示词本身怎么写（进 ai-generation）；成片验收（进 video-craft） | “先搭白模再用 AI 生成视频”“用Blender做一段桥梁建模解说动画” |
+| [ae/](./ae/README.md) | AI 要在 After Effects 里读工程、改模板、做动画包装、渲染；不管用户提没提 MCP | 怎么连、两个 MCP 怎么挑、操作和渲染的坑进 [ai-ae-collaboration](./ae/ai-ae-collaboration.md)；拿模板做画面时的设计判断和改模板验收进 [ae-template-design](./ae/ae-template-design.md)；脚本放 tools/ | 某个片型、比赛的模板要求（进片型目录，如创赛 ae-template-layout）；某一单的工程路径、模板名（进项目记录） | “用 AE 模板改一段片头并渲染”“在AE里做个标题动画” |
 
-- **新做法**（比如以后用 C4D、UE、剪映模板）、**做法里的新门类或新模型文件夹**：都先问建委，同意后再建。新做法同时在上表加一行、在路由表加触发、在本表例句列加例句（回归测试会逐句跑），三处一起改；新门类、新模型登记在那种做法的入口表。
+- **新做法**（比如以后用 C4D、UE、剪映模板）、**做法里的新门类或新模型文件夹**：都先问建委，同意后再建。新做法同时在上表加一行、在例句列写建委会怎么说，并把例句加进[说法回归集](../../../../../system/repository/navigation/route-cases.json)；新门类、新模型登记在那种做法的入口表。
 - **新文件**：先找上表那一格里已有的文件补充；同一格的文件写到读不下了，按使用时刻拆，并登记在该文件夹的入口表。
 - **一条经验同时属于两种做法**（如白模既是 Blender 又服务 AI 生成）：写在“先动手的那一步”所在的文件夹，另一边入口只放一句话加链接。
 
@@ -69,7 +69,7 @@ MG 是一种动态图形表达方式，企业、产品、教育都能用。先�
 <!-- generated-methods:start -->
 ## 按实际需要选择方法
 
-由routes.json生成。先判断本次成品和读者，再按下表实际需要读取方法正文；无需点名作者。多种方法可分工，但同一段不拼接相互冲突的结构。没有适用需求时跳过，不能因看到本表就全部加载。
+由methods.json生成。先判断本次成品和读者，再按下表实际需要读取方法正文；无需点名作者。多种方法可分工，但同一段不拼接相互冲突的结构。没有适用需求时跳过，不能因看到本表就全部加载。
 
 | 需要解决什么 | 方法正文 | 不适用／保留边界 | 成品怎样检查 |
 |---|---|---|---|

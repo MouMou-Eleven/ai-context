@@ -159,9 +159,12 @@ def check_skills(root):
 
 
 def check_registries(root):
+    """methods.json registers each mature method's single body and where its short card is generated;
+    projects.json registers projects and cases. Neither decides what a task reads: AGENTS.md does."""
     errors = []
-    for filename, key in [('routes.json', 'routes'), ('projects.json', 'projects')]:
-        path = root / 'system/repository/navigation' / filename
+    nav = root / 'system/repository/navigation'
+    for filename, key in [('methods.json', 'methods'), ('projects.json', 'projects')]:
+        path = nav / filename
         try:
             data = json.loads(read_json(path))
         except (OSError, ValueError) as exc:
@@ -171,100 +174,42 @@ def check_registries(root):
             errors.append(f'Invalid registry schema: {filename}')
             continue
         items = data[key] + data.get('cases', []) + data.get('archivedProjects', [])
+        if any(not isinstance(item, dict) for item in items):
+            errors.append(f'Each registry item must be an object: {filename}')
+            items = [item for item in items if isinstance(item, dict)]
         ids = [item.get('id') for item in items]
-        if len(set(ids)) != len(ids) or not all(ids):
+        if not all(isinstance(i, str) and i.strip() for i in ids) or len(set(ids)) != len(ids):
             errors.append(f'Duplicate or missing registry id: {filename}')
-        if key == 'routes':
-            for required_id in ['cognition', 'commercial', 'training', 'community', 'external-training', 'bug-lesson', 'feishu-book']:
-                if required_id not in ids:
-                    errors.append(f'Required routing boundary is missing: {required_id}')
-        paths = list(data.get('readFirst', []))
-        for item in items:
-            paths.append(item.get('entry', ''))
-            if key == 'routes' and (not (item.get('matchAny') or item.get('matchPatterns')) or not isinstance(item.get('priority'), int)):
-                errors.append(f'Route missing matchAny/priority: {item.get("id")}')
-            for pattern in item.get('matchPatterns', []):
+        paths = []
+        if key == 'methods':
+            for method in items:
+                label = method.get('id')
+                for field in ['label', 'path', 'useWhen', 'notFor', 'acceptance', 'evidence', 'confirmedAt']:
+                    if not isinstance(method.get(field), str) or not method[field].strip():
+                        errors.append(f'Method needs {field}: {label}')
+                if method.get('status') not in ('active', 'candidate', 'retired'):
+                    errors.append(f'Method needs valid status: {label}')
                 try:
-                    re.compile(pattern)
-                except (re.error, TypeError):
-                    errors.append(f'Invalid route pattern: {item.get("id")}: {pattern}')
-            paths.extend(d.get('path', '') for d in item.get('dependencies', []))
-            paths.extend(item.get('domainEntries', []))
-            for entry in item.get('domainEntries', []):
-                if not entry.startswith('work/domains/') or not entry.endswith('/README.md'):
-                    errors.append(f'Invalid domain relationship: {item.get("id")}: {entry}')
-        for overlay in data.get('overlays', []) + data.get('genreRules', []):
-            paths.extend(overlay.get('paths', []))
-        methods = data.get('methodRules', [])
-        if not isinstance(methods, list):
-            errors.append('methodRules must be a list')
-            methods = []
-        if any(not isinstance(m, dict) for m in methods):
-            errors.append('Each method must be an object')
-            methods = [m for m in methods if isinstance(m, dict)]
-        method_ids = [m.get('id') for m in methods]
-        if (not all(isinstance(value, str) and value.strip() for value in method_ids)
-                or len(set(method_ids)) != len(method_ids)):
-            errors.append('Duplicate or missing method id')
-        for method in methods:
-            label = method.get('id')
-            for field in ['label', 'path', 'useWhen', 'notFor', 'acceptance', 'evidence', 'confirmedAt']:
-                if not isinstance(method.get(field), str) or not method[field].strip():
-                    errors.append(f'Method needs {field}: {label}')
-            if method.get('status') not in ('active', 'candidate', 'retired'):
-                errors.append(f'Method needs valid status: {label}')
-            try:
-                date.fromisoformat(method.get('confirmedAt', ''))
-            except (ValueError, TypeError):
-                errors.append(f'Method needs ISO confirmedAt: {label}')
-            for field in ['selectedAny', 'entryPoints', 'intents', 'excludeAny']:
-                value = method.get(field)
-                if not isinstance(value, list) or not value or not all(isinstance(x, str) and x.strip() for x in value):
-                    errors.append(f'Method needs nonempty {field}: {label}')
-            scopes = method.get('selectedAny', [])
-            if isinstance(scopes, list) and any(scope not in ids for scope in scopes):
-                errors.append(f'Method references unknown route: {label}')
-            intents = method.get('intents', [])
-            if isinstance(intents, list) and any(intent not in ('create', 'write') for intent in intents):
-                errors.append(f'Method must be scoped to creative intents: {label}')
-            when_any, when_all = method.get('whenAny', []), method.get('whenAll', [])
-            valid_any = isinstance(when_any, list) and all(isinstance(x, str) and x.strip() for x in when_any)
-            valid_all = isinstance(when_all, list) and all(isinstance(g, list) and g and all(isinstance(x, str) and x.strip() for x in g) for g in when_all)
-            if not valid_any or not valid_all or not (when_any or when_all):
-                errors.append(f'Method needs nonempty valid trigger conditions: {label}')
-            paths.extend(value for value in [method.get('path', ''), method.get('evidence', '')] if isinstance(value, str))
-            read_with = method.get('readWith', [])
-            if not isinstance(read_with, list) or any(not isinstance(p, str) or not p for p in read_with):
-                errors.append(f'Method readWith must be a list of paths: {label}')
-            else:
-                paths.extend(read_with)
-            read_when = method.get('readWhen', [])
-            if not isinstance(read_when, list):
-                errors.append(f'Method readWhen must be a list: {label}')
-            else:
-                for reference in read_when:
-                    if not isinstance(reference, dict):
-                        errors.append(f'Method readWhen entry must be an object: {label}')
-                        continue
-                    for field in ('whenAny', 'paths'):
-                        values = reference.get(field)
-                        if not isinstance(values, list) or not values or any(not isinstance(v, str) or not v.strip() for v in values):
-                            errors.append(f'Method readWhen needs nonempty {field}: {label}')
-                    for field in ('excludeAny', 'intents'):
-                        values = reference.get(field, [])
-                        if not isinstance(values, list) or any(not isinstance(v, str) or not v.strip() for v in values):
-                            errors.append(f'Method readWhen invalid {field}: {label}')
-                    values = reference.get('paths', [])
-                    if isinstance(values, list):
-                        paths.extend(v for v in values if isinstance(v, str))
-            entry_points = method.get('entryPoints', [])
-            if isinstance(entry_points, list):
-                paths.extend(x for x in entry_points if isinstance(x, str))
-                if any(not isinstance(x, str) or not x.endswith('/README.md') for x in entry_points):
-                    errors.append(f'Method entryPoints must be README files: {label}')
+                    date.fromisoformat(method.get('confirmedAt', ''))
+                except (ValueError, TypeError):
+                    errors.append(f'Method needs ISO confirmedAt: {label}')
+                entry_points = method.get('entryPoints')
+                if not isinstance(entry_points, list) or not entry_points or any(
+                        not isinstance(x, str) or not x.endswith('/README.md') for x in entry_points):
+                    errors.append(f'Method entryPoints must be a nonempty list of README files: {label}')
+                    entry_points = []
+                paths.extend(entry_points)
+                paths.extend(v for v in [method.get('path', ''), method.get('evidence', '')] if isinstance(v, str))
+        else:
+            for item in items:
+                paths.append(item.get('entry', ''))
+                paths.extend(item.get('domainEntries', []))
+                for entry in item.get('domainEntries', []):
+                    if not entry.startswith('work/domains/') or not entry.endswith('/README.md'):
+                        errors.append(f'Invalid domain relationship: {item.get("id")}: {entry}')
         for value in paths:
-            target = (root / value).resolve()
-            if not value or not target.is_relative_to(root) or not target.is_file():
+            target = (root / value).resolve() if isinstance(value, str) and value else None
+            if target is None or not target.is_relative_to(root) or not target.is_file():
                 errors.append(f'Registry path missing or outside repository: {filename}: {value}')
         if key == 'projects':
             expected = {item['entry'] for item in items}
@@ -364,36 +309,107 @@ def agents_task_rows(text):
     return rows
 
 
-def check_agents_routes(root):
-    """AGENTS.md is what AIs read; routes.json is its machine copy. Every AGENTS row needs example
-    tasks in routes.json agentsRowExamples, and the router must reach every file the row lists for
-    those examples (a pass-through README counts as reached when the router went straight into its folder).
-    Examples should be Jianwei's own wording; a missed read (type A) adds that task's original words.
-    Changing one side without the other fails here, so the two cannot drift apart silently."""
-    agents = root / 'AGENTS.md'
-    routes = root / 'system/repository/navigation/routes.json'
-    if not agents.is_file() or not routes.is_file():
+ROUTE_CASES = 'system/repository/navigation/route-cases.json'
+REACH_HOPS = 3
+ROW_HOPS = 2  # a case tied to an AGENTS row: its extra files within 2 links of that row's own links
+
+
+def markdown_links(root, rel):
+    """Repository files a Markdown file links to (a linked folder counts as its README)."""
+    path = root / rel
+    if path.suffix != '.md' or not path.is_file():
+        return set()
+    found = set()
+    for target in re.findall(r'\]\(([^)#\s]+)', path.read_text(encoding='utf-8-sig')):
+        if ':' in target:
+            continue
+        resolved = Path(os.path.normpath(os.path.join(os.path.dirname(rel), target))).as_posix()
+        if (root / resolved).is_dir():
+            resolved = resolved.rstrip('/') + '/README.md'
+        found.add(resolved)
+    return found
+
+
+def reachable_from_agents(root, hops=REACH_HOPS):
+    """Files an AI can reach by following links from AGENTS.md in at most `hops` steps."""
+    seen, frontier = {'AGENTS.md'}, ['AGENTS.md']
+    for _ in range(hops):
+        following = []
+        for rel in frontier:
+            for target in markdown_links(root, rel) - seen:
+                seen.add(target)
+                following.append(target)
+        frontier = following
+    return seen
+
+
+def check_route_cases(root):
+    """AGENTS.md is the only routing. route-cases.json keeps Jianwei's ways of asking and what they must
+    (not) lead to. Checked on every commit: every AGENTS task row has an example; every named file exists;
+    every must-read file is reachable, so the entry chain cannot break silently: within ROW_HOPS links of the
+    case's own AGENTS row, or within REACH_HOPS links of AGENTS.md when the case has no row. mustReadUnder /
+    mustNotReadUnder are folder fragments (some / no read path contains one); they only have a shape check here.
+    Reachability is a necessary condition, not proof a model follows it: that is sampled with route-eval.py."""
+    agents, cases_path = root / 'AGENTS.md', root / ROUTE_CASES
+    if not agents.is_file():
         return []
+    if not cases_path.is_file():
+        return [f'{ROUTE_CASES} is missing']
+    try:
+        data = json.loads(read_json(cases_path))
+    except ValueError as exc:
+        return [f'Invalid {ROUTE_CASES}: {exc}']
+    cases = data.get('cases') if data.get('schemaVersion') == 1 else None
+    if not isinstance(cases, list):
+        return [f'Invalid registry schema: {ROUTE_CASES}']
     rows = agents_task_rows(agents.read_text(encoding='utf-8-sig'))
-    examples = json.loads(routes.read_text(encoding='utf-8-sig')).get('agentsRowExamples', {})
-    router = load_module('context-route', root)
-    errors = []
-    for row, (links, through) in rows.items():
-        if not links:
+    reachable = reachable_from_agents(root)
+    errors, covered, tasks = [], set(), set()
+    for case in cases:
+        task = case.get('task') if isinstance(case, dict) else None
+        if not isinstance(task, str) or not task.strip():
+            errors.append(f'{ROUTE_CASES}: every case needs a task sentence')
             continue
-        tasks = examples.get(row)
-        if not tasks:
-            errors.append(f'AGENTS任务表这一行在 routes.json 的 agentsRowExamples 里没有示例任务，路由脚本和入口表会脱节: {row[:40]}')
+        if task in tasks:
+            errors.append(f'{ROUTE_CASES}: duplicate task: {task[:30]}')
+        tasks.add(task)
+        row = case.get('agentsRow')
+        if row is not None:
+            if row not in rows:
+                errors.append(f'{ROUTE_CASES} 的示例对应的 AGENTS 任务表行已不存在（入口表改了名或删了，这里要跟着改）: {row[:40]}')
+            covered.add(row)
+        fields = {k: case.get(k, []) for k in ('mustRead', 'mustNotRead', 'mustReadUnder', 'mustNotReadUnder')}
+        bad = [k for k, v in fields.items() if not isinstance(v, list) or not all(isinstance(x, str) and x.strip() for x in v)]
+        if bad:
+            errors.append(f'{ROUTE_CASES}: {"/".join(bad)} must be lists of non-empty strings: {task[:30]}')
             continue
-        reached = set()
-        for task in tasks:
-            reached |= set(router.resolve(task, 'auto', repo_root=root)['read'])
-        missing = sorted(link for link in links - reached
-                         if not (link in through and any(r.startswith(link[:-len('README.md')]) for r in reached)))
-        if missing:
-            errors.append(f'AGENTS任务表“{row[:30]}”列出的文件，路由脚本按示例任务读不到（改 routes.json 让它读到，或改示例任务）: {", ".join(missing)}')
-    for row in sorted(set(examples) - set(rows)):
-        errors.append(f'routes.json 的 agentsRowExamples 有一行在 AGENTS 任务表里已经不存在（入口表改了名或删了，这里要跟着改）: {row[:40]}')
+        must, must_not = fields['mustRead'], fields['mustNotRead']
+        if row is None and not any(fields.values()):
+            errors.append(f'{ROUTE_CASES}: case needs agentsRow, mustRead, mustNotRead, mustReadUnder or mustNotReadUnder: {task[:30]}')
+        if set(must) & set(must_not):
+            errors.append(f'{ROUTE_CASES}: same file is both must and must-not: {task[:30]}')
+        for rel in must + must_not:
+            if not (root / rel).is_file():
+                errors.append(f'{ROUTE_CASES}: file does not exist: {rel}')
+        if row in rows:
+            # A row case must reach its extra files from that row's own links, not from anywhere in AGENTS.md.
+            near, frontier = set(rows[row][0]), list(rows[row][0])
+            for _ in range(ROW_HOPS):
+                following = []
+                for rel in frontier:
+                    for target in markdown_links(root, rel) - near:
+                        near.add(target)
+                        following.append(target)
+                frontier = following
+            where, hops = f'入口表“{row[:12]}”这一行的链接', ROW_HOPS
+        else:
+            near, where, hops = reachable, 'AGENTS.md', REACH_HOPS
+        for rel in must:
+            if (root / rel).is_file() and rel not in near:
+                errors.append(f'“{task[:24]}”必须读到的 {rel} 从{where}顺着链接 {hops} 步内到不了：在入口表或对应 README 补链接')
+    for row, (links, _) in rows.items():
+        if links and row not in covered:
+            errors.append(f'AGENTS 任务表这一行在 {ROUTE_CASES} 里没有示例说法（新增行要配一句建委会怎么说）: {row[:40]}')
     return errors
 
 
@@ -406,9 +422,9 @@ def validate(root=ROOT):
     errors.extend(check_skills(root))
     errors.extend(check_registries(root))
     try:
-        errors.extend(check_agents_routes(root))
+        errors.extend(check_route_cases(root))
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
-        errors.append(f'Cannot compare AGENTS task table with routes.json: {exc}')
+        errors.append(f'Cannot check {ROUTE_CASES}: {exc}')
     try:
         errors.extend(load_module('content-guards', root).check(root, files))
     except (OSError, ValueError, KeyError, TypeError) as exc:

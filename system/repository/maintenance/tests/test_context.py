@@ -13,242 +13,9 @@ sys.path.insert(0, str(MAINTENANCE))
 from context_common import ROOT, clean_git_environment, git, load_module, markdown_targets, repo_files, write_text
 
 validator = load_module('validate-context')
-router = load_module('context-route')
 structure = load_module('sync-structure')
 hook = load_module('pre-commit')
 navigation = load_module('sync-navigation')
-
-
-class Routes(unittest.TestCase):
-    def test_miaoda_batch_delivery_natural_tasks(self):
-        target = 'work/domains/development/tools/miaoda/workflow.md'
-        for task in ['用秒哒尽快还原原站，不要删功能', '秒嗒后面的包一次给齐', '秒哒批量交付减少上传轮次', '把Vercel迁移到miaoda.online']:
-            with self.subTest(task=task):
-                self.assertIn(target, router.resolve(task, 'create')['read'])
-        for task in ['飞书妙搭一次给齐应用素材', '查秒哒会员容量', '查看秒哒当前状态']:
-            with self.subTest(task=task):
-                self.assertNotIn(target, router.resolve(task, 'read')['read'])
-
-    def test_yancut_current_state_separates_cloud_and_history(self):
-        page = (ROOT / 'work/projects/yancut-ai/README.md').read_text(encoding='utf-8')
-        current = page.split('## 当前进度', 1)[1].split('## 阶段历史', 1)[0]
-        # Validate evidence boundaries, not a historical release number:
-        # a newer receipt must be able to replace B1/B2 as the current state.
-        self.assertIn('回执', current)
-        self.assertIn('云端差异', current)
-        self.assertIn('待验收', current)
-        self.assertIn('本地', current)
-        self.assertIn('验收', current)
-        self.assertNotIn('R6.1/v15', current)
-        history = page.split('## 阶段历史', 1)[1]
-        self.assertIn('R6.1/v15', history)
-        self.assertNotIn('等待上传', current)
-        self.assertNotIn('默认更新本地源码、Vercel 测试版本', page)
-        self.assertIn('原 Vercel／本地能力基线（秒哒迁移对照）', page)
-
-    def test_miaoda_auth_template_excludes_native_phone_email_fallback(self):
-        page = (ROOT / 'work/domains/development/tools/miaoda/topics/authentication.md').read_text(encoding='utf-8')
-        self.assertIn('不能用于原生 phone/OTP 项目', page)
-        self.assertIn('保留必要的服务端凭据验证', page)
-        self.assertNotIn('请删除或停用其登录职责', page)
-
-    def test_miaoda_auth_change_routes_to_auth_contract(self):
-        result = router.resolve('修改百度秒哒登录注册密码显示并验收', 'create')
-        self.assertIn('work/domains/development/tools/miaoda/topics/authentication.md', result['read'])
-        self.assertIn('work/domains/development/tools/miaoda/workflow.md', result['read'])
-
-    def test_miaoda_capability_queries_read_actual_contract(self):
-        base = 'work/domains/development/tools/miaoda/'
-        for task in ['秒哒Skill能不能直接查看代码和数据库', '秒哒生成的附件能直接下载吗']:
-            with self.subTest(task=task):
-                result = router.resolve(task, 'read')
-                self.assertIn(base + 'development/skill-as-callable.md', result['read'])
-
-    def test_miaoda_evidence_review_and_increment_read_workflow(self):
-        base = 'work/domains/development/tools/miaoda/'
-        for task, intent in [('审查秒哒回传的SQL和文件', 'read'), ('制作秒哒增量包并索取验收资料', 'create')]:
-            with self.subTest(task=task):
-                result = router.resolve(task, intent)
-                self.assertIn(base + 'workflow.md', result['read'])
-        result = router.resolve('把本地源码分包迁移到秒哒', 'create')
-        self.assertIn(base + 'workflow.md', result['read'])
-
-    def test_miaoda_rules_do_not_leak_to_other_platform_or_simple_query(self):
-        base = 'work/domains/development/tools/miaoda/'
-        for task in ['飞书妙搭上传附件', '查秒哒会员容量']:
-            with self.subTest(task=task):
-                result = router.resolve(task, 'read')
-                self.assertNotIn(base + 'workflow.md', result['read'])
-                self.assertNotIn(base + 'development/skill-as-callable.md', result['read'])
-
-    def test_named_library_reads_its_materials_without_community(self):
-        result = router.resolve('给济南市图书馆写课件解释API概念', 'create')
-        self.assertEqual(result['selectedCandidate'], 'jinan-library')
-        self.assertIn('work/projects/ai-training/jinan-city-library/README.md', result['read'])
-        self.assertIn('work/domains/training/standards/courseware-style.md', result['read'])
-        self.assertTrue(any(m['id'] == 'problem-driven-explanation' for m in result['methods']))
-        self.assertFalse(any('paid-community-course' in path for path in result['read']))
-        query = router.resolve('查济南市图书馆资料', 'read')
-        self.assertFalse(any('/training/standards/' in path for path in query['read']))
-
-    def test_generic_library_does_not_invent_jinan_and_bug_keeps_identity(self):
-        generic = router.resolve('去图书馆讲课', 'create')
-        self.assertEqual(generic['selectedCandidate'], 'external-training')
-        self.assertFalse(any('jinan-city-library' in path for path in generic['read']))
-        bug = router.resolve('查会员社群的别让Bug打败你第6课', 'read')
-        self.assertEqual(bug['selectedCandidate'], 'bug-lesson')
-        self.assertIn('work/projects/ai-training/jinan-city-library/README.md', bug['read'])
-        self.assertFalse(any('paid-community-course' in path for path in bug['read']))
-
-    def test_named_tool_cannot_replace_member_course_context(self):
-        for tool in ['Remotion动效', '秒哒']:
-            result = router.resolve('给会员社群写一节' + tool + '课程', 'create')
-            self.assertEqual(result['selectedCandidate'], 'community')
-            self.assertIn('work/domains/training/standards/courseware-style.md', result['read'])
-            self.assertTrue(any('/development/' in path or 'work/domains/other/skills/' in path for path in result['read']))
-
-    def test_external_training_keeps_tool_as_dependency(self):
-        for tool in ['秒哒', 'Origin科研图']:
-            result = router.resolve('给企业培训讲' + tool, 'create')
-            self.assertEqual(result['selectedCandidate'], 'external-training')
-            self.assertFalse(any('paid-community-course' in path for path in result['read']))
-            self.assertTrue(any('/development/' in path or 'work/domains/other/skills/' in path for path in result['read']))
-
-    def test_remotion_microcourse_retains_design_ownership(self):
-        result = router.resolve('给教师用Remotion做MG微课', 'create')
-        self.assertEqual(result['selectedCandidate'], 'microcourse')
-        self.assertTrue(any('jianwei-ai-community-remotion-video' in path for path in result['read']))
-        self.assertFalse(any('/training/' in path for path in result['read']))
-
-    def test_enrollment_poster_reads_project_and_design_without_course_rules(self):
-        result = router.resolve('给会员社群做招生海报', 'create')
-        self.assertEqual(result['selectedCandidate'], 'poster')
-        self.assertIn('work/projects/paid-community-course/README.md', result['read'])
-        self.assertFalse(any('/training/standards/' in path for path in result['read']))
-
-    def test_explicit_noncommunity_training_excludes_community(self):
-        result = router.resolve('不是会员社群，给企业培训写课程', 'create')
-        self.assertFalse(any('paid-community-course' in path for path in result['read']))
-
-    def test_business_analysis_capability_and_image_environment_are_routed(self):
-        result = router.resolve('拆解同行并做渠道选择', 'read')
-        self.assertEqual(result['selectedCandidate'], 'business-analysis')
-        image_result = router.resolve('生成图片做视觉概念', 'create')
-        self.assertIn('system/environment/image-generation.md', image_result['read'])
-
-    def test_bug_course_is_external_even_when_old_community_label_is_present(self):
-        result = router.resolve('查会员社群里别让 Bug 打败你这课')
-        self.assertEqual(result['selectedCandidate'], 'bug-lesson')
-        self.assertFalse(any('paid-community-course' in path for path in result['read']))
-
-    def test_course_number_never_establishes_community_identity(self):
-        result = router.resolve('第6课是什么课程')
-        self.assertNotEqual(result['selectedCandidate'], 'community')
-        self.assertFalse(any('paid-community-course' in path for path in result['read']))
-
-    def test_course_number_query_uses_materials_and_marks_series_unresolved(self):
-        for task in ['查第6课', '第十二节在哪里', '找第 103 课资料']:
-            result = router.resolve(task, 'read')
-            self.assertEqual(result['selectedCandidate'], 'course-number')
-            self.assertTrue(result['courseSeriesUnresolved'])
-            self.assertIn('work/projects/ai-training/sessions-index.md', result['read'])
-            self.assertIn('work/projects/ai-training/README.md', result['read'])
-            self.assertFalse(any('/training/standards/' in path or 'paid-community-course' in path for path in result['read']))
-
-    def test_status_query_does_not_load_training_writing_rules(self):
-        result = router.resolve('会员社群课程进度', 'read')
-        self.assertFalse(any('/training/standards/' in path for path in result['read']))
-
-    def test_create_course_loads_training_methods(self):
-        result = router.resolve('写企业培训课件', 'create')
-        self.assertIn('work/domains/training/standards/courseware-style.md', result['read'])
-
-    def test_design_automatically_reads_ai_video_dependency(self):
-        result = router.resolve('做MG动画微课，AI生成镜头和视频提示词', 'create')
-        self.assertIn('work/domains/design/video/education/README.md', result['read'])
-        self.assertIn('work/domains/design/video/README.md', result['read'])
-
-    def test_ai_video_automatically_reads_design_dependency(self):
-        result = router.resolve('AI视频素材交给AE后期合成', 'create')
-        self.assertIn('work/domains/design/video/README.md', result['read'])
-        self.assertIn('work/domains/design/video/common/ae/ai-ae-collaboration.md', result['read'])
-
-    def test_pure_teaching_does_not_activate_sales(self):
-        result = router.resolve('培训纯教学案例演示，不涉及招生与销售', 'create')
-        self.assertFalse(any('/commercial/' in path or '/self-media/' in path for path in result['read']))
-
-    def test_chinese_output_and_repository_writes_are_independent(self):
-        for intent in ['read', 'create', 'write']:
-            result = router.resolve('修改并沉淀企业培训课件', intent, produces_chinese=True, writes_repository=True)
-            self.assertIn('system/expression/README.md', result['read'])
-            self.assertIn('system/repository/ingestion-workflow.md', result['read'])
-        result = router.resolve('只移动文件', 'write', produces_chinese=False)
-        self.assertNotIn('system/expression/README.md', result['read'])
-        self.assertIn('system/repository/ingestion-workflow.md', result['read'])
-
-    def test_simple_query_does_not_load_expression_standards(self):
-        result = router.resolve('查个人简介', 'read')
-        self.assertNotIn('system/expression/README.md', result['read'])
-        result = router.resolve('谁是建委', 'read')
-        self.assertNotIn('system/expression/README.md', result['read'])
-
-    def test_mg_is_a_technique_not_automatic_teacher_ownership(self):
-        for task, expected in [('做企业MG动画宣传片', 'enterprise-video'), ('做MG动画', 'video')]:
-            result = router.resolve(task, 'create')
-            self.assertEqual(result['selectedCandidate'], expected)
-            self.assertFalse(any('/education/' in path or 'paid-community-course' in path for path in result['read']))
-
-    def test_generic_book_request_does_not_invent_feishu_project(self):
-        result = router.resolve('帮我写书稿', 'create')
-        self.assertFalse(any('/feishu-efficient-office/' in path for path in result['read']))
-        self.assertIn('system/expression/README.md', result['read'])
-
-    def test_deliverable_creation_loads_expression_standards(self):
-        result = router.resolve('写一份自然口播稿', 'create')
-        self.assertIn('system/expression/README.md', result['read'])
-        result = router.resolve('写培训方案', 'create')
-        self.assertIn('system/expression/README.md', result['read'])
-
-    def test_member_course_promotion_is_self_media_with_project_facts(self):
-        result = router.resolve('给会员课程写朋友圈宣传', 'create')
-        self.assertEqual(result['selectedCandidate'], 'self-media')
-        self.assertIn('work/projects/paid-community-course/README.md', result['read'])
-        self.assertIn('system/expression/README.md', result['read'])
-        self.assertFalse(any('/training/standards/' in path for path in result['read']))
-
-    def test_channel_output_and_training_fact_boundaries(self):
-        tasks = [
-            ('给会员社群做海报', 'create', 'poster', 'work/projects/paid-community-course/README.md'),
-            ('为外训写朋友圈宣传', 'create', 'self-media', 'work/projects/ai-training/sessions-index.md'),
-            ('会员社群状态查询', 'read', 'community', 'work/projects/paid-community-course/README.md'),
-        ]
-        for task, intent, selected, project in tasks:
-            result = router.resolve(task, intent)
-            self.assertEqual(result['selectedCandidate'], selected)
-            self.assertIn(project, result['read'])
-            self.assertFalse(any('/training/standards/' in path for path in result['read']))
-        result = router.resolve('不属于会员课程，为外训写朋友圈宣传', 'create')
-        self.assertNotIn('work/projects/paid-community-course/README.md', result['read'])
-
-    def test_teaching_how_to_make_a_post_still_reads_teaching_methods(self):
-        result = router.resolve('给会员课程备课，教会员写朋友圈宣传', 'create')
-        self.assertEqual(result['selectedCandidate'], 'community')
-        self.assertIn('work/domains/training/standards/courseware-style.md', result['read'])
-
-    def test_ae_matches_chinese_boundaries_without_matching_unrelated_words(self):
-        result = router.resolve('用AE做企业MG宣传片', 'create')
-        self.assertEqual(result['selectedCandidate'], 'enterprise-video')
-        self.assertIn('work/domains/design/video/common/ae/ai-ae-collaboration.md', result['read'])
-        for task in ['为SAE产品做企业宣传片', '做AEROSPACE企业宣传片', '分析AEs数据']:
-            result = router.resolve(task, 'create')
-            self.assertNotIn('ae', [item['id'] for item in result['candidates']])
-
-    def test_classroom_material_loads_expression_standards(self):
-        result = router.resolve('修改并沉淀企业培训课件', 'write')
-        self.assertIn('work/domains/training/standards/courseware-style.md', result['read'])
-        self.assertIn('system/expression/README.md', result['read'])
-        result = router.resolve('写一份企业培训课件朗读稿', 'create')
-        self.assertIn('system/expression/README.md', result['read'])
 
 
 class ContentValidation(unittest.TestCase):
@@ -287,12 +54,12 @@ class ContentValidation(unittest.TestCase):
         self.assertEqual(validator.check_indexes(self.root, names), [])
 
     def test_invalid_registry_path_is_rejected(self):
-        self.write('system/repository/navigation/routes.json', json.dumps({'schemaVersion': 1, 'routes': [{'id': 'bad', 'entry': 'absent.md', 'matchAny': ['x'], 'priority': 1}]}))
-        self.write('system/repository/navigation/projects.json', json.dumps({'schemaVersion': 1, 'projects': []}))
+        self.write('system/repository/navigation/methods.json', json.dumps({'schemaVersion': 1, 'methods': []}))
+        self.write('system/repository/navigation/projects.json', json.dumps({'schemaVersion': 1, 'projects': [{'id': 'bad', 'name': 'Bad', 'entry': 'absent.md'}]}))
         self.assertTrue(any('absent.md' in item for item in validator.check_registries(self.root)))
 
     def test_new_case_requires_registration(self):
-        self.write('system/repository/navigation/routes.json', json.dumps({'schemaVersion': 1, 'routes': []}))
+        self.write('system/repository/navigation/methods.json', json.dumps({'schemaVersion': 1, 'methods': []}))
         self.write('system/repository/navigation/projects.json', json.dumps({'schemaVersion': 1, 'projects': [], 'cases': []}))
         self.write('work/projects/cases/new-case.md', '# New case\n')
         self.assertTrue(any('missing registry entry: work/projects/cases/new-case.md' in item for item in validator.check_registries(self.root)))
@@ -398,7 +165,7 @@ class ContentValidation(unittest.TestCase):
         self.assertEqual(structure.check_descriptions(ROOT, repo_files(ROOT)), [])
 
     def test_related_asset_generation_uses_registry_and_removes_old_rows(self):
-        self.write('system/repository/navigation/routes.json', json.dumps({'routes': []}))
+        self.write('system/repository/navigation/methods.json', json.dumps({'schemaVersion': 1, 'methods': []}))
         registry = {'projects': [], 'cases': [{'id': 'demo', 'name': 'Demo', 'domain': 'Design', 'entry': 'work/projects/cases/demo.md', 'domainEntries': ['work/domains/design/README.md']}]}
         self.write('system/repository/navigation/projects.json', json.dumps(registry))
         for name in ['personal/business-overview.md', 'work/projects/README.md', 'work/projects/cases/README.md', 'work/projects/archive/README.md', 'work/domains/design/README.md']:

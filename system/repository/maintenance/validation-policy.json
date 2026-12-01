@@ -48,7 +48,8 @@
     "system/repository/navigation/history.md",
     "system/README.md",
     "work/projects/README.md",
-    "system/repository/navigation/task-guide.md"
+    "system/repository/navigation/methods.json",
+    "system/repository/navigation/route-cases.json"
   ],
   "managedDirectories": [
     "work/domains/design/graphic/ppt",

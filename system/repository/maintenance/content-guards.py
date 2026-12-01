@@ -23,9 +23,12 @@ from pathlib import Path
 
 BRAIN_LINE_LIMIT = 220
 AGENTS_CELL_LIMIT = 130
-AGENTS_MAX_BYTES = 30000
+# Always-read layer budget (evolution.md 四 · 常读、按需、冷存三层), set by Jianwei 2026-12-01.
+# Well under Codex's 32 KiB read limit; adding text means merging or moving older text out first.
+AGENTS_MAX_BYTES = 24000
 RETIRED = 'system/repository/retired-rules.md'
 RETIRED_EXEMPT = {RETIRED, 'system/repository/observations.md', 'system/repository/usage-log.md',
+                  'system/repository/usage-log-archive.md',
                   'system/repository/evolution.md'}
 HISTORY_HEADING = re.compile(r'^## .*(来源|来历|来源与状态|修订记录)\s*$')
 # Words just before a retired saying that mark it as superseded (而不是 X / 以前的 X / 替换掉错写的 X) ...
@@ -201,7 +204,7 @@ def check(root, files, budget=None):
         if name == 'AGENTS.md':
             size = len(text.encode('utf-8'))
             if size > AGENTS_MAX_BYTES:
-                errors.append(f'AGENTS.md 有 {size} 字节，超过 {AGENTS_MAX_BYTES}：Codex 读到 32 KiB 就不再往下读，细则移到链接的入口里')
+                errors.append(f'AGENTS.md 有 {size} 字节，超过常读层上限 {AGENTS_MAX_BYTES}（建委 2026-12-01 定）：先合并或把细则挪进链接的入口，再加新内容')
             for line, length in long_agents_cells(text):
                 errors.append(f'AGENTS任务表单元格过长（{length}字>{AGENTS_CELL_LIMIT}），细则放进链接的入口: AGENTS.md:{line}')
         if rule_layer(name):

@@ -1527,9 +1527,7 @@ ai-context/
 │       │   ├── .gitignore  资料与资源
 │       │   ├── check-deliverable.py  外部交付物的规则信号检查脚本
 │       │   ├── content-guards.py  提交前拦截本机路径进方法、大脑条目过长、入口表过长、同一规则写在两处、任何文件红线数增加
-│       │   ├── context-route.py  跨平台维护或执行脚本
 │       │   ├── context_common.py  跨平台维护或执行脚本
-│       │   ├── context_retrieval.py  任务识别、实时正文检索与完整来源包
 │       │   ├── desktop-sync.py  跨平台维护或执行脚本
 │       │   ├── evolution-status.py  按使用日志和观察记录判断仓库该不该升级；会话开始钩子到期才提醒
 │       │   ├── generate-structure-html.ps1  从 Markdown 生成交互式 HTML
@@ -1544,6 +1542,7 @@ ai-context/
 │       │   ├── pre-commit.py  跨平台维护或执行脚本
 │       │   ├── README.md  校验与桌面同步说明
 │       │   ├── relink.py  移动文件后批量修正仓库内的相对链接与路径引用
+│       │   ├── route-eval.py  说法回归抽测：给全新模型出题并对照必读文件打分
 │       │   ├── structure-descriptions.json  结构化配置与索引
 │       │   ├── structure-viewer.template.html  HTML 思维导图界面与交互模板
 │       │   ├── sync-desktop-structure.ps1  生成并同步 HTML 到 F 盘桌面
@@ -1551,14 +1550,13 @@ ai-context/
 │       │   ├── sync-structure.py  跨平台维护或执行脚本
 │       │   ├── tests/  验证调用、归属、成品检查及导航维护的行为
 │       │   │   ├── README.md  维护回归测试
-│       │   │   ├── test_agents_routes.py  入口表和路由不脱节：AGENTS 每行的示例任务都要读到这一行列的文件
 │       │   │   ├── test_context.py  跨平台维护或执行脚本
 │       │   │   ├── test_deliverable.py  跨平台维护或执行脚本
+│       │   │   ├── test_entry_docs.py  入口文件结构：AGENTS 链接存在、单一规则家、来源锚点、视频共用写入表
 │       │   │   ├── test_evolution.py  进化机制回归：升级提醒按内容触发、钩子输出、红线预算拦截
 │       │   │   ├── test_guards.py  内容规则检查回归：确认违规内容真的会被拦下，当前仓库全部通过
 │       │   │   ├── test_methods.py  跨领域方法发现、误触发与登记维护回归
-│       │   │   ├── test_real_tasks.py  建委真实任务回归：银行课件、培训宣传、培训方案、秒哒支付、宣传片分镜
-│       │   │   ├── test_retrieval.py  自然任务检索与读取证据回归
+│       │   │   ├── test_route_cases.py  说法回归集的提交检查与抽测打分
 │       │   │   ├── test_seedance.py  视频提示词自动调用、误触发和按需读取回归
 │       │   │   └── test_title_matrix.py  跨平台维护或执行脚本
 │       │   ├── validate-context.ps1  结构、索引与链接校验脚本
@@ -1566,12 +1564,12 @@ ai-context/
 │       │   └── validation-policy.json  结构化配置与索引
 │       ├── navigation/  按任务定位知识并查项目关系与完整文件结构
 │       │   ├── history.md  历史入口和读取边界
+│       │   ├── methods.json  方法登记：唯一正文、用途、边界、验收与短表位置；不写触发词
 │       │   ├── projects.json  结构化配置与索引
-│       │   ├── README.md  任务路由与项目登记
-│       │   ├── routes.json  结构化配置与索引
+│       │   ├── README.md  方法登记、项目登记与说法回归
+│       │   ├── route-cases.json  说法回归集：建委会怎么说 → 必须读到 / 不该读到的文件
 │       │   ├── STRUCTURE.html  日常知识导航与完整文件视图
-│       │   ├── STRUCTURE.md  完整物理文件树与结构约定
-│       │   └── task-guide.md  完整任务指南，按主任务和条件依赖读取
+│       │   └── STRUCTURE.md  完整物理文件树与结构约定
 │       ├── observations.md  观察记录：建委纠正或认可成品时的原话和成品，待晋升成通用规则
 │       ├── README.md  治理总入口
 │       ├── retired-rules.md  已退役的说法：被推翻或取代的规则留痕，提交检查拦住旧说法回到正文
@@ -1583,6 +1581,7 @@ ai-context/
 │       │   ├── method.md  写清方法适用条件、执行步骤、来源和验收
 │       │   ├── project.md  建立长期项目的事实、资料索引与修订入口
 │       │   └── README.md  写入模板
+│       ├── usage-log-archive.md  使用日志归档：处理完的行，平时不读，用来数规则多久没人用
 │       ├── usage-log.md  使用日志：每次用仓库做完成品记一行，升级仓库的依据
 │       └── versioned-knowledge-policy.md  动态产品知识与版本治理
 ├── .gitattributes  Git 文本属性与换行规范

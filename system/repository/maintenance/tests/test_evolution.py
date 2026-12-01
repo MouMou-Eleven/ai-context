@@ -173,6 +173,61 @@ class Evolution(unittest.TestCase):
             self.assertIn(target, agents)
 
 
+class Demotion(unittest.TestCase):
+    """evolution.md 四 · 常读、按需、冷存三层: unused method files become candidates, never auto-actions."""
+    USED = 'work/domains/x/used.md'
+    IDLE = 'work/domains/x/idle.md'
+    REQUIRED = 'work/domains/x/required.md'
+
+    def status(self, log_rows, archive_rows='', today='2027-03-15', idle_text='# x\n'):
+        from datetime import date
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / 'system/repository'
+            base.mkdir(parents=True)
+            (base / 'usage-log.md').write_text(LOG_HEAD + log_rows, encoding='utf-8')
+            archive_head = ('# 归档\n\n## 日志\n\n| 日期 | 任务 | 读了 | 结果 | 失败类型 | 涉及规则 | 说明 |\n'
+                            '|---|---|---|---|---|---|---|\n')
+            (base / 'usage-log-archive.md').write_text(archive_head + archive_rows, encoding='utf-8')
+            (base / 'observations.md').write_text(OBS_HEAD, encoding='utf-8')
+            for rel in [self.USED, self.IDLE, self.REQUIRED, 'work/domains/x/README.md', 'work/domains/x/case-a.md']:
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(idle_text if rel == self.IDLE else '# x\n', encoding='utf-8')
+            (root / 'AGENTS.md').write_text(f'[必读]({self.REQUIRED})\n', encoding='utf-8')
+            return evolution.status(tmp, today=date.fromisoformat(today))
+
+    def read_row(self, day, target):
+        return f'| {day} | 某单 | [方法](../../{target}) | 一次过 | 无 | — | 说明 |\n'
+
+    def test_no_candidates_before_three_months_of_links(self):
+        self.assertEqual(self.status(self.read_row('2026-12-02', self.USED), today='2027-02-27')['demotionCandidates'], [])
+
+    def test_unused_file_is_a_candidate_but_never_makes_upgrade_due(self):
+        result = self.status(self.read_row('2027-02-01', self.USED))
+        self.assertEqual(result['demotionCandidates'], [self.IDLE])
+        self.assertFalse(result['due'])
+
+    def test_archived_rows_still_count_as_use(self):
+        result = self.status(self.read_row('2027-02-01', self.USED), archive_rows=self.read_row('2027-01-05', self.IDLE))
+        self.assertEqual(result['demotionCandidates'], [])
+
+    def test_use_older_than_the_window_does_not_count(self):
+        result = self.status(self.read_row('2027-02-01', self.USED), archive_rows=self.read_row('2026-12-05', self.IDLE))
+        self.assertEqual(result['demotionCandidates'], [self.IDLE])
+
+    def test_file_already_marked_on_demand_is_not_a_candidate(self):
+        result = self.status(self.read_row('2027-02-01', self.USED), idle_text='# x\n\n按需搜，不通读。\n')
+        self.assertEqual(result['demotionCandidates'], [])
+
+    def test_plain_text_reads_are_reported(self):
+        result = self.status('| 2026-12-03 | 某单 | used.md | 一次过 | 无 | — | 说明 |\n', today='2026-12-10')
+        self.assertEqual(len(result['unlinkedReads']), 1)
+
+    def test_real_repository_parses(self):
+        result = evolution.status(ROOT)
+        self.assertIn('demotionCandidates', result)
+
+
 class RedlineBudget(unittest.TestCase):
     def test_marks_are_counted(self):
         self.assertEqual(guards.redline_marks('## 一、先确认平台（红线）\n\n- **红线**：不编造。'), 2)

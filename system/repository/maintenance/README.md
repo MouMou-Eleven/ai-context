@@ -5,14 +5,13 @@ Python 3.10+ 标准库是跨平台校验与生成的唯一实现；Windows Power
 ## 常用流程
 
 ```text
-python -B system/repository/maintenance/context-route.py --task "做MG动画微课，用AI生成镜头" --intent create
 python -B system/repository/maintenance/sync-navigation.py
 python -B system/repository/maintenance/sync-structure.py
 python -B system/repository/maintenance/validate-context.py
 python -B -m unittest discover -s system/repository/maintenance/tests -v
 ```
 
-`context-route.py --task "参考仓库，帮我写公众号文章" --pack` 默认推断读取／创作／沉淀，输出必要正文、可核对的SHA256、待续读文件、板块内搜索候选和成品检查方式。`--scope`可指定仓库相对目录，`--max-chars`控制正文包预算；超预算文件不截断，明确留待单独读取。默认JSON只给计划，不自称已阅读。脚本不执行建议命令、不写仓库、不推定项目归属。不能运行脚本的网页AI按[任务指南](../navigation/task-guide.md)走相同流程。
+说法回归抽测：`python -B system/repository/maintenance/route-eval.py prompt --sample 20` 生成题目交给全新子代理，回复存成 JSON 后用 `route-eval.py score 回复.json` 打分；做法见[说法回归集](../navigation/README.md#说法回归集route-casesjson)。AI 日常干活不运行任何脚本，按 AGENTS.md 读。
 
 写入完成后依次生成导航与结构，复核变化，再明确暂存本次文件。检查时使用 `--check` 查看导航或结构漂移；校验器有 `--json` 供机器读取。
 
@@ -24,15 +23,14 @@ python -B -m unittest discover -s system/repository/maintenance/tests -v
 
 | 文件 | 作用 |
 |---|---|
-| [context-route.py](./context-route.py) | 从路由注册表解释自然任务的入口、条件依赖和已采用方法建议；不替代材料理解 |
-| [context_retrieval.py](./context_retrieval.py) | 任务意图、限定范围的实时全文候选、完整正文包与读取状态；不维护第二套正文索引、不判定文章质量 |
+| [route-eval.py](./route-eval.py) | 说法回归抽测：从 route-cases.json 抽题给全新模型，按它列出的文件对照必读 / 不该读打分；不决定任务读什么 |
 | [check-deliverable.py](./check-deliverable.py) | 检查实际学员稿或对外方案的受众错位；支持原生DOCX、外链和可选政企主标题居中检查，输出hash；无命中仍需语义验收；`--profile competition --layout tianjin-contest-word`检查比赛评审材料 |
-| [sync-navigation.py](./sync-navigation.py) | 从注册表生成短llms、任务指南、项目案例总表、领域关联与方法短表；处理停用后的旧表，支持只读漂移检查 |
+| [sync-navigation.py](./sync-navigation.py) | 生成短llms、项目案例总表、领域关联，以及从 methods.json 生成各 README 的方法短表；处理停用后的旧表，支持只读漂移检查 |
 | [relink.py](./relink.py) | 移动文件或目录后批量修正相对链接与路径引用；先 `git mv`，再运行 `relink.py 旧路径=新路径` |
 | [sync-structure.py](./sync-structure.py) | 从同一真实文件树生成完整结构与日常知识导航，保留有效中文描述 |
 | [structure-descriptions.json](./structure-descriptions.json) | 结构树中文说明与确认日期；不存放第二份项目状态 |
 | [structure-viewer.template.html](./structure-viewer.template.html) | 沿用的 HTML 展开、折叠、搜索、导航与本地状态界面 |
-| [validate-context.py](./validate-context.py) | 校验必需入口、旧路径、Markdown链接、最近README索引、路由路径、Skill来源与能力、敏感线索、重复内容及全部生成漂移；AGENTS 任务表每一行都要在 routes.json 的 `agentsRowExamples` 里有示例任务，且路由脚本按示例读得到这一行列的全部文件（入口表和路由不会悄悄脱节） |
+| [validate-context.py](./validate-context.py) | 校验必需入口、旧路径、Markdown链接、最近README索引、方法与项目登记路径、Skill来源与能力、敏感线索、重复内容及全部生成漂移；AGENTS 任务表每一行在 route-cases.json 里至少有一句示例说法，示例里的文件都存在，必读文件能从 AGENTS.md 三步链接内到达（入口链断了会被拦下） |
 | [validation-policy.json](./validation-policy.json) | 四主目录、必需入口、关键发现链接及废弃路径检查；每个文件允许的红线数（`redlineBudget`） |
 | [context_common.py](./context_common.py) | 实际文件清单、Markdown链接、快照边界与脚本加载的共用实现 |
 | [content-guards.py](./content-guards.py) | 内容规则检查（由校验调用）：领域方法里的本机路径、过长的大脑条目和入口表单元格、跨文件高度相似的规则段落、任何文件的红线数超过 validation-policy.json 里 `redlineBudget` 记的数（新红线只有建委能定）、[已退役的说法](../retired-rules.md)的检测词又出现在规则文件里、AGENTS.md 超过 30000 字节（Codex 读到 32 KiB 就停）；规则的家见[写入规范](../ingestion-workflow.md#一条规则只有一个家默认) |
@@ -43,7 +41,7 @@ python -B -m unittest discover -s system/repository/maintenance/tests -v
 | [invoke-python.ps1](./invoke-python.ps1) | Windows兼容入口共用的Python版本与可执行性探测，跳过空别名 |
 | [generate-structure-html.ps1](./generate-structure-html.ps1) | Windows显式生成兼容入口，内部使用同一个Python生成器 |
 | [sync-desktop-structure.ps1](./sync-desktop-structure.ps1) | 手动生成并同步桌面旧命令，含目标路径、重试与严格模式 |
-| [tests/](./tests/README.md) | 路由、坏链接、漏索引、元数据、生成漂移与暂存隔离的行为回归 |
+| [tests/](./tests/README.md) | 说法回归集检查、坏链接、漏索引、元数据、生成漂移与暂存隔离的行为回归 |
 | [.gitignore](.gitignore) | 排除本目录Python字节码缓存 |
 | [git-hooks/pre-commit](./git-hooks/pre-commit) | 选择可用Python，执行暂存区检查；从不git add |
 | [git-hooks/run-python](./git-hooks/run-python) | 实际探测Python 3.10+，跳过Windows Store空别名，供所有Git hooks共用 |
