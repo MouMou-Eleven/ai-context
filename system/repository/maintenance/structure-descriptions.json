@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "confirmedDate": "2026-11-13",
+  "confirmedDate": "2026-12-08",
   "descriptions": {
     "work/projects/yancut-ai/case-b3-loading-hotfixes.md": "言剪 B3 后加载热修复盘",
     "work/projects/yancut-ai/revisions/2026-09-27-b3-editor-runtime-and-rendering.md": "B3编辑器与动画任务交付、实测证据和未完成的生产渲染验证",
@@ -536,7 +536,8 @@
     "work/domains/training/knowledge-pack/office/data-visualization.md": "数据可视化：统计透视图表做成汇报材料、从指标到数据大屏",
     "work/domains/training/knowledge-pack/publicity/public-info.md": "公开信息搜集：AI 搜索要回到原始出处、定时汇总公开报道当初稿",
     "work/domains/training/knowledge-pack/building/workbench.md": "工作台与小工具：个人工作台网页、发布成链接给同事、数据不能上云时的本机小工具",
-    "work/domains/training/knowledge-pack/audiences/power-engineering.md": "电力工程咨询：设计、技经、项目管理岗位的日常活儿、可交给 AI 的场景与专属风险"
+    "work/domains/training/knowledge-pack/audiences/power-engineering.md": "电力工程咨询：设计、技经、项目管理岗位的日常活儿、可交给 AI 的场景与专属风险",
+    "work/domains/design/graphic/ppt/ai-assisted-design/case-reference-rebuild-optics.md": "设计图还原的光带定位、局部边缘光、自然渐变和低噪点照片返修证据"
   },
   "knowledgeLabels": {
     "README.md": "建委日常使用的四个主入口",

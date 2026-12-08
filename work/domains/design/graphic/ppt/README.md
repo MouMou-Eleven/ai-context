@@ -24,12 +24,14 @@
 
 ## 当前状态与维护
 
-现有 6 个案例。自由视觉 2 个：[《山居秋暝》](ai-assisted-design/case-shanju-qiuming.md)（设计图重建可编辑 PPT）、[自我介绍 PPT](ai-assisted-design/case-self-intro-share-deck.md)（代码直出，第三版获建委认可）。精品课 4 个：[《角的再认识》](premium-course/case-angle-revisited.md)、[《一幅名扬中外的画》](premium-course/case-famous-painting-page-merge.md)、[《揠苗助长》](premium-course/case-yamiaozhuzhang-layout-and-stroke-animation.md)、[《条纹乖乖》录制剪辑工作台](premium-course/case-tiaowen-guaiguai-recording-workbench.md)。本目录还没有商务汇报、路演类的案例。按[联合流程](../../common/production-workflow.md)维护真实事实、方法与验收边界，不根据能力标签补猜结果。
+现有 7 个案例。自由视觉 3 个：[《山居秋暝》](ai-assisted-design/case-shanju-qiuming.md)（设计图重建可编辑 PPT）、[自我介绍 PPT](ai-assisted-design/case-self-intro-share-deck.md)（代码直出，第三版获建委认可）、[设计图光影重建](ai-assisted-design/case-reference-rebuild-optics.md)（以企业背景单页说明光效、渐变和图文融合的返修）。精品课 4 个：[《角的再认识》](premium-course/case-angle-revisited.md)、[《一幅名扬中外的画》](premium-course/case-famous-painting-page-merge.md)、[《揠苗助长》](premium-course/case-yamiaozhuzhang-layout-and-stroke-animation.md)、[《条纹乖乖》录制剪辑工作台](premium-course/case-tiaowen-guaiguai-recording-workbench.md)。本目录还没有路演类案例。按[联合流程](../../common/production-workflow.md)维护真实事实、方法与验收边界，不根据能力标签补猜结果。
 
 <!-- generated-related-assets:start -->
 ## 相关项目与案例
 
-暂无已登记关联；不能据此断言没有未登记材料。
+| 类型 | 项目或案例 | 适用领域 |
+|---|---|---|
+| 案例 | [设计图重建的光效与渐变返修](ai-assisted-design/case-reference-rebuild-optics.md) | PPT设计 |
 <!-- generated-related-assets:end -->
 
 <!-- generated-methods:start -->

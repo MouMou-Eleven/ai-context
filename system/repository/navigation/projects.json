@@ -78,6 +78,17 @@
         "work/domains/development/industry-cases/education/tianjin-agent-contest/README.md",
         "work/domains/development/README.md"
       ]
+    },
+    {
+      "id": "ppt-reference-rebuild-optics",
+      "name": "设计图重建的光效与渐变返修",
+      "kind": "案例",
+      "domain": "PPT设计",
+      "entry": "work/domains/design/graphic/ppt/ai-assisted-design/case-reference-rebuild-optics.md",
+      "domainEntries": [
+        "work/domains/design/graphic/ppt/ai-assisted-design/README.md",
+        "work/domains/design/graphic/ppt/README.md"
+      ]
     }
   ],
   "archivedProjects": [
