@@ -1317,6 +1317,12 @@ ai-context/
 │   │       │   ├── building/  做工具：个人工作台、本机小工具、AI 编程，让学员做出点开就能用的东西
 │   │       │   │   ├── ai-coding.md  AI 编程做小工具：五类工具怎么选、需求怎么写、网页常识、报错先看哪里和怎么交代
 │   │       │   │   └── workbench.md  工作台与小工具：个人工作台网页、发布成链接给同事、数据不能上云时的本机小工具
+│   │       │   ├── figures/  配图库：建委认可、跨场次复用的课件配图，讲到就直接用原图
+│   │       │   │   ├── ai-product-map.png  图片素材
+│   │       │   │   ├── README.md  课件配图库：讲到这个知识点，直接拿这张图
+│   │       │   │   ├── skill-five-steps.png  图片素材
+│   │       │   │   ├── skill-job-pack.png  图片素材
+│   │       │   │   └── workbuddy-create-skill-menu.png  图片素材
 │   │       │   ├── foundations/  通识与概念：AI 能干什么、安全使用、名词、提示词，几乎每场课都会用到
 │   │       │   │   ├── ai-concepts.md  AI 概念与名词：Prompt、Skill、MCP、API、CLI 各补了干活链条的哪一环，上下文窗口、幻觉
 │   │       │   │   ├── ai-landscape.md  AI 通识：全景图、会聊天和会干活的 AI、人该做什么、按生态选工具

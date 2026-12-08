@@ -528,6 +528,7 @@
     "work/domains/training/knowledge-pack/building": "做工具：个人工作台、本机小工具、AI 编程，让学员做出点开就能用的东西",
     "work/domains/training/knowledge-pack/audiences": "按受众：一个岗位或行业一个文件，写这类学员的日常活儿、适合的场景和专属风险",
     "work/domains/training/knowledge-pack/tools": "工具操作：某个工具里的按钮、入口、限制，按知识点分节，换工具只加一页",
+    "work/domains/training/knowledge-pack/figures": "配图库：建委认可、跨场次复用的课件配图，讲到就直接用原图",
     "work/domains/training/knowledge-pack/foundations/ai-safety.md": "安全使用：三类不上传、脱敏、不能上云时做本机小工具、人审与标识",
     "work/domains/training/knowledge-pack/agents/experts.md": "专家与专家团：各是什么、怎么用，和技能三者的区别对照表",
     "work/domains/training/knowledge-pack/agents/connectors-and-mcp.md": "连接器与 MCP：是什么、怎么接、怎么确认接上，接微信和企业微信",
@@ -602,7 +603,8 @@
     "work/domains/training/knowledge-pack/publicity": "宣传",
     "work/domains/training/knowledge-pack/building": "做工具",
     "work/domains/training/knowledge-pack/audiences": "按受众",
-    "work/domains/training/knowledge-pack/tools": "工具操作"
+    "work/domains/training/knowledge-pack/tools": "工具操作",
+    "work/domains/training/knowledge-pack/figures": "配图库"
   },
   "knowledgeOrder": {
     "work": [
