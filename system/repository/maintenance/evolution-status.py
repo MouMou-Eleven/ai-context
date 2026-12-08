@@ -27,13 +27,21 @@ DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 LINK_TARGET = re.compile(r'\]\(([^)\s]+)\)')
 FAILURE_TYPE = re.compile(r'(?<![A-Za-z])[ABC](?![A-Za-z])')
 # "无 A/B 类", "A/B/C 无": letters that are explicitly denied (2026-11-23: two such rows were counted as A).
-DENIED_TYPES = re.compile(r'无\s*[ABC](?:\s*[/、，,]\s*[ABC])*\s*类|无\s*[ABC](?=\s*$|[。；，,\s])|[ABC](?:\s*[/、，,]\s*[ABC])+\s*类?\s*都?无')
+# “N/A”“n/a” mean 不适用, not type A (2026-12-08 review: two N/A rows made an upgrade due).
+DENIED_TYPES = re.compile(r'[A-Za-z]/[A-Za-z]|无\s*[ABC](?:\s*[/、，,]\s*[ABC])*\s*类|无\s*[ABC](?=\s*$|[。；，,\s])|[ABC](?:\s*[/、，,]\s*[ABC])+\s*类?\s*都?无')
 
 # Default thresholds; evolution.md explains them and says when to adjust.
 ROUTINE_LOG_ROWS = 20
 REPEATED_B = 2
 MISSED_READS = 2
 PROJECTS_FOR_PROMOTION = 2
+# Trigger 5 (2026-12-08 review): categories are free words, so trigger 2 almost never matches (52 待定 rows,
+# ~45 different categories, oldest five weeks). The observation table is read at the start of every task, so a
+# row nobody has judged for this long makes an upgrade due on its own.
+OBSERVATION_STALE_DAYS = 30
+# Monthly cut of the log (evolution.md 一 · 按月归档) was written as a habit and not done in 2026-12; the
+# session-start hook now says when rows are waiting. Not an upgrade: whoever logs next does it.
+ARCHIVE_WAIT_DAYS = 30
 # Demotion (evolution.md 四 · 常读、按需、冷存三层): a method file nobody linked in the log for
 # UNUSED_DAYS becomes a candidate. Counting starts on CITATION_START, when the log began writing
 # links in the 读了 column; before that most rows named files in plain words and cannot be counted.
@@ -417,6 +425,15 @@ def status(root=ROOT, today=None):
     for category, projects in sorted(groups.items()):
         if len(projects) >= PROJECTS_FOR_PROMOTION:
             reasons.append(f'观察“{category}”已在 {len(projects)} 个项目出现（{"、".join(sorted(projects))}），可以考虑升成通用规则')
+    stale_before = (today - timedelta(days=OBSERVATION_STALE_DAYS)).isoformat()
+    # A row reviewed at an upgrade and kept waiting carries “复核 YYYY-MM-DD” in its state; the clock restarts there.
+    stale = sorted(last_seen for last_seen in (observation_last_seen(cells) for cells in table_rows(read(root, OBSERVATIONS), '观察')
+                                               if len(cells) >= 8 and DATE.match(cells[0]) and cells[7].startswith('待定'))
+                   if last_seen < stale_before)
+    if stale:
+        reasons.append(f'观察记录有 {len(stale)} 条“待定”超过 {OBSERVATION_STALE_DAYS} 天没人复核（最早 {stale[0]}），'
+                       '升级时逐条复核：能判的升规则、并进已有条款或不晋升后归档；只有一例、还判不了的继续待定，状态后补“复核 日期：原因”')
+    archive_waiting = archivable_rows(table_rows(log_text, '日志'), today)
     # A disputed observation waits for one answer from Jianwei; it is not an upgrade.
     # Demotion candidates are listed for the next upgrade; they never make it due on their own.
     candidates, unlinked_reads = demotion(root, cited_rows, today)
@@ -429,7 +446,34 @@ def status(root=ROOT, today=None):
             'upgradeHistoryBytes': (root / UPGRADE_HISTORY).stat().st_size if (root / UPGRADE_HISTORY).is_file() else 0,
             'leftoverSandboxes': leftover_sandboxes(),
             'reviewRetriesUnrecorded': review_retries(cited_rows),
+            'archiveWaiting': archive_waiting,
             'warnings': warnings}
+
+
+REVIEWED = re.compile(r'复核\s*(\d{4}-\d{2}-\d{2})')
+
+
+def observation_last_seen(cells):
+    """The row date, or the latest “复核 YYYY-MM-DD” written into its state at an upgrade."""
+    return max([cells[0]] + REVIEWED.findall(cells[7]))
+
+
+def archivable_rows(rows, today):
+    """Log rows the monthly cut should already have moved: from an earlier month, typed 无, or 待反馈 with no answer
+    for ARCHIVE_WAIT_DAYS (evolution.md 一 · 按月归档). 待核 rows wait for the upgrade to judge A/B/C, and rows
+    already typed A/B/C wait for it to be handled, so neither is listed."""
+    month_start = today.replace(day=1).isoformat()
+    silent_before = (today - timedelta(days=ARCHIVE_WAIT_DAYS)).isoformat()
+    found = []
+    for cells in rows:
+        if len(cells) < 6 or not DATE.match(cells[0]) or cells[0] >= month_start:
+            continue
+        kind = cells[4].strip()
+        if FAILURE_TYPE.search(DENIED_TYPES.sub(' ', kind)):
+            continue
+        if kind.startswith('无') or (kind.startswith('待反馈') and cells[0] < silent_before):
+            found.append(f'{cells[0]} {cells[1][:16]}')
+    return found
 
 
 def reminder(result):
@@ -437,6 +481,9 @@ def reminder(result):
     if result['due']:
         parts.append('仓库该升级了：' + '；'.join(result['reasons']) +
                      '。按 system/repository/evolution.md 的“升级怎么做”处理；在升级完成前，每次回复末尾用一句话提醒建委。')
+    if result.get('archiveWaiting'):
+        parts.append(f'使用日志有 {len(result["archiveWaiting"])} 行该按月归档还没剪（上个月及更早、失败类型是“无”，或“待反馈”一个月没回音）：'
+                     '这次记日志时顺手按 evolution.md 第一节“按月归档”剪到日志归档，不用等升级。')
     if result.get('disputed'):
         parts.append(f'有 {len(result["disputed"])} 条规则冲突等建委定（观察记录里状态为“冲突待定”）：'
                      + '；'.join(result['disputed']) + '。在回复末尾把冲突列给建委问一次，答了按进化机制第三节处理。')
@@ -448,10 +495,11 @@ if __name__ == '__main__':
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--hook', action='store_true')
+    parser.add_argument('--today', type=date.fromisoformat, help='测试用：按这一天计算超期，默认今天')
     args = parser.parse_args()
-    result = status(args.root)
+    result = status(args.root, today=args.today)
     if args.hook:
-        if result['due'] or result['disputed']:
+        if result['due'] or result['disputed'] or result['archiveWaiting']:
             print(json.dumps({'hookSpecificOutput': {'hookEventName': 'SessionStart',
                                                      'additionalContext': reminder(result)}}, ensure_ascii=False))
     elif args.json:
@@ -459,7 +507,7 @@ if __name__ == '__main__':
     else:
         if not result['due']:
             print(f'仓库暂不需要升级：上次升级 {result["lastUpgrade"]}，之后已记 {result["entriesSinceUpgrade"]} 条使用日志。')
-        if result['due'] or result['disputed']:
+        if result['due'] or result['disputed'] or result['archiveWaiting']:
             print(reminder(result))
         if result['unlinkedB']:
             print(f'提示：{len(result["unlinkedB"])} 条 B 类日志的“涉及规则”没写链接，同一规则反复被违反时数不出来：'

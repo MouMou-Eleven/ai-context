@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import date as fixed_date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -54,7 +55,31 @@ class Evolution(unittest.TestCase):
             base.mkdir(parents=True)
             (base / 'usage-log.md').write_text(LOG_HEAD + log_rows, encoding='utf-8')
             (base / 'observations.md').write_text(OBS_HEAD + obs_rows, encoding='utf-8')
-            return evolution.status(tmp)
+            # A fixed day: the stale-observation and monthly-archive checks count days back from today.
+            return evolution.status(tmp, today=fixed_date(2026, 12, 1))
+
+    def test_old_pending_observation_makes_upgrade_due(self):
+        fresh = self.status(obs_rows=obs('2026-11-14', '甲项目', '画面饱满'))
+        self.assertFalse(fresh['due'])
+        stale = self.status(obs_rows=obs('2026-10-30', '甲项目', '画面饱满') + obs('2026-10-20', '乙项目', '字的取舍', '已晋升 → 链接'))
+        self.assertTrue(stale['due'])
+        self.assertIn('1 条“待定”超过 30 天', stale['reasons'][0])
+        self.assertIn('2026-10-30', stale['reasons'][0])
+        # 升级时复核过、仍等第二单的行，从复核那天重新计时
+        kept = self.status(obs_rows=obs('2026-10-30', '甲项目', '画面饱满', '待定（复核 2026-11-20：单例，等第二单）'))
+        self.assertFalse(kept['due'])
+        self.assertTrue(self.status(obs_rows=obs('2026-10-30', '甲项目', '画面饱满', '待定（复核 2026-10-31：单例）'))['due'])
+
+    def test_monthly_archive_reminder_is_not_an_upgrade(self):
+        rows = (row('2026-11-20') + row('2026-11-20', '待反馈') + row('2026-10-20', '待反馈')
+                + row('2026-10-21', 'B', RULE) + row('2026-10-22', '待核') + row('2026-10-23', 'N/A') + row('2026-12-01'))
+        result = self.status(rows)
+        # 上月“无”、一个月没回音的待反馈要剪；等升级判的待核、B 和本月的行不剪
+        self.assertEqual(len(result['archiveWaiting']), 2)
+        self.assertFalse(result['due'])
+        self.assertIn('按月归档', evolution.reminder(result))
+        self.assertNotIn('该升级', evolution.reminder(result))
+        self.assertEqual(self.status(row('2026-12-01'))['archiveWaiting'], [])
 
     def test_quiet_after_upgrade(self):
         result = self.status(row('2026-11-14'), obs('2026-11-14', '甲项目', '画面饱满'))
@@ -73,6 +98,7 @@ class Evolution(unittest.TestCase):
     def test_failure_type_letters_must_stand_alone(self):
         result = self.status(row('2026-11-20', 'N/A') + row('2026-11-21', 'NA'))
         self.assertFalse(result['due'])
+        self.assertFalse(self.status(row('2026-11-20', 'N/A') + row('2026-11-21', 'n/a'))['due'])
 
     def test_denied_failure_types_are_not_counted(self):
         rows = (row('2026-11-20', '用户返工 0 轮，无 A/B 类。C：未达标') + row('2026-11-21', 'A/B/C 无。独审未执行')
@@ -147,15 +173,21 @@ class Evolution(unittest.TestCase):
             base.mkdir(parents=True)
             (base / 'usage-log.md').write_text(LOG_HEAD, encoding='utf-8')
             (base / 'observations.md').write_text(OBS_HEAD, encoding='utf-8')
-            quiet = subprocess.run([sys.executable, '-B', str(script), '--hook', '--root', tmp],
+            quiet = subprocess.run([sys.executable, '-B', str(script), '--hook', '--root', tmp, '--today', '2026-12-01'],
                                    capture_output=True, text=True, encoding='utf-8')
             self.assertEqual((quiet.returncode, quiet.stdout), (0, ''))
             (base / 'usage-log.md').write_text(LOG_HEAD + row('2026-11-20', 'A') + row('2026-11-21', 'A'), encoding='utf-8')
-            due = subprocess.run([sys.executable, '-B', str(script), '--hook', '--root', tmp],
+            due = subprocess.run([sys.executable, '-B', str(script), '--hook', '--root', tmp, '--today', '2026-12-01'],
                                  capture_output=True, text=True, encoding='utf-8')
             payload = json.loads(due.stdout)
             self.assertEqual(payload['hookSpecificOutput']['hookEventName'], 'SessionStart')
             self.assertIn('仓库该升级了', payload['hookSpecificOutput']['additionalContext'])
+            (base / 'usage-log.md').write_text(LOG_HEAD + row('2026-10-20'), encoding='utf-8')
+            chore = subprocess.run([sys.executable, '-B', str(script), '--hook', '--root', tmp, '--today', '2026-12-01'],
+                                   capture_output=True, text=True, encoding='utf-8')
+            context = json.loads(chore.stdout)['hookSpecificOutput']['additionalContext']
+            self.assertIn('按月归档', context)
+            self.assertNotIn('该升级', context)
 
     def test_real_log_and_observations_parse(self):
         result = evolution.status(ROOT)
