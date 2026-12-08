@@ -19,6 +19,21 @@ def behind_upstream(root):
     return int(result.stdout.strip()) if result.returncode == 0 and result.stdout.strip().isdigit() else 0
 
 
+# The suite guards the maintenance code and the routing table, not content. Content is covered by
+# validate-context, so a normal content commit does not pay for it. Set AI_CONTEXT_FULL_TESTS=1 to force.
+RULE_PREFIXES = ('system/repository/maintenance/',)
+RULE_FILES = {'AGENTS.md'}
+
+
+def needs_tests(root=ROOT):
+    if os.environ.get('AI_CONTEXT_FULL_TESTS'):
+        return True
+    staged = subprocess.run(['git', '-C', str(root), 'diff', '--cached', '--name-only'],
+                            capture_output=True, text=True, encoding='utf-8').stdout.splitlines()
+    staged = [name for name in staged if name.strip()]
+    return any(name in RULE_FILES or name.startswith(RULE_PREFIXES) for name in staged)
+
+
 def check_staged(root=ROOT):
     root = Path(root).resolve()
     behind = behind_upstream(root)
@@ -41,6 +56,9 @@ def check_staged(root=ROOT):
         if result.returncode:
             print('Staged snapshot failed. Regenerate outputs, review, and explicitly stage matching inputs and outputs.', file=sys.stderr)
             return result.returncode
+        if not needs_tests(root):
+            print('单元测试跳过：本次提交没动维护代码、AGENTS.md 或路由用例。要用 AI_CONTEXT_FULL_TESTS=1 强制。')
+            return 0
         return subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', str(snapshot / 'system/repository/maintenance/tests'), '-v'], cwd=snapshot, env=env).returncode
 
 

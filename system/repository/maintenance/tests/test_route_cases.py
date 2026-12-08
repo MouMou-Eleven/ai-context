@@ -44,22 +44,40 @@ class RouteCases(unittest.TestCase):
         self.assertIn('work/domains/training/knowledge-pack/README.md', courseware[0])
         self.assertIn('work/domains/training/README.md', courseware[1])
 
+    @classmethod
+    def setUpClass(cls):
+        # Copy the Markdown tree once per class instead of once per test: the copy is the slow part.
+        cls._tmp = tempfile.TemporaryDirectory()
+        cls._base = Path(cls._tmp.name)
+        markdown_copy(cls._base)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
     def check(self, edit_agents=None, edit_cases=None, extra_files=()):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            markdown_copy(root)
+        root = self._base
+        agents, cases = root / 'AGENTS.md', root / CASES
+        saved = (agents.read_text(encoding='utf-8'), cases.read_text(encoding='utf-8'))
+        made = []
+        try:
             if edit_agents:
-                path = root / 'AGENTS.md'
-                path.write_text(edit_agents(path.read_text(encoding='utf-8')), encoding='utf-8')
+                agents.write_text(edit_agents(saved[0]), encoding='utf-8')
             if edit_cases:
-                path = root / CASES
-                data = json.loads(path.read_text(encoding='utf-8'))
+                data = json.loads(saved[1])
                 edit_cases(data['cases'])
-                path.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
+                cases.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
             for rel in extra_files:
-                (root / rel).parent.mkdir(parents=True, exist_ok=True)
-                (root / rel).write_text('# 孤立文件\n', encoding='utf-8')
+                target = root / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text('# 孤立文件', encoding='utf-8')
+                made.append(target)
             return validator.check_route_cases(root)
+        finally:
+            agents.write_text(saved[0], encoding='utf-8')
+            cases.write_text(saved[1], encoding='utf-8')
+            for target in made:
+                target.unlink(missing_ok=True)
 
     def test_new_agents_row_without_example_is_blocked(self):
         row = '| 写招聘启事 | [宣传写法](work/domains/self-media/marketing-copy/reader-question-led-promotion.md) |\n'
@@ -236,6 +254,16 @@ class RouteEval(unittest.TestCase):
 class RouteCaseShapes(unittest.TestCase):
     """Shape checks for the folder-fragment fields and row-local reachability."""
     check = RouteCases.check
+
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory()
+        cls._base = Path(cls._tmp.name)
+        markdown_copy(cls._base)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
 
     def test_repository_has_folder_assertions(self):
         cases = evaluator.load_cases(ROOT)
