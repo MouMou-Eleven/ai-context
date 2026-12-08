@@ -358,7 +358,204 @@ def inspect(content, profile='learner', markup=False):
     return findings
 
 
-def check(path, profile='learner', layout=None, links=None):
+def _rect(value, name):
+    if not (isinstance(value, (list, tuple)) and len(value) == 4 and all(isinstance(v, (int, float)) for v in value)):
+        raise ValueError(f'{name} must be [x1, y1, x2, y2] in original-image pixels.')
+    x1, y1, x2, y2 = (int(round(v)) for v in value)
+    if x2 <= x1 or y2 <= y1:
+        raise ValueError(f'{name} must have x2 > x1 and y2 > y1: {value}')
+    return x1, y1, x2, y2
+
+
+def _overlap(a, b):
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+
+def _clip(rect, width, height):
+    x1, y1, x2, y2 = max(0, rect[0]), max(0, rect[1]), min(width, rect[2]), min(height, rect[3])
+    return (x1, y1, x2, y2) if x2 > x1 and y2 > y1 else None
+
+
+def _differs(pixel, base, threshold):
+    return sum(abs(a - b) for a, b in zip(pixel[:3], base[:3])) > threshold
+
+
+def _median(pixels):
+    return tuple(sorted(p[i] for p in pixels)[len(pixels) // 2] for i in range(3))
+
+
+def find_target(image, window, threshold=40):
+    """Measure an element instead of estimating it from a shrunken preview: the bounding box of the pixels in
+    `window` that differ from the colour of the window's border (courseware-style.md · 截图标注)."""
+    x1, y1, x2, y2 = window
+    px = image.load()
+    base = _median([px[x, y] for x in range(x1, x2) for y in (y1, y2 - 1)] + [px[x, y] for y in range(y1, y2) for x in (x1, x2 - 1)])
+    hits = [(x, y) for x in range(x1, x2) for y in range(y1, y2) if _differs(px[x, y], base, threshold)]
+    if not hits:
+        return None
+    xs, ys = [h[0] for h in hits], [h[1] for h in hits]
+    return min(xs), min(ys), max(xs) + 1, max(ys) + 1
+
+
+def covered_share(image, rect, threshold=40):
+    """Share of pixels under a label that are content (differ from the label area's own median colour).
+    A label wholly on one flat colour (a dark title bar, a button) passes; label-on-mark catches marked ones."""
+    x1, y1, x2, y2 = rect
+    px = image.load()
+    pixels = [px[x, y] for x in range(x1, x2) for y in range(y1, y2)]
+    base = _median(pixels)
+    return sum(_differs(p, base, threshold) for p in pixels) / len(pixels)
+
+
+def drawn_edges(original, annotated, box, offset, threshold=40, band=3, colour=None):
+    """Which edges of the declared box are not visibly drawn on the finished image (fewer than half of the pixels
+    in a thin band along that edge changed from the original)."""
+    po, pa = original.load(), annotated.load()
+    dx, dy = offset
+    x1, y1, x2, y2 = box
+    edges = {'left': [(x, y) for x in range(x1 - band, x1 + band + 1) for y in range(y1, y2)],
+             'right': [(x, y) for x in range(x2 - 1 - band, x2 + band) for y in range(y1, y2)],
+             'top': [(x, y) for y in range(y1 - band, y1 + band + 1) for x in range(x1, x2)],
+             'bottom': [(x, y) for y in range(y2 - 1 - band, y2 + band) for x in range(x1, x2)]}
+    missing = []
+    for edge, points in edges.items():
+        lines, hit = {}, {}
+        for x, y in points:
+            if not (0 <= x < original.width and 0 <= y < original.height):
+                continue
+            key = y if edge in ('left', 'right') else x
+            lines[key] = True
+            drawn = pa[x + dx, y + dy]
+            if _differs(po[x, y], drawn, threshold) and (colour is None or not _differs(drawn, colour, 120)):
+                hit[key] = True
+        if not lines or len(hit) < len(lines) / 2:
+            missing.append(edge)
+    return missing
+
+
+def check_annotations(path, crops=None, tolerance=4, threshold=40, content_share=0.02):
+    """Screenshot annotation spec (JSON): {"image": original screenshot, "annotated": finished image,
+    "offset": [dx, dy] where the original sits inside the finished image (default [0, 0]), "marks": [{"name",
+    "find" or "target", "box", "labels": [...]}]}; every rectangle is [x1, y1, x2, y2] in original-image pixels,
+    labels may lie outside the original (a blank band added around it). Checks that each box is drawn where the
+    spec says and hugs its measured target within `tolerance` px, and that no label sits on content of the original
+    or on any mark; with crops, writes each box enlarged three times for the by-eye look that still has to follow."""
+    from PIL import Image, ImageDraw
+    spec_path = Path(path)
+    spec = json.loads(spec_path.read_text(encoding='utf-8-sig'))
+    if not isinstance(spec, dict) or 'image' not in spec:
+        raise ValueError('Spec must be a JSON object with "image" (the original screenshot) and "marks".')
+    image_path = (spec_path.parent / spec['image']).resolve()
+    original = Image.open(image_path).convert('RGB')
+    width, height = original.size
+    annotated, annotated_path = None, None
+    offset = tuple(int(v) for v in spec.get('offset', [0, 0]))
+    if spec.get('annotated'):
+        annotated_path = (spec_path.parent / spec['annotated']).resolve()
+        annotated = Image.open(annotated_path).convert('RGB')
+    marks = spec.get('marks') or []
+    if not isinstance(marks, list) or not marks or not all(isinstance(m, dict) for m in marks):
+        raise ValueError('Spec "marks" must be a non-empty list of objects, one per box drawn on the screenshot.')
+    if crops:
+        repo = Path(__file__).resolve().parents[3]
+        out = Path(crops).resolve()
+        if out == repo or repo in out.parents:
+            raise ValueError('Crops are enlarged screenshots that may show accounts and paths; write them outside the repository.')
+    findings, measured, written, unmeasured, unmatched_colour = [], [], [], [], []
+    if annotated is not None and offset == (0, 0) and annotated.width >= 1.5 * width and annotated.height >= 1.5 * height:
+        findings.append({'rule': 'annotation-scaled', 'size': [annotated.width, annotated.height], 'original': [width, height],
+                         'message': '成图像是把原图整体放大过：先在原尺寸上标，或者把 image 换成同样放大后的未标注图，坐标按它写。'})
+        annotated = None
+    if annotated is not None and (offset[0] < 0 or offset[1] < 0 or annotated.width < width + offset[0] or annotated.height < height + offset[1]):
+        findings.append({'rule': 'annotation-size-mismatch', 'size': [annotated.width, annotated.height], 'original': [width, height],
+                         'offset': list(offset), 'message': '成图装不下原图：成图被缩放过，或 offset 写错；坐标要按原图像素写。'})
+        annotated = None
+    if annotated is None and not any(f['rule'] in ('annotation-size-mismatch', 'annotation-scaled') for f in findings):
+        findings.append({'rule': 'annotation-no-annotated-image', 'message': '没给标好的成图（annotated），核不了实际画的框和说明文件是否一致。'})
+    entries, mark_colours = [], {}
+    for i, mark in enumerate(marks, 1):
+        name = str(mark.get('name') or i)
+        colour = mark.get('color', spec.get('color'))
+        if colour is not None:
+            if not (isinstance(colour, list) and len(colour) == 3 and all(isinstance(v, int) for v in colour)):
+                raise ValueError(f'{name}.color must be [r, g, b].')
+            mark_colours[name] = tuple(colour)
+        else:
+            unmatched_colour.append(name)
+        box = _rect(mark.get('box'), f'{name}.box')
+        labels = [_rect(r, f'{name}.labels') for r in mark.get('labels', [])]
+        if 'find' in mark:
+            window = _rect(mark['find'], f'{name}.find')
+            inside = _clip(window, width, height)
+            if inside != window:
+                findings.append({'rule': 'annotation-outside-image', 'mark': name, 'what': 'find', 'rect': list(window),
+                                 'message': f'find 窗口超出原图 {width}×{height}：坐标多半是从缩小的预览图上估的。'})
+            target = find_target(original, inside, int(mark.get('threshold', threshold))) if inside else None
+            if target is None:
+                if inside:
+                    findings.append({'rule': 'annotation-target-not-found', 'mark': name,
+                                     'message': 'find 窗口里找不到和底色不同的像素：窗口没框到目标，或目标和底色太接近，改用原图网格读数后手填 target。'})
+                continue
+        else:
+            target = _rect(mark.get('target'), f'{name}.target')
+            unmeasured.append(name)
+        entries.append((name, target, box, labels))
+        measured.append({'mark': name, 'target': list(target), 'box': list(box), 'measuredBy': 'find' if 'find' in mark else 'hand'})
+    for name, target, box, labels in entries:
+        for rect, what in ((target, 'target'), (box, 'box')):
+            if _clip(rect, width, height) != rect:
+                findings.append({'rule': 'annotation-outside-image', 'mark': name, 'what': what, 'rect': list(rect),
+                                 'message': f'{what} 超出原图 {width}×{height}：坐标多半是从缩小的预览图上估的。'})
+        gaps = {'left': target[0] - box[0], 'top': target[1] - box[1], 'right': box[2] - target[2], 'bottom': box[3] - target[3]}
+        off = {k: v for k, v in gaps.items() if abs(v) > tolerance}
+        if off:
+            findings.append({'rule': 'annotation-box-off-target', 'mark': name, 'pixels': off,
+                             'message': f'框的边离目标边缘超过 {tolerance} 像素（正数是往外，负数是往里切进目标）：往外会压到相邻的行、跑到卡片外，往里会切掉目标。'})
+        if annotated is not None:
+            colour = mark_colours.get(name)
+            missing = drawn_edges(original, annotated, box, offset, threshold, colour=colour)
+            if missing:
+                findings.append({'rule': 'annotation-box-not-drawn', 'mark': name, 'edges': missing,
+                                 'message': '成图上这几条边没有画框：实际画的框和说明文件里的 box 对不上，说明文件里的数不是画图用的那组数。'})
+        for rect in labels:
+            for other, o_target, o_box, o_labels in entries:
+                hits = [w for w, r in (('target', o_target), ('box', o_box)) if _overlap(rect, r)]
+                hits += ['label' for r in o_labels if r is not rect and _overlap(rect, r)]
+                if hits:
+                    findings.append({'rule': 'annotation-label-on-mark', 'mark': name, 'rect': list(rect), 'on': f'{other}:{"/".join(sorted(set(hits)))}',
+                                     'message': '编号或说明压在框、目标或别的标签上。'})
+            inside = _clip(rect, width, height)
+            if inside:
+                share = covered_share(original, inside, threshold)
+                if share > content_share:
+                    findings.append({'rule': 'annotation-label-covers-content', 'mark': name, 'rect': list(rect), 'share': round(share, 3),
+                                     'message': '编号或说明放在原图有内容的地方，会压住字：挪到空白处或图外的空白带。'})
+    if crops:
+        out.mkdir(parents=True, exist_ok=True)
+        for item in measured:
+            if annotated is not None:
+                canvas, (dx, dy) = annotated.copy(), offset
+            else:
+                canvas, (dx, dy) = original.copy(), (0, 0)
+                ImageDraw.Draw(canvas).rectangle([item['box'][0], item['box'][1], item['box'][2] - 1, item['box'][3] - 1], outline=(255, 0, 0), width=2)
+            x1, y1, x2, y2 = item['box']
+            area = (max(0, x1 + dx - 40), max(0, y1 + dy - 40), min(canvas.width, x2 + dx + 40), min(canvas.height, y2 + dy + 40))
+            crop = canvas.crop(area)
+            crop = crop.resize((crop.width * 3, crop.height * 3), Image.NEAREST)
+            target_file = out / f'{spec_path.stem}-{item["mark"]}.png'
+            crop.save(target_file)
+            written.append(str(target_file))
+    return {'artifact': str(spec_path), 'image': str(image_path), 'sha256': hashlib.sha256(image_path.read_bytes()).hexdigest(),
+            'annotatedSha256': hashlib.sha256(annotated_path.read_bytes()).hexdigest() if annotated_path else None,
+            'profile': 'annotations', 'marks': measured, 'handMeasured': unmeasured, 'noColour': unmatched_colour, 'crops': written,
+            'status': 'needs_revision_or_review' if findings else 'no_pattern_found_requires_semantic_review',
+            'findings': findings, 'approved': False,
+            'note': '只核对坐标：框画在说明文件写的位置、贴住目标、标签不压字不压框。手填 target 的（handMeasured）脚本无法确认量得对；没写框颜色的（noColour）只核到边上像素变了，整图压暗、调色会被当成画了框；框的是不是该讲的那一个、成图好不好看，仍要逐张看 crops。'}
+
+
+def check(path, profile='learner', layout=None, links=None, crops=None):
+    if profile == 'annotations':
+        return check_annotations(path, crops)
     data = Path(path).read_bytes()
     suffix = Path(path).suffix.lower()
     extra, layout_findings = [], []
@@ -392,14 +589,15 @@ def check(path, profile='learner', layout=None, links=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('artifact', type=Path)
-    parser.add_argument('--profile', choices=['learner', 'instructor', 'general', 'external-proposal', 'competition'], default='learner')
+    parser.add_argument('--profile', choices=['learner', 'instructor', 'general', 'external-proposal', 'competition', 'annotations'], default='learner')
     parser.add_argument('--layout', choices=['gov-enterprise-word', 'tianjin-contest-word'])
     parser.add_argument('--links', type=Path, help='verified URL list, one per line; every URL in the artifact must match one exactly')
+    parser.add_argument('--crops', type=Path, help='annotations profile: folder for each box enlarged three times')
     args = parser.parse_args()
     try:
-        result = check(args.artifact, args.profile, args.layout, args.links)
+        result = check(args.artifact, args.profile, args.layout, args.links, args.crops)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         raise SystemExit(1 if result['findings'] else 0)
-    except (OSError, UnicodeError, ValueError, KeyError, zipfile.BadZipFile, ET.ParseError) as exc:
+    except (OSError, UnicodeError, ValueError, KeyError, TypeError, zipfile.BadZipFile, ET.ParseError) as exc:
         print(json.dumps({'status': 'unreadable', 'approved': False, 'error': str(exc)}, ensure_ascii=False))
         raise SystemExit(2)

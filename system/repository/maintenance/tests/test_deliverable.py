@@ -153,6 +153,84 @@ class DeliverableChecks(unittest.TestCase):
         self.assertTrue(checker.inspect('<p>讲师<b>提醒</b>&#xff1a;播放视频</p>', markup=True))
         self.assertEqual(checker.inspect('<p>练习</p><img alt="讲师提醒" src="private-token"/>', markup=True), [])
 
+    def test_screenshot_annotations_are_measured_not_estimated(self):
+        # 2026-12-08: boxes estimated from a shrunken preview were off by tens of pixels and labels sat on body
+        # text or on another box, after the rule already asked for measured coordinates. The check reads pixels.
+        from PIL import Image, ImageDraw
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            image = Image.new('RGB', (400, 200), 'white')
+            draw = ImageDraw.Draw(image)
+            draw.rectangle([50, 50, 149, 89], fill=(30, 90, 200))          # the button to point at
+            draw.rectangle([250, 120, 349, 159], fill=(30, 160, 60))       # a second button
+            for x in range(200, 300, 4):                                    # a line of "text"
+                draw.rectangle([x, 60, x + 2, 75], fill='black')
+            image.save(folder/'shot.png')
+
+            def annotate(boxes, band=0):
+                done = Image.new('RGB', (400, 200 + band), 'white')
+                done.paste(image, (0, 0))
+                pen = ImageDraw.Draw(done)
+                for x1, y1, x2, y2 in boxes:
+                    pen.rectangle([x1, y1, x2 - 1, y2 - 1], outline=(255, 0, 0), width=2)
+                done.save(folder/'done.png')
+
+            def run(marks, crops=None, annotated=True, **extra):
+                spec = {'image': 'shot.png', 'marks': marks, **extra}
+                if annotated:
+                    spec['annotated'] = 'done.png'
+                (folder/'spec.json').write_text(json.dumps(spec), encoding='utf-8')
+                return checker.check(folder/'spec.json', 'annotations', crops=crops)
+
+            rules = lambda r: {x['rule'] for x in r['findings']}
+            # Darkening the whole picture is not drawing a box: with the box colour given, the edges must be red.
+            from PIL import ImageEnhance
+            ImageEnhance.Brightness(image).enhance(0.5).save(folder/'done.png')
+            self.assertIn('annotation-box-not-drawn', {x['rule'] for x in run([{'find': [40, 40, 160, 100], 'box': [48, 48, 152, 92]}], color=[255, 0, 0])['findings']})
+            image.resize((800, 400)).save(folder/'done.png')
+            self.assertIn('annotation-scaled', {x['rule'] for x in run([{'find': [40, 40, 160, 100], 'box': [48, 48, 152, 92]}])['findings']})
+            # A pale card on white: the default threshold finds the text inside, a per-mark threshold finds the card.
+            card = Image.new('RGB', (200, 100), 'white')
+            ImageDraw.Draw(card).rectangle([40, 30, 159, 69], fill=(240, 240, 240))
+            ImageDraw.Draw(card).rectangle([70, 45, 129, 54], fill='black')
+            card.save(folder/'card.png')
+            (folder/'spec.json').write_text(json.dumps({'image': 'card.png', 'marks': [{'find': [30, 20, 170, 80], 'box': [40, 30, 160, 70], 'threshold': 15}]}), encoding='utf-8')
+            self.assertEqual(checker.check(folder/'spec.json', 'annotations')['marks'][0]['target'], [40, 30, 160, 70])
+            annotate([(48, 48, 152, 92)], band=40)
+            good = run([{'name': '1', 'find': [40, 40, 160, 100], 'box': [48, 48, 152, 92],
+                         'labels': [[50, 120, 150, 140], [50, 205, 200, 235]]}],     # second label sits in the blank band
+                       crops=folder/'crops')
+            self.assertEqual(good['findings'], [])
+            self.assertEqual(good['marks'][0]['target'], [50, 50, 150, 90])
+            self.assertTrue(Path(good['crops'][0]).is_file())
+            self.assertFalse(good['approved'])
+            # Shifted by 20 px, as when read off a preview: the box misses the target on every side.
+            annotate([(70, 70, 170, 110)])
+            self.assertEqual(rules(run([{'find': [40, 40, 160, 100], 'box': [70, 70, 170, 110]}])), {'annotation-box-off-target'})
+            # The spec says one box, the picture has another: a hand-copied target and box agree but the drawing does not.
+            annotate([(70, 70, 170, 110)])
+            hand = run([{'target': [50, 50, 150, 90], 'box': [50, 50, 150, 90]}])
+            self.assertEqual(rules(hand), {'annotation-box-not-drawn'})
+            self.assertEqual(hand['handMeasured'], ['1'])
+            # A label on the text line; a label on another mark's button.
+            annotate([(48, 48, 152, 92), (248, 118, 352, 162)])
+            marks = [{'name': '1', 'find': [40, 40, 160, 100], 'box': [48, 48, 152, 92], 'labels': [[210, 55, 260, 80]]},
+                     {'name': '2', 'find': [240, 110, 360, 170], 'box': [248, 118, 352, 162]}]
+            self.assertEqual(rules(run(marks)), {'annotation-label-covers-content'})
+            marks[0]['labels'] = [[260, 125, 300, 150]]
+            self.assertEqual(rules(run(marks)), {'annotation-label-on-mark'})
+            self.assertEqual(rules(run([{'find': [320, 10, 390, 40], 'box': [320, 10, 390, 40]}])) - {'annotation-box-not-drawn'},
+                             {'annotation-target-not-found'})
+            self.assertIn('annotation-outside-image', rules(run([{'target': [350, 150, 450, 199], 'box': [350, 150, 450, 199]}])))
+            self.assertIn('annotation-no-annotated-image', rules(run([{'find': [40, 40, 160, 100], 'box': [48, 48, 152, 92]}], annotated=False)))
+            Image.new('RGB', (200, 100), 'white').save(folder/'done.png')
+            self.assertIn('annotation-size-mismatch', rules(run([{'find': [40, 40, 160, 100], 'box': [48, 48, 152, 92]}])))
+            for bad in ([], ['1'], [{'box': [1, 1, 0, 0], 'target': [1, 1, 2, 2]}]):
+                with self.assertRaises(ValueError):
+                    run(bad)
+            with self.assertRaises(ValueError):
+                run([{'find': [40, 40, 160, 100], 'box': [48, 48, 152, 92]}], crops=Path(__file__).resolve().parents[4]/'tmp-crops')
+
     def test_empty_or_script_only_is_not_success(self):
         for content, markup in [('', False), ('<script>讲师提醒</script>', True)]:
             with self.assertRaises(ValueError):
