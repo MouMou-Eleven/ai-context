@@ -19,19 +19,34 @@ def behind_upstream(root):
     return int(result.stdout.strip()) if result.returncode == 0 and result.stdout.strip().isdigit() else 0
 
 
-# The suite guards the maintenance code and the routing table, not content. Content is covered by
-# validate-context, so a normal content commit does not pay for it. Set AI_CONTEXT_FULL_TESTS=1 to force.
-RULE_PREFIXES = ('system/repository/maintenance/',)
-RULE_FILES = {'AGENTS.md'}
+# 单测守的不只是维护代码：test_evolution / test_entry_docs / test_methods 直接读内容文件（日志、观察、
+# 写入规范、更正表、视频共用表、路由用例、方法注册表），这些一改就必须跑全量单测。其余内容提交只跑
+# validate-context。设 AI_CONTEXT_FULL_TESTS=1 可强制，改了上面这些文件时也可以自己设。
+RULE_PREFIXES = ('system/repository/maintenance/', 'work/domains/design/video/common/')
+RULE_FILES = {
+    'AGENTS.md',
+    'system/repository/usage-log.md',
+    'system/repository/usage-log-archive.md',
+    'system/repository/observations.md',
+    'system/repository/observations-archive.md',
+    'system/repository/ingestion-workflow.md',
+    'system/expression/corrections.md',
+    'system/repository/navigation/route-cases.json',
+    'system/repository/navigation/methods.json',
+}
 
 
 def needs_tests(root=ROOT):
-    if os.environ.get('AI_CONTEXT_FULL_TESTS'):
+    if os.environ.get('AI_CONTEXT_FULL_TESTS', '').strip() not in ('', '0'):
         return True
-    staged = subprocess.run(['git', '-C', str(root), 'diff', '--cached', '--name-only'],
-                            capture_output=True, text=True, encoding='utf-8').stdout.splitlines()
-    staged = [name for name in staged if name.strip()]
-    return any(name in RULE_FILES or name.startswith(RULE_PREFIXES) for name in staged)
+    try:
+        staged = git(root, 'diff', '--cached', '--name-only', '--no-renames', inherit_repository_env=True)
+    except (OSError, subprocess.CalledProcessError):
+        return True  # 宁可多跑一次，不能静默跳过
+    if isinstance(staged, bytes):
+        staged = staged.decode('utf-8', errors='replace')
+    names = [name.strip() for name in staged.splitlines() if name.strip()]
+    return any(name in RULE_FILES or name.startswith(RULE_PREFIXES) for name in names)
 
 
 def check_staged(root=ROOT):

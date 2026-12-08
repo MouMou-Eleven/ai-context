@@ -26,8 +26,13 @@ AGENTS_CELL_LIMIT = 130
 # Always-read layer budget (evolution.md 四 · 常读、按需、冷存三层), set by Jianwei 2026-12-01.
 # Well under Codex's 32 KiB read limit; adding text means merging or moving older text out first.
 AGENTS_MAX_BYTES = 24000
+# Usage-log row cap (Jianwei 2026-12-08 approved 2026-12-09): one row is a pointer, not a report.
+# 2026-12-08 的日志 130 KB、单行最大 12.8 KB，全在一个月之内，按月归档减不下去，只能卡单行长度。
+# 2000 字节：现有行中位数约 1180，链接必写之后的中位数约 1560；再紧会天天拦正常记录。
+USAGE_ROW_MAX_BYTES = 2000
+USAGE_ROW_CAP_START = '2026-12-09'
 RETIRED = 'system/repository/retired-rules.md'
-RETIRED_EXEMPT = {RETIRED, 'system/repository/observations.md', 'system/repository/usage-log.md',
+RETIRED_EXEMPT = {RETIRED, 'system/repository/observations.md', 'system/repository/observations-archive.md', 'system/repository/usage-log.md',
                   'system/repository/usage-log-archive.md', 'system/repository/upgrade-history.md',
                   'system/repository/evolution.md'}
 HISTORY_HEADING = re.compile(r'^## .*(来源|来历|来源与状态|修订记录)\s*$')
@@ -212,6 +217,18 @@ def long_agents_cells(text):
     return found
 
 
+def long_usage_rows(text):
+    """Log rows from the 2026-12-09 cap on: the row is a pointer, not a report (Jianwei 2026-12-08)."""
+    found = []
+    for n, line in enumerate(text.splitlines(), 1):
+        if not line.startswith('| 20') or line[2:12] < USAGE_ROW_CAP_START:
+            continue
+        size = len(line.encode('utf-8'))
+        if size > USAGE_ROW_MAX_BYTES:
+            found.append((n, size))
+    return found
+
+
 def paragraphs(text):
     for block in re.split(r'\n\s*\n|\n(?=[-|*>]|\d+\.)', LINK.sub(r'\1', prose(text))):
         hanzi = ''.join(HANZI.findall(block))
@@ -301,6 +318,9 @@ def check(root, files, budget=None):
                 errors.append(f'AGENTS.md 有 {size} 字节，超过常读层上限 {AGENTS_MAX_BYTES}（建委 2026-12-01 定）：把一整段只有某类任务才用得上的内容原样搬进它所属的文件、入口留一句加链接；不许把句子改短腾地方，搬完跑一次 route-eval 抽测')
             for line, length in long_agents_cells(text):
                 errors.append(f'AGENTS任务表单元格过长（{length}字>{AGENTS_CELL_LIMIT}），细则放进链接的入口: AGENTS.md:{line}')
+        if name == 'system/repository/usage-log.md':
+            for line, size in long_usage_rows(text):
+                errors.append(f'使用日志一行 {size} 字节，超过 {USAGE_ROW_MAX_BYTES} 上限：说明只留一句结论，长过程写进项目页再链接过来: usage-log.md:{line}')
         if rule_layer(name):
             texts[name] = text
     register = root / RETIRED

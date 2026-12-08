@@ -1575,6 +1575,7 @@ ai-context/
 │       │   ├── route-cases.json  说法回归集：建委会怎么说 → 必须读到 / 不该读到的文件
 │       │   ├── STRUCTURE.html  日常知识导航与完整文件视图
 │       │   └── STRUCTURE.md  完整物理文件树与结构约定
+│       ├── observations-archive.md  观察归档：已处理完的观察原样保存，不占开工必读
 │       ├── observations.md  观察记录：建委纠正或认可成品时的原话和成品，待晋升成通用规则
 │       ├── README.md  治理总入口
 │       ├── retired-rules.md  已退役的说法：被推翻或取代的规则留痕，提交检查拦住旧说法回到正文

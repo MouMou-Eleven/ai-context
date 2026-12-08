@@ -19,7 +19,7 @@
 | 任务 | 必读 |
 |---|---|
 | 准备演讲 / 对外分享 / 主题分享（台下是听众，没有评委） | [培训入口](work/domains/training/README.md) + [演讲与分享方法](work/domains/training/standards/speech-and-sharing.md) + [口语样稿](system/expression/voice-samples.md) |
-| 写培训**课件** / 分享资料 / 课堂文档（讲什么、怎么讲） | [培训入口](work/domains/training/README.md) → [课件风格](work/domains/training/standards/courseware-style.md) + [口语样稿](system/expression/voice-samples.md) + [课程设计](work/domains/training/standards/course-design.md) + [素材包说明](work/domains/training/knowledge-pack/README.md)，再读这节课讲到的每个课题文件（提示词、Skill、办公、PPT……）；讲排错、跨岗位入门、版本更新类的课加读[特定课型](work/domains/training/standards/course-types.md)；培训对象是具体岗位加读[岗位与行业场景](work/domains/training/knowledge-pack/README.md#按受众岗位与行业) |
+| 写培训**课件** / 分享资料 / 课堂文档（讲什么、怎么讲） | [培训入口](work/domains/training/README.md) → [课件风格](work/domains/training/standards/courseware-style.md)（分阶段读，定稿前补完其余节） + [口语样稿](system/expression/voice-samples.md) + [课程设计](work/domains/training/standards/course-design.md) + [素材包说明](work/domains/training/knowledge-pack/README.md)，再读这节课讲到的每个课题文件（提示词、Skill、办公、PPT……）；讲排错、跨岗位入门、版本更新类的课加读[特定课型](work/domains/training/standards/course-types.md)；培训对象是具体岗位加读[岗位与行业场景](work/domains/training/knowledge-pack/README.md#按受众岗位与行业) |
 | 写培训**方案 / 大纲**（给主办方） | [素材包说明](work/domains/training/knowledge-pack/README.md)（选课题，再读选中的课题文件挑知识点） + [对外方案写法](work/domains/training/standards/proposal-and-outline.md) + [岗位与行业场景](work/domains/training/knowledge-pack/README.md#按受众岗位与行业)（有对应岗位时） + [内外稿边界](work/domains/other/commercial/experience/external-deliverable-language.md)；Word 加读[政企排版](work/domains/other/commercial/delivery-formats/gov-enterprise-word.md)；含讲师介绍加读[个人信息](personal/README.md) |
 | 写实操教程、保姆级教程（不管讲什么主题） | [教程写法](work/domains/training/standards/tutorial-writing.md) + 主题所在领域的方法 |
 | 写这个仓库本身：个人或企业知识库、数字分身怎么搭、怎么演进（文章、分享、介绍都算） | 按成品类型读上下行；仓库的事实只从[仓库重大变化](system/repository/revisions/README.md)、[历次升级](system/repository/upgrade-history.md)和 `git log` 取，日期、文件数、哪一轮被推翻都要对着提交记录核对，不凭记忆写 |
@@ -94,7 +94,7 @@
 
 开工时把这次要守的规则抄成本单检查单，交付前逐条对照成品检查；正式交付前另开一个全新的审查者再查一遍（只给它成品、要求和检查单，不给自己的结论）。方法都在[成品自查](system/repository/execution-checks.md)。交付时用一两句话告诉建委：这次读了仓库里哪几个文件、用了哪几条经验、有没有哪条没照做以及原因。这一步不能省，建委靠它判断经验有没有被用上。
 
-交付后在[使用日志](system/repository/usage-log.md)记一行（只查事实、只回答问题的不记；同一单返修时改原来那一行）：读了什么（写成文件链接）、返工几轮、错在哪一类（A 没读到、B 读了没做到、C 照做了仍不好）。这是以后升级仓库的依据，写法见[进化机制](system/repository/evolution.md)。
+交付后在[使用日志](system/repository/usage-log.md)记一行（只查事实、只回答问题的不记；同一单返修时改原来那一行）：读了什么（写成文件链接）、返工几轮、建委原话，失败类型先写“待核”，A/B/C 由升级时统一判。这是以后升级仓库的依据，写法见[进化机制](system/repository/evolution.md)。
 
 **仓库升级提醒**：开工读完本页后，运行 `python -B system/repository/maintenance/evolution-status.py`（不能运行脚本就按[进化机制第六节](system/repository/evolution.md#六仓库什么时候该升级看内容量不看日期)自己数）。显示“该升级”时，在每次回复末尾用一句话提醒建委，直到升级完成。
 

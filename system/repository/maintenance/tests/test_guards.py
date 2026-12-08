@@ -26,6 +26,12 @@ class Guards(unittest.TestCase):
         self.assertTrue(guards.long_agents_cells('| 任务 | ' + '细则' * 80 + ' |'))
         self.assertFalse(guards.long_agents_cells('| 任务 | [入口](a.md) |'))
 
+    def test_long_usage_row_is_caught_only_after_the_cap(self):
+        long_row = '| 2026-12-10 | 任务 | [x](y.md) | 返工 1 轮 | 待核 | — | ' + '说明' * 400 + ' |'
+        self.assertTrue(guards.long_usage_rows(long_row))
+        self.assertFalse(guards.long_usage_rows(long_row.replace('2026-12-10', '2026-12-08')))
+        self.assertFalse(guards.long_usage_rows('| 2026-12-10 | 任务 | [x](y.md) | 返工 1 轮 | 待核 | — | 短说明 |'))
+
     def test_same_rule_in_two_files_is_caught(self):
         reworded = RULE.replace('写入仓库前', '往仓库写之前').replace('否则', '不然')
         self.assertTrue(guards.similar_paragraphs({'a.md': RULE, 'b.md': reworded}))

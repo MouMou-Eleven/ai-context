@@ -25,6 +25,7 @@ AI 在各领域里是工具或主题，不单独成为一个大类。比如"用 
 | [upgrade-history.md](./upgrade-history.md) | 历次升级：每次升级仓库做了什么，一次一行；写仓库本身的文章时从这里取事实 |
 | [usage-log-archive.md](./usage-log-archive.md) | 使用日志归档：处理完的日志行原样剪到这里，平时不读，只用来数哪些规则三个月没人用 |
 | [observations.md](./observations.md) | 观察记录：建委纠正或认可成品时的原话和成品，待晋升成规则 |
+| [observations-archive.md](./observations-archive.md) | 观察归档：已晋升、已按建委要求写入、不晋升的旧观察原样放这里，平时不读 |
 | [retired-rules.md](./retired-rules.md) | 已退役的说法：被推翻或取代的规则留痕，提交检查拦住它们回到正文；平时做任务不读 |
 | [versioned-knowledge-policy.md](./versioned-knowledge-policy.md) | 平台功能、价格这类会变的事实怎么管 |
 | [capability-evidence.md](./capability-evidence.md) | 什么情况下能说建委"会"某项能力 |
