@@ -15,6 +15,7 @@
 | [山东电力咨询院 · WorkBuddy 智能体办公实战培训](shandong-electric-consulting/README.md) | 山东电力咨询院；全员，现场约 20 人、线上约 200 人 | 2026-11-16 方案交付建委（2 小时，Skill 为重点，含 AI + CAD），授课日期待定 |
 | [中车唐山 · AI 赋能文化品牌宣传专题培训](crrc-tangshan/README.md) | 中国中车集团各子公司文化品牌宣传部长、专管员；100人（2026-12-05 本人确认） | 已授课：2026-12-04本人提供现场与学员反馈并授权网站案例发布；具体授课日期未本人确认 |
 | [济南城市建设集团 · WorkBuddy 办公提效实操工作坊](jinan-urban-construction/README.md) | 济南城市建设集团；宣传岗约 60 人 | 2026-11-18 方案交付建委（2 小时含 5 分钟休息，接手江坤的框架）；11-20 已授课，讲后反馈见场次记录 |
+| [高校 Blender 角色动画培训](blender-character-animation/README.md) | 学校待确认；会用 Blender 的学生，只能用 DeepSeek 等国内模型 | 2026-12-08 规划阶段：已部署本地视频动捕并出 AI 精修对照片，轻量方案待建委选；建委要求先记录过程、暂不做 Skill |
 
 **万融委托的场次**（目前是山东电力咨询院、济南城市建设集团）写方案和课件时要软植入 WorkBuddy 企业版推广，口径见[万融委托培训](wanrong-commissioned/README.md)；其他场次不植入。新场次在 README 基本情况里写明委托方。
 
