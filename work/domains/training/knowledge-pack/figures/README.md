@@ -6,13 +6,15 @@
 
 | 文件 | 知识点 | 用法 | 来源 · 最近更新 |
 |---|---|---|---|
-| [ai-product-map.png](./ai-product-map.png) | [AI 通识 · 全景图](../foundations/ai-landscape.md) | 中间是 AI，往外是十几类用途，最外侧是代表产品；图下配一张“类别 / 本岗位拿它干什么 / 要注意什么”的表，表按学员岗位换 | 中车 2026-12 课件（建委认可）· 2026-11 版；生成用的源文件没存下来，要更新时在图上改或照原样式重做后替换 |
+| [ai-product-map.png](./ai-product-map.png) | [AI 通识 · 全景图](../foundations/ai-landscape.md) | 中间是 AI，往外是十几类用途，最外侧是代表产品；图下配表的写法见[AI 通识 · 全景图](../foundations/ai-landscape.md) | 中车 2026-12 课件（建委认可）· 2026-11 版；生成用的源文件没存下来，要更新时在图上改或照原样式重做后替换 |
 | [skill-job-pack.png](./skill-job-pack.png) | [Skill · 是什么](../agents/skills.md) | “岗位作业包”类比：规范、范文、工具、模板对应 SKILL.md、references、scripts、assets | 中车 2026-12 课件 · 2026-12 |
 | [skill-five-steps.png](./skill-five-steps.png) | [Skill · 回去怎么做五步](../agents/skills.md) | 挑活到迭代的五步，放在 Skill 一节的收尾 | 中车 2026-12 课件 · 2026-12 |
+| [skill-progressive-disclosure.png](./skill-progressive-disclosure.png) | [Skill · 渐进式披露](../agents/skills.md#3-为什么资料越补越多它也不慢渐进式披露概念) | 三层：一直在 / 点中了才读 / 用到哪份开哪份，各标大小；底下一句“装了 50 个技能，平时它也只记着 50 句‘什么时候用’”。图上的大小是公文排版技能第二版的实测，讲的时候说“这个技能的样例”，不说成所有技能都这么大。旁边配一张本场运行记录截图证明它只开了用到的那份 | 山东省图书馆 2026-12 课件（建委 2026-12-10 点名复用；原图左半是馆里的技能文件夹，已裁掉）· 2026-12 |
 | [workbuddy-create-skill-menu.png](./workbuddy-create-skill-menu.png) | [Skill · 创建](../agents/skills.md)（[WorkBuddy 操作](../tools/workbuddy.md)） | WorkBuddy 新建技能的菜单截图，界面改版后要重截 | WorkBuddy 5.11.3 截图 · 2026-12 |
 
 ## 往这里加图
 
 - 只放**跨场次通用**的图：讲的是知识点，不带某一家单位的名字和案例。带单位案例的图（如中车的渐进式披露图里是中车写稿规范）留在那一场，不放这里。
 - 加图时在上表加一行，并在对应主题文件那个知识点下写一句“配图：figures/xxx.png”。
+- **什么时候加（默认，不等建委提）**：一场课交付、建委认可或讲后反馈时，按[素材包 · 怎样补充](../README.md#怎样补充)过一遍这场的图：讲的是通用知识点（概念图、类比图、机制图、工具菜单）、换一家单位照样能讲的，裁掉或去掉单位名字、案例内容后放进来；左右拼着“本场案例 + 通用示意”的图，只留通用那半。建委点名“可以复用”的图一定放。
 - 原图只在某份飞书课件里时：`docs +fetch --detail full` 取图片的 src token，再 `docs +media-download --token <src>` 下载原图（用块 id 下不下来），存进这里再用。

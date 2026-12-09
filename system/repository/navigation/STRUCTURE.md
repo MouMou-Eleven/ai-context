@@ -1322,11 +1322,12 @@ ai-context/
 │   │       │   │   ├── README.md  课件配图库：讲到这个知识点，直接拿这张图
 │   │       │   │   ├── skill-five-steps.png  图片素材
 │   │       │   │   ├── skill-job-pack.png  图片素材
+│   │       │   │   ├── skill-progressive-disclosure.png  图片素材
 │   │       │   │   └── workbuddy-create-skill-menu.png  图片素材
 │   │       │   ├── foundations/  通识与概念：AI 能干什么、安全使用、名词、提示词，几乎每场课都会用到
 │   │       │   │   ├── ai-concepts.md  AI 概念与名词：Prompt、Skill、MCP、API、CLI 各补了干活链条的哪一环，上下文窗口、幻觉
 │   │       │   │   ├── ai-landscape.md  AI 通识：全景图、会聊天和会干活的 AI、人该做什么、按生态选工具
-│   │       │   │   ├── ai-safety.md  安全使用：三类不上传、脱敏、不能上云时做本机小工具、人审与标识
+│   │       │   │   ├── ai-safety.md  安全使用：三种颜色、三个办法（表结构写公式、本机换代号、红色只要框架）、本机小工具、人审与标识
 │   │       │   │   └── prompting.md  提示词：八个方面的备课对照表与现在的写法
 │   │       │   ├── office/  办公：Excel、Word、文件整理、数据可视化、PPT、知识库，日常办公文件交给 AI
 │   │       │   │   ├── data-visualization.md  数据可视化：统计透视图表做成汇报材料、从指标到数据大屏
