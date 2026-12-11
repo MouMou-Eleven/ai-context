@@ -1277,6 +1277,11 @@ ai-context/
 │   │   │   ├── moments-copy/  撰写适合朋友圈阅读和个人IP表达的内容
 │   │   │   │   └── README.md  朋友圈文案入口
 │   │   │   ├── README.md  内容传播与个人IP经营入口
+│   │   │   ├── teacher-courseware-store/  用AI流水线量产对应最新教材的教师课件模板，在小红书开店售卖
+│   │   │   │   ├── content-sources-and-calendar.md  教材内容从哪来，按学期上下册提前上新的时效规则
+│   │   │   │   ├── market-and-products.md  为什么做教师课件、三种课件类型、按学段定风格
+│   │   │   │   ├── production-pipeline.md  从教材到教学设计、大纲、生图美化、拆层可编辑的六步
+│   │   │   │   └── README.md  课件模板生意总览：全流程、每步读哪、待定项
 │   │   │   ├── titles/  为自媒体选题拟标题，并诊断和比较候选
 │   │   │   │   ├── README.md  标题方法与素材入口
 │   │   │   │   └── title-matrix/  第三方中文标题Skill：生成、诊断、评审与复盘

@@ -25,6 +25,7 @@
 | 写这个仓库本身：个人或企业知识库、数字分身怎么搭、怎么演进（文章、分享、介绍都算） | 按成品类型读上下行；仓库的事实只从[仓库重大变化](system/repository/revisions/README.md)、[历次升级](system/repository/upgrade-history.md)和 `git log` 取，日期、文件数、哪一轮被推翻都要对着提交记录核对，不凭记忆写 |
 | 公众号 / 图文文章 | [自媒体入口](work/domains/self-media/README.md) → [文章](work/domains/self-media/articles/README.md) + [标题](work/domains/self-media/titles/README.md) |
 | 宣传、招生、产品介绍、报名页 | [宣传写法](work/domains/self-media/marketing-copy/reader-question-led-promotion.md) + [口语样稿](system/expression/voice-samples.md) + 对应项目的事实；要发到已有网站或后台（荣誉、案例、文章）时，同时按“其他网站”行读影响面一节，先找同栏目已发的一条当参照 |
+| 做教师课件模板去卖（选题排期、教材内容来源、制作流水线、小红书店铺） | [课件模板售卖入口](work/domains/self-media/teacher-courseware-store/README.md) → 按其中的步骤表读；动手做页面时同时按下面的 PPT 行读 |
 | 朋友圈 / 社群话术 / 口播 / 直播 | [自媒体入口](work/domains/self-media/README.md) 里对应的那一类 + [口语样稿](system/expression/voice-samples.md) |
 | 任何设计成品：PPT、海报、折页、书籍、视频画面、网页界面、流程图；用户只说“做好看点”“高级点” | [设计原则与审美](work/domains/design/common/design-principles/README.md)（含[审美词库](work/domains/design/common/design-principles/aesthetic-vocabulary.md)、[建委审美标尺](work/domains/design/common/design-principles/taste-benchmarks.md)）+ [设计入口](work/domains/design/README.md) → 对应交付物目录 |
 | 做任何 PPT（含自我介绍、作品集、公司介绍）、PPT 美化、课件美化或排版、首页定调、设计图转可编辑 PPT | [PPT入口](work/domains/design/graphic/ppt/README.md) → [自由视觉PPT](work/domains/design/graphic/ppt/ai-assisted-design/README.md) + [拆页与版式](work/domains/design/graphic/ppt/ai-assisted-design/layout-and-pagination.md)；有指定模板或录课合成才走精品课 |
@@ -103,7 +104,7 @@
 - **百度秒哒 ≠ 飞书妙搭（红线）。** 建委说"秒哒""秒嗒"、网址含 miaoda.cn 或 appmiaoda.com，都是百度秒哒。**不要**调用 lark-apps、lark-cli apps、Spark 这些飞书妙搭的工具和接口。只有明确出现"飞书妙搭"或 miaoda.feishu.cn 时才是飞书的产品。
 - **培训 ≠ 会员社群。** 企业、机关、图书馆、夜校的培训属于 [AI 培训项目](work/projects/ai-training/README.md)；课号只在自己的系列里有效。
 - **给学员的 ≠ 给讲师的 ≠ 给主办方的（红线）。** 同一场培训，课件、备课稿、方案是三种东西，分开写。
-- **课件有两种。** 建委自己去讲课用的课件（培训大纲、培训内容、演示用的 Word/Excel 案例）属于[培训](work/domains/training/README.md)；给老师做或美化的课件是客户订单，属于设计：有指定模板或要录课合成走[精品课](work/domains/design/graphic/ppt/premium-course/README.md)，没有约束走[自由视觉PPT](work/domains/design/graphic/ppt/ai-assisted-design/README.md)。教育领域说的**万彩微课就是 MG 动画**，走[微课与教育交互](work/domains/design/video/education/README.md)；企业的 MG 动画按普通视频走。
+- **课件有三种。** 建委自己去讲课用的课件（培训大纲、培训内容、演示用的 Word/Excel 案例）属于[培训](work/domains/training/README.md)；建委自己批量做、挂到小红书卖的教师课件模板属于[课件模板售卖](work/domains/self-media/teacher-courseware-store/README.md)（页面制作仍借 PPT 方法）；给老师做或美化的课件是客户订单，属于设计：有指定模板或要录课合成走[精品课](work/domains/design/graphic/ppt/premium-course/README.md)，没有约束走[自由视觉PPT](work/domains/design/graphic/ppt/ai-assisted-design/README.md)。教育领域说的**万彩微课就是 MG 动画**，走[微课与教育交互](work/domains/design/video/education/README.md)；企业的 MG 动画按普通视频走。
 - **“出一份××培训”默认是课件。** 建委说“出一份培训”“做一场培训”，没提方案、大纲、主办方时，要交的是讲课用的课件，按课件行读；提了“方案”“大纲”“给主办方”才按方案行读（2026-12-01 用建委原话抽测时，这类说法被读成了方案）。
 - **路演 ≠ 演讲。** 路演、答辩是项目做出来后面对评委或投资人、要回答提问，归[商业化](work/domains/other/commercial/README.md)；演讲、分享是公开讲自己的观点，台下没有评委，归[培训](work/domains/training/README.md)。
 - **比赛宣传片、参赛视频 ≠ 创赛。** 只有大学生创新创业比赛才用创赛方法，其他比赛按[视频入口](work/domains/design/video/README.md)的比赛分流走。
