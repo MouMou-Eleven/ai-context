@@ -33,7 +33,8 @@ def on_demand_added_dates(root):
     A path removed and added again counts from the later add. None when git is not available (staged snapshot)."""
     try:
         out = subprocess.run(['git', '-C', str(root), 'log', '--reverse', '-p', '--format=@@%ad', '--date=short',
-                              '--', ON_DEMAND_POLICY], capture_output=True, encoding='utf-8', errors='replace', timeout=60)
+                              '--', ON_DEMAND_POLICY], capture_output=True, encoding='utf-8', errors='replace',
+                             timeout=60, env=clean_git_environment())
     except (OSError, subprocess.SubprocessError):
         return None
     if out.returncode:
@@ -64,7 +65,8 @@ def on_demand_added_dates(root):
 def clean_git_environment():
     env = dict(os.environ)
     try:
-        local_names = subprocess.check_output(['git', 'rev-parse', '--local-env-vars'], stderr=subprocess.DEVNULL).decode('ascii').splitlines()
+        local_names = subprocess.check_output(['git', 'rev-parse', '--local-env-vars'], env=env,
+                                              stderr=subprocess.DEVNULL).decode('ascii').splitlines()
     except (FileNotFoundError, subprocess.CalledProcessError):
         local_names = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_PREFIX', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES']
     for name in local_names:

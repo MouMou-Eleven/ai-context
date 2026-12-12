@@ -9,7 +9,7 @@ from datetime import date as fixed_date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from context_common import MAINTENANCE, ROOT, load_module, repo_files
+from context_common import MAINTENANCE, ROOT, clean_git_environment, load_module, repo_files
 
 evolution = load_module('evolution-status')
 guards = load_module('content-guards')
@@ -142,11 +142,82 @@ class Evolution(unittest.TestCase):
         result = self.status(rows)
         self.assertFalse(any('A 类' in r for r in result['reasons']))
         self.assertTrue(any('A 类' in r for r in self.status(row('2026-11-20', 'A') + row('2026-11-21', 'A、B'))['reasons']))
+        self.assertFalse(self.status(row('2026-11-20', '无 A/B') + row('2026-11-21', '无 A/B。'))['due'])
         # A single letter followed by an unrelated 无 is still a real type.
         kept = self.status(row('2026-11-20', 'A无误读；B', RULE) + row('2026-11-21', 'A；B 无独审', RULE))
         self.assertTrue(any('A 类' in r for r in kept['reasons']))
         self.assertTrue(any('B 类' in r for r in kept['reasons']))
         self.assertTrue(any('B 类' in r for r in self.status(row('2026-11-20', 'C无法达标；B', RULE) + row('2026-11-21', 'B', RULE))['reasons']))
+
+    def test_mixed_rules_are_attributed_not_multiplied(self):
+        other = '[乙](other.md#section)'
+        first = row('2026-11-20', 'A/B', f'A: {RULE}；B：{other}')
+        second = row('2026-11-21', 'B', RULE)
+        self.assertFalse(self.status(first + second)['due'])
+        got = self.status(first + second + row('2026-11-22', 'B', other))
+        self.assertEqual(len(got['reasons']), 1)
+        self.assertIn('other.md#section', got['reasons'][0])
+        # Two rules under a single failure type are both counted.
+        self.assertTrue(self.status(row('2026-11-20', 'B', RULE + '、' + other) + second)['due'])
+
+    def test_pending_links_are_not_attributed_to_a_previous_verdict(self):
+        other = '[乙](other.md#section)'
+        for pending in ('待核', '待反馈'):
+            with self.subTest(pending=pending):
+                kind = 'B；' + pending
+                first = row('2026-11-20', kind, f'B: {RULE}；{pending}：{other}')
+                second = row('2026-11-21', 'B', other)
+                self.assertFalse(self.status(first + second)['due'])
+                result = self.status(first + row('2026-11-21', 'B', RULE))
+                self.assertTrue(result['due'])
+                self.assertEqual(result['unmappedRules'], [])
+                unclear = row('2026-11-20', kind, RULE + '、' + other)
+                result = self.status(unclear + second)
+                self.assertFalse(result['due'])
+                self.assertEqual(result['unmappedRules'], ['2026-11-20 某单'])
+
+    def test_mixed_misfit_and_b_have_independent_thresholds(self):
+        other = '[乙](other.md)'
+        first = row('2026-11-20', 'B、C-场合', f'C-场合: {other}; B: {RULE}、{RULE}')
+        crossed = row('2026-11-21', 'C-场合', RULE) + row('2026-11-22', 'B', other)
+        self.assertFalse(self.status(first + crossed)['due'])
+        result = self.status(first + row('2026-11-23', 'B/C-场合', f'B/C-场合: {other}'))
+        self.assertEqual(len(result['reasons']), 1)
+        self.assertIn('用错场合', result['reasons'][0])
+
+    def test_unattributed_failures_warn_instead_of_guessing(self):
+        for links in (RULE + '、[乙](b.md)', 'A: ' + RULE, 'A: ' + RULE + '；[乙](b.md)'):
+            with self.subTest(links=links):
+                first = row('2026-11-20', 'A/B', links)
+                result = self.status(first + row('2026-11-21', 'B', RULE))
+                self.assertFalse(result['due'])
+                self.assertEqual(result['unmappedRules'], ['2026-11-20 某单'])
+                self.assertTrue(self.status(first + row('2026-11-21', 'A'))['due'])
+
+    def test_pending_denied_and_explanations_dont_become_verdicts(self):
+        for kind in ('待核（A/B）', '无 A/B（已确认）', 'A/B 待核', '无 C-场合', '待反馈：待核 B'):
+            self.assertFalse(evolution.failure_types(kind), kind)
+        self.assertEqual(evolution.failure_types('无 A/B 类。C：未达标，B 是备选'), {'C'})
+        self.assertEqual(evolution.failure_types('B 无独审；待反馈'), {'B'})
+        self.assertEqual(evolution.failure_types('B 无 独审；待反馈'), {'B'})
+
+    def test_last_delivery_ages_archive_but_does_not_add_a_new_job(self):
+        def revised(day, kind='待反馈'):
+            return row('2026-10-11', kind).replace('返工 1 轮', '返工 1 轮；最近更新 ' + day)
+        result = self.status(revised('2026-11-30'))
+        self.assertEqual(result['entriesSinceUpgrade'], 1)
+        self.assertEqual(result['archiveWaiting'], [])
+        self.assertFalse(self.status(revised('2026-11-01'))['archiveWaiting'])  # exactly 30 days
+        self.assertEqual(len(self.status(revised('2026-10-31'))['archiveWaiting']), 1)
+        self.assertFalse(self.status(revised('2026-12-01', '无'))['archiveWaiting'])
+        self.assertFalse(self.status(revised('2026-10-31', '待核'))['archiveWaiting'])
+
+    def test_bad_revision_date_never_advances_archive(self):
+        for stamp in ('2026-10-10', '2026-11-31', '2026-12-02', '2026-11', '2026-10-13；最近更新 2026-10-15'):
+            with self.subTest(stamp=stamp):
+                result = self.status(row('2026-10-11').replace('返工 1 轮', '最近更新 ' + stamp))
+                self.assertFalse(result['archiveWaiting'])
+                self.assertTrue(any('最近更新日期' in w for w in result['warnings']))
 
     def test_same_link_twice_in_one_row_counts_once(self):
         self.assertFalse(self.status(row('2026-11-20', 'B', RULE + '、' + RULE))['due'])
@@ -201,6 +272,26 @@ class Evolution(unittest.TestCase):
         self.assertTrue(any('甲项目' in d for d in result['disputed']))
         self.assertIn('等建委定', evolution.reminder(result))
         self.assertNotIn('该升级', evolution.reminder(result))
+
+    def test_byte_warnings_use_exact_thresholds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / 'system/repository'
+            base.mkdir(parents=True)
+            (base / 'usage-log.md').write_text(LOG_HEAD, encoding='utf-8')
+            (base / 'observations.md').write_text(OBS_HEAD, encoding='utf-8')
+            (root / 'AGENTS.md').write_text('| 某任务（ | [方法](big.md) |', encoding='utf-8')
+            for extra in (0, 1):
+                (root / 'big.md').write_bytes(b'x' * (80000 + extra))
+                (base / 'upgrade-history.md').write_bytes(b'x' * (40000 + extra))
+                text = subprocess.check_output([sys.executable, '-B', str(ROOT / MAINTENANCE / 'evolution-status.py'),
+                                                '--root', tmp, '--today', '2026-12-01'], encoding='utf-8')
+                if extra:
+                    self.assertIn('某任务（80,001 字节）', text)
+                    self.assertIn('40,001 字节，超过 40,000 字节', text)
+                else:
+                    self.assertNotIn('必读太重', text)
+                    self.assertNotIn('历次升级已有', text)
 
     def test_hook_is_silent_when_not_due_and_valid_json_when_due(self):
         script = ROOT / MAINTENANCE / 'evolution-status.py'
@@ -288,6 +379,28 @@ class Demotion(unittest.TestCase):
         self.assertEqual(result['demotionCandidates'], [self.IDLE])
         self.assertFalse(result['due'])
 
+    def test_revisions_protect_old_links_from_demotion_without_counting_more_jobs(self):
+        old = self.read_row('2026-11-11', self.IDLE)
+        revised = old.replace('一次过', '返工 1 轮，最近更新 2027-02-11')
+        result = self.status(revised)
+        self.assertNotIn(self.IDLE, result['demotionCandidates'])
+        self.assertEqual(result['entriesSinceUpgrade'], 0)
+        self.assertEqual(self.status('', archive_rows=revised)['demotionCandidates'], [])
+        self.assertEqual(self.status(revised.replace('02-11', '02-31'))['demotionCandidates'], [])
+        self.assertIn(self.IDLE, self.status(revised.replace('2027-02-11', '2026-12-01'))['demotionCandidates'])
+        # An old job with a new feedback date cannot be the fifteenth task of the period.
+        feedback = revised.replace(self.IDLE, 'work/domains/y/sibling.md')
+        self.assertEqual(self.status(feedback, busy=14)['demotionCandidates'], [])
+
+    def test_revision_after_registration_protects_old_links_from_deletion(self):
+        entry = {'path': self.IDLE, 'since': '2026-12-01', 'reason': '踩坑全集'}
+        old = self.read_row('2026-11-11', self.IDLE)
+        kwargs = dict(on_demand=[entry], today='2027-12-01')
+        self.assertEqual(len(self.status(old, **kwargs)['deletionCandidates']), 1)
+        revised = old.replace('一次过', '返工 1 轮；最近更新 2026-12-01')
+        self.assertEqual(self.status(revised, **kwargs)['deletionCandidates'], [])
+        self.assertEqual(self.status('', archive_rows=revised, **kwargs)['deletionCandidates'], [])
+
     def test_a_quiet_area_has_no_candidates(self):
         # Jianwei 2026-12-02: months of development work say nothing about the training files.
         self.assertEqual(self.status(self.read_row('2027-02-01', self.USED), busy=0)['demotionCandidates'], [])
@@ -353,7 +466,6 @@ class Demotion(unittest.TestCase):
 
     def test_registration_date_comes_from_git(self):
         # A since typed years earlier is ignored, and an entry removed and added again counts from the later add.
-        import os
         import shutil
         if not shutil.which('git'):
             self.skipTest('git not available')
@@ -361,12 +473,13 @@ class Demotion(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             policy = Path(tmp) / 'system/repository/maintenance/validation-policy.json'
             policy.parent.mkdir(parents=True)
-            subprocess.run(['git', 'init', '-q', tmp], check=True)
+            git_env = clean_git_environment()
+            subprocess.run(['git', 'init', '-q', tmp], check=True, env=git_env)
 
             def commit(day, entries):
                 policy.write_text(json.dumps({'onDemandFiles': entries}, indent=2), encoding='utf-8')
-                env = dict(os.environ, GIT_AUTHOR_DATE=f'{day}T12:00:00', GIT_COMMITTER_DATE=f'{day}T12:00:00')
-                subprocess.run(['git', '-C', tmp, 'add', '-A'], check=True)
+                env = dict(git_env, GIT_AUTHOR_DATE=f'{day}T12:00:00', GIT_COMMITTER_DATE=f'{day}T12:00:00')
+                subprocess.run(['git', '-C', tmp, 'add', '-A'], check=True, env=git_env)
                 subprocess.run(['git', '-C', tmp, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.hooksPath=',
                                 'commit', '-q', '-m', day], check=True, env=env)
 
@@ -486,6 +599,58 @@ class Demotion(unittest.TestCase):
 
 
 class RoutineCount(unittest.TestCase):
+    marker = '<!-- reviewed-on-day: 2026-11-13 1 -->'
+    head = LOG_HEAD.replace('## 历次升级', marker + '\n\n## 历次升级')
+
+    def result(self, log, archive=LogComparison.head, observations=''):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, body in ((evolution.LOG, log), (evolution.ARCHIVE, archive),
+                               (evolution.OBSERVATIONS, OBS_HEAD + observations)):
+                path = Path(tmp) / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(body, encoding='utf-8')
+            return evolution.status(tmp, today=fixed_date(2026, 12, 1))
+
+    def test_checkpoint_preserves_same_day_additions_and_boundary(self):
+        old = self.head.replace('升级当天', '旧单改名').replace('待反馈', '无')
+        recent = row('2026-11-13') * 10 + row('2026-11-14') * 9
+        result = self.result(old + recent)
+        self.assertEqual((result['entriesSinceUpgrade'], result['due'], result['warnings']), (19, False, []))
+        moved = self.result(old, LogComparison.head + recent + row('2026-11-13'))
+        self.assertEqual((moved['entriesSinceUpgrade'], moved['due']), (20, True))
+        # A second review that same day replaces, not adds to, the previous count.
+        updated = old.replace('11-13 1 -->', '11-13 11 -->')
+        self.assertEqual(self.result(updated + row('2026-11-13'), LogComparison.head + recent)['entriesSinceUpgrade'], 10)
+        self.assertEqual(self.result(LOG_HEAD + recent)['entriesSinceUpgrade'], 20)
+
+    def test_ambiguous_checkpoint_never_suppresses_review(self):
+        recent = self.head + row('2026-11-14') * 19
+        for change in ('11-14 1', '11-13 2', '11-13 -1', '11-13 x', '11-13 1 -->\n' + self.marker):
+            got = self.result(recent.replace('11-13 1', change))
+            self.assertEqual((got['entriesSinceUpgrade'], got['due']), (20, True))
+            self.assertTrue(got['warnings'])
+        for archive in ('', LogComparison.head.replace('日期 |', '时间 |'),
+                        LogComparison.head + row('2026-11-01').replace('原话', '原 | 话')):
+            got = self.result(recent, archive)
+            self.assertTrue(got['due'] and got['warnings'])
+        for date in ('', '2026-11-40', '2026-12-02', '2026-11-13 --><!-- last-upgrade: 2026-11-13'):
+            got = self.result(self.head.replace('last-upgrade: 2026-11-13', 'last-upgrade: ' + date) + row('2026-11-01') * 19)
+            self.assertEqual((got['lastUpgrade'], got['entriesSinceUpgrade']), ('未知', 20))
+            self.assertTrue(got['due'] and got['warnings'])
+
+    def test_checkpoint_is_not_amnesty_for_open_issues(self):
+        log = self.head.replace('11-13 1 -->', '11-13 5 -->')
+        log += row('2026-11-13', 'A/B', RULE) + row('2026-11-13', 'B/C', RULE)
+        log += row('2026-11-13', 'A') + row('2026-11-13', 'N/A')
+        pending = obs('2026-10-01', '甲', '构图') + obs('2026-11-20', '乙', '构图')
+        got = self.result(log, observations=pending)
+        self.assertEqual(got['entriesSinceUpgrade'], 0)
+        self.assertEqual(len(got['reasons']), 4, got['reasons'])
+        self.assertIn('2 次该读', ''.join(got['reasons']))
+        self.assertIn('被违反 2 次', ''.join(got['reasons']))
+        self.assertFalse(self.result(self.head + ''.join(row('2026-11-13', k, RULE)
+                                   for k in ('无 A/B 类', 'A/B/C 无', 'N/A', 'n/a')))['due'])
+
     def test_monthly_archive_does_not_reset_the_routine_count(self):
         # 2026-12-01 review: cutting rows to the archive every month would keep the 20-row trigger at zero.
         rows = ''.join(f'| 2026-11-{d:02d} | 单{d} | [m](../../x.md) | 一次过 | 无 | — | 说明 |\n' for d in range(14, 26))

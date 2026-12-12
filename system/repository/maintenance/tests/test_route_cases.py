@@ -5,12 +5,15 @@ what the old router tests caught structurally: a new AGENTS row without an examp
 a missing file, and an entry chain that no longer reaches a must-read file. Whether a model reads the right
 files is sampled with route-eval.py, not asserted here.
 """
+import io
 import json
 import shutil
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from context_common import ROOT, load_module
@@ -117,7 +120,7 @@ class RouteEval(unittest.TestCase):
         return next(i for i, c in enumerate(self.cases) if predicate(c))
 
     def test_agents_row_files_are_required_live(self):
-        i = self.index(lambda c: c.get('agentsRow', '').startswith('写实操教程'))
+        i = self.index(lambda c: any(x.startswith('写实操教程') for x in evaluator.case_rows(c)))
         result = evaluator.score(ROOT, self.cases, {str(i): ['work/domains/training/README.md']})
         self.assertEqual(result['passed'], 0)
         self.assertIn('work/domains/training/standards/tutorial-writing.md', result['failed'][0]['missed'])
@@ -125,13 +128,136 @@ class RouteEval(unittest.TestCase):
         self.assertEqual(full['passed'], 1)
 
     def test_pass_through_readme_counts_when_folder_file_is_named(self):
-        i = self.index(lambda c: c.get('agentsRow', '').startswith('视频：'))
+        i = self.index(lambda c: any(x.startswith('视频：') for x in evaluator.case_rows(c)))
         rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
         must, _, through = evaluator.expected(ROOT, self.cases[i], rows)
         readme = 'work/domains/design/video/README.md'
         self.assertIn(readme, through)
         named = {p for p in must if p != readme} | {'work/domains/design/video/promo/README.md'}
         self.assertEqual(evaluator.score(ROOT, self.cases, {str(i): sorted(named)})['passed'], 1)
+
+    def test_required_overlays_and_video_subpages_cannot_be_skipped(self):
+        rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
+        video = 'work/domains/design/video/common/video-craft/'
+        design = 'work/domains/design/common/design-principles/'
+        for part, required in [('个人的背书', [design + 'README.md']),
+                               ('绘制坐标', [video + 'motion-and-verification.md', video + 'layout-and-sizing.md',
+                                         design + 'aesthetic-vocabulary.md', design + 'taste-benchmarks.md']),
+                               ('填金智能体', [video + 'layout-and-sizing.md', video + 'motion-and-verification.md',
+                                         'work/domains/development/industry-cases/education/tianjin-agent-contest/demo-video.md'])]:
+            i = self.index(lambda c: part in c['task'])
+            self.assertTrue(self.cases[i].get('usedToFix'))
+            full = evaluator.expected(ROOT, self.cases[i], rows)[0]
+            self.assertEqual(evaluator.score(ROOT, self.cases, {i: sorted(full)})['passed'], 1)
+            for path in required:
+                with self.subTest(part=part, path=path):
+                    self.assertIn(path, full)
+                    result = evaluator.score(ROOT, self.cases, {i: sorted(full - {path})})
+                    self.assertIn(path, result['failed'][0]['missed'])
+
+    def test_competition_preview_requires_the_workflow_not_just_matching_folders(self):
+        i = self.index(lambda c: '一版AI代码的这个视频' in c['task'])
+        rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
+        full = evaluator.expected(ROOT, self.cases[i], rows)[0]
+        competition = 'work/domains/design/video/promo/competition/'
+        code = 'work/domains/design/video/common/code-generation/'
+        required = {competition + 'competition-promo-basics.md', competition + 'ai-code-ae-pipeline.md',
+                    competition + 'ae-template-layout.md', code + 'workflow.md'}
+        self.assertTrue(required <= full)
+        self.assertEqual(evaluator.score(ROOT, self.cases, {i: sorted(full)})['passed'], 1)
+        substitutes = {competition + 'ai-video-generation.md', code + '3d-scene/camera-motion.md'}
+        for dropped in [{path} for path in required] + [required]:
+            with self.subTest(dropped=dropped):
+                result = evaluator.score(ROOT, self.cases, {i: sorted((full - dropped) | substitutes)})
+                self.assertEqual(set(result['failed'][0]['missed']), dropped)
+
+    def test_named_project_requires_its_own_brief_not_a_nearby_record(self):
+        rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
+        library = 'ai-training/jinan-city-library/'
+        for part, target, substitute in [
+                ('言剪AI的决赛路演', 'yancut-ai/', 'yancut-ai/case-b3-loading-hotfixes.md'),
+                ('言剪AI现在进度', 'yancut-ai/', 'yancut-ai/case-b3-loading-hotfixes.md'),
+                ('会员社群的第七节课', 'paid-community-course/',
+                 'paid-community-course/revisions/2026-10-21-lesson-7-bug-course-voice-and-structure.md'),
+                ('济南市图书馆训练营第4课', library + 'workbuddy-camp/', library + 'bug-repair/README.md')]:
+            with self.subTest(part=part):
+                i = self.index(lambda c: part in c['task'])
+                full = evaluator.expected(ROOT, self.cases[i], rows)[0]
+                brief = 'work/projects/' + target + 'README.md'
+                self.assertIn(brief, full)
+                self.assertEqual(evaluator.score(ROOT, self.cases, {i: sorted(full)})['passed'], 1)
+                bad = (full - {brief}) | {'work/projects/' + substitute}
+                failed = evaluator.score(ROOT, self.cases, {i: sorted(bad)})['failed'][0]
+                self.assertNotIn('nonexistent', failed)
+                self.assertIn(brief, failed['missed'])
+
+    def test_project_indexes_and_indirect_links_do_not_exempt_other_projects(self):
+        rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
+        training = 'work/projects/ai-training/'
+        far = [training + 'jinan-cadre-ai/revisions/2026-09-18-tool-panorama-and-work-scenarios.md',
+               training + 'jinan-city-library/revisions/2026-08-19-lesson-4-student-material-boundary.md',
+               training + 'jinan-city-library/revisions/2026-09-02-miaoda-advanced-course-scenario-driven-updates.md']
+        for part in ('言剪AI的决赛路演', '会员社群的第七节课', '项目已经部署到了秒哒', 'Workbuddy AI办公实战训练营'):
+            with self.subTest(part=part):
+                i = self.index(lambda c: part in c['task'])
+                full = sorted(evaluator.expected(ROOT, self.cases[i], rows)[0])
+                self.assertLessEqual(len(full) + 3, evaluator.MAX_NAMED)
+                self.assertEqual(evaluator.score(ROOT, self.cases, {i: full + far[:2]})['passed'], 1)
+                failed = evaluator.score(ROOT, self.cases, {i: full + far})['failed'][0]
+                self.assertEqual(failed['overRead']['outsideTask'], sorted(far))
+                self.assertNotIn('nonexistent', failed)
+        i = self.index(lambda c: '言剪AI现在进度' in c['task'])
+        paths = ['work/projects/yancut-ai/README.md', 'work/projects/yancut-ai/case-b3-loading-hotfixes.md']
+        self.assertEqual(evaluator.score(ROOT, self.cases, {i: paths + far[:2]})['passed'], 1)
+
+    def test_course_topics_are_explicit_but_commission_alone_does_not_pick_a_session(self):
+        rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
+        for part, topic in [('会员社群的第七节课', 'building/ai-coding.md'),
+                            ('Workbuddy AI办公实战训练营', 'tools/workbuddy.md')]:
+            i = self.index(lambda c: part in c['task'])
+            full = evaluator.expected(ROOT, self.cases[i], rows)[0]
+            self.assertIn('work/domains/training/knowledge-pack/' + topic, full)
+            self.assertIn('work/projects/ai-training/sessions-index.md', full)
+            self.assertNotIn('work/domains/training/standards/course-types.md', full)
+        i = self.index(lambda c: '万融委托的那场企业培训' in c['task'])
+        full = evaluator.expected(ROOT, self.cases[i], rows)[0]
+        self.assertIn('work/domains/training/standards/courseware-style.md', full)
+        self.assertEqual({p for p in full if p.startswith('work/projects/ai-training/') and p.count('/') > 3},
+                         {'work/projects/ai-training/wanrong-commissioned/README.md'})
+
+    def test_overlays_alone_still_allow_their_immediate_links(self):
+        rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
+        i = self.index(lambda c: c['task'] == '帮我画一张流程图')
+        design = 'work/domains/design/common/design-principles/'
+        full = sorted(evaluator.expected(ROOT, self.cases[i], rows)[0])
+        near = [design + name for name in ('color.md', 'information-hierarchy.md', 'images-and-charts.md')]
+        self.assertEqual(evaluator.score(ROOT, self.cases, {i: full + near})['passed'], 1)
+        far = ['work/domains/design/video/common/ae/ai-ae-collaboration.md',
+               'work/domains/design/graphic/ppt/premium-course/README.md',
+               'work/domains/design/video/common/video-craft/motion-and-verification.md']
+        result = evaluator.score(ROOT, self.cases, {i: full + near + far})
+        self.assertEqual(result['failed'][0]['overRead']['outsideTask'], sorted(far))
+
+    def test_observation_log_does_not_expand_the_shared_allowance(self):
+        with patch.object(validator, 'markdown_links', return_value={'unrelated.md'}):
+            allowed = evaluator.overlays(validator, ROOT, {})
+        self.assertEqual(allowed, {'system/repository/observations.md'})
+
+    def test_overlay_does_not_admit_the_whole_design_tree(self):
+        rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
+        tutorial = next(k for k in rows if k.startswith('写实操教程'))
+        broad = next(k for k in rows if k.startswith('任何设计成品'))
+        image = next(k for k in rows if k.startswith('任何有画面的东西'))
+        far = ['work/domains/design/video/common/ae/ai-ae-collaboration.md',
+               'work/domains/design/graphic/ppt/premium-course/README.md',
+               'work/domains/design/video/common/video-craft/motion-and-verification.md']
+        for additional in (broad, image):
+            case = {'task': '复合任务', 'agentsRow': [tutorial, additional]}
+            full = sorted(evaluator.expected(ROOT, case, rows)[0])
+            self.assertEqual(evaluator.score(ROOT, [case], {0: full})['passed'], 1)
+            self.assertEqual(evaluator.score(ROOT, [case], {0: full + far[:2]})['passed'], 1)
+            bad = evaluator.score(ROOT, [case], {0: full + far})
+            self.assertEqual(bad['failed'][0]['overRead']['outsideTask'], sorted(far))
 
     def test_negative_only_cannot_pass_with_an_empty_answer(self):
         case = {'task': 'negative only', 'mustNotRead': ['AGENTS.md']}
@@ -154,7 +280,7 @@ class RouteEval(unittest.TestCase):
 
     def test_unanswered_case_fails_when_prompt_is_given(self):
         # A model that silently skips a hard sentence must not score 100%.
-        i = self.index(lambda c: c.get('agentsRow', '').startswith('写实操教程'))
+        i = self.index(lambda c: any(x.startswith('写实操教程') for x in evaluator.case_rows(c)))
         answers = {str(i): ['work/domains/training/standards/tutorial-writing.md']}
         prompt = evaluator.build_prompt(self.cases, [0, i] if i else [i, 1])
         asked = evaluator.asked(prompt)
@@ -167,7 +293,7 @@ class RouteEval(unittest.TestCase):
         self.assertEqual(evaluator.normalize('.\\work\\a.md'), 'work/a.md')
         self.assertEqual(evaluator.normalize('./work/a.md'), 'work/a.md')
         self.assertEqual(evaluator.normalize('.github/x.md'), '.github/x.md')
-        i = self.index(lambda c: c.get('agentsRow', '').startswith('写实操教程'))
+        i = self.index(lambda c: any(x.startswith('写实操教程') for x in evaluator.case_rows(c)))
         answer = ['work\\domains\\training\\standards\\tutorial-writing.md']
         self.assertEqual(evaluator.score(ROOT, self.cases, {str(i): answer})['passed'], 1)
 
@@ -298,6 +424,25 @@ class RouteEval(unittest.TestCase):
         case['mustNotReadUnder'] = ['training/']
         self.assertEqual(passed(4), 0)
 
+    def test_limit_diagnostics_do_not_change_scores_or_hide_mixed_failures(self):
+        paths = sorted(str(p.relative_to(ROOT).as_posix()) for p in
+                       (ROOT / 'work/domains/training').rglob('*.md'))[:16]
+        self.assertEqual(len(paths), 16)
+        case = {'task': '列出文件', 'mustRead': paths}
+        other = 'work/domains/design/video/README.md'
+        cases = [case, dict(case, mustRead=paths[:15]), dict(case, mustRead=paths + [other]),
+                 dict(case, mustNotRead=[paths[0]]), case, case, case, {'task': '无正向条件'}]
+        result = evaluator.score(ROOT, cases, {0: paths, 1: paths[:15] + paths[:1], 2: paths, 3: paths,
+                                              4: paths + ['never-existed.md'], 5: None, 7: []}, range(8))
+        self.assertEqual((result['passed'], result['cases']), (1, 8))
+        self.assertEqual(result['failureCounts'], {'namedLimit': 4, 'namedLimitOnly': 1, 'outsideLimit': 0,
+                         'missed': 1, 'shouldNotRead': 1, 'nonexistent': 1, 'noAnswer': 1,
+                         'invalidAnswer': 1, 'noPositiveExpectation': 1})
+        broad = {'task': '同目录过读', 'mustReadUnder': ['work/domains/']}
+        result = evaluator.score(ROOT, [broad], {0: paths})
+        self.assertEqual(result['failureCounts']['outsideLimit'], 1)
+        self.assertEqual(result['failureCounts']['namedLimitOnly'], 0)
+
     def test_duplicate_json_keys_are_not_silently_overwritten(self):
         with self.assertRaises(ValueError):
             evaluator.parse_answers('{"1": [],"1": ["x"]}')
@@ -315,10 +460,15 @@ class RouteEval(unittest.TestCase):
             cases = [{'task': '帮我做一份课件'}, {'task': '剪一段视频'}]
             self.assertEqual(evaluator.leaked(root, cases), {0})
 
-    def test_sentences_used_to_fix_the_entry_are_marked(self):
-        fixed = [c for c in self.cases if c.get('usedToFix')]
-        self.assertTrue(fixed)
-        self.assertTrue(all(c.get('from', '').startswith('建委原话') for c in fixed))
+    def test_tuned_cases_are_excluded_regardless_of_source(self):
+        fixed = {i for i, c in enumerate(self.cases) if c.get('usedToFix')}
+        self.assertTrue(any(self.cases[i]['from'].startswith('建委原话') for i in fixed))
+        self.assertTrue(any(self.cases[i]['from'].startswith('AI 编写') for i in fixed))
+        buf = io.StringIO()
+        with patch.object(sys, 'argv', ['route-eval.py', 'prompt', '--sample', '0']), redirect_stdout(buf):
+            self.assertEqual(evaluator.main(), 0)
+        pool = {i for i, c in enumerate(self.cases) if evaluator.has_positive(c)}
+        self.assertEqual(set(evaluator.asked(buf.getvalue())), pool - evaluator.leaked(ROOT, self.cases) - fixed)
 
     def test_real_wording_cases_check_the_board(self):
         real = [c for c in self.cases if c.get('from', '').startswith('建委原话')]

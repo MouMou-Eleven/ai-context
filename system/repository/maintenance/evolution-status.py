@@ -24,12 +24,18 @@ LOG = 'system/repository/usage-log.md'
 ARCHIVE = 'system/repository/usage-log-archive.md'
 OBSERVATIONS = 'system/repository/observations.md'
 MARKER = re.compile(r'<!--\s*last-upgrade:\s*(\d{4}-\d{2}-\d{2})\s*-->')
+REVIEWED_ON_DAY = re.compile(r'<!-- reviewed-on-day: (\d{4}-\d{2}-\d{2}) ([0-9]{1,6}) -->')
 DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 LINK_TARGET = re.compile(r'\]\(([^)\s]+)\)')
-FAILURE_TYPE = re.compile(r'(?<![A-Za-z])[ABC](?![A-Za-z])')
-# "无 A/B 类", "A/B/C 无": letters that are explicitly denied (2026-11-23: two such rows were counted as A).
-# “N/A”“n/a” mean 不适用, not type A (2026-12-08 review: two N/A rows made an upgrade due).
-DENIED_TYPES = re.compile(r'[A-Za-z]/[A-Za-z]|无\s*[ABC](?:\s*[/、，,]\s*[ABC])*\s*类|无\s*[ABC](?=\s*$|[。；，,\s])|[ABC](?:\s*[/、，,]\s*[ABC])+\s*类?\s*都?无')
+TYPE_NAME = r'(?:C-场合|[ABC])'
+TYPE_GROUP = TYPE_NAME + r'(?:\s*[/、，,]\s*' + TYPE_NAME + r')*'
+FAILURE_TYPE = re.compile(r'(?<![A-Za-z])' + TYPE_NAME + r'(?![A-Za-z])')
+# Keep genuine types such as “B 无独审”, but not “N/A”, “无 A/B（已确认）” or “A/B 待核”.
+DENIED_TYPES = re.compile(r'(?<![A-Za-z])[Nn]/[Aa](?![A-Za-z])|无\s*' + TYPE_GROUP + r'(?:\s*类|(?=$|[。；，,（(\s]))|'
+                          + TYPE_GROUP + r'\s*类?\s*(?:都?无\s*(?=$|[。；，,（(])|待核|待反馈)')
+RULE_LABEL = re.compile(r'^\s*(' + TYPE_GROUP + r'|待核|待反馈)\s*[:：]')
+LAST_UPDATE = re.compile(r'最近更新\s+(\d{4}-\d{2}-\d{2})(?=$|[\s，,。；;）)])')
+
 
 # Default thresholds; evolution.md explains them and says when to adjust.
 ROUTINE_LOG_ROWS = 20
@@ -133,6 +139,36 @@ def misplaced_rows(text, heading):
     return 0
 
 
+def failure_types(kind):
+    """Only the status before a colon counts. A pending follow-up does not erase an earlier verdict."""
+    types = set()
+    for part in re.split('[；;。]', kind):
+        label = re.split('[:：]', part, maxsplit=1)[0].strip()
+        if not label.startswith(('待核', '待反馈')):
+            types.update(FAILURE_TYPE.findall(DENIED_TYPES.sub(' ', label)))
+    return types
+
+
+def rules_by_type(types, cell, kind):
+    """Do not assign pending rules to a confirmed type, or every rule to every type in a mixed row."""
+    rules = {normalise_target(t) for t in LINK_TARGET.findall(cell)}
+    parts = re.split('[；;]', cell)
+    if not any(RULE_LABEL.match(part) for part in parts):
+        pending = '待核' in kind or '待反馈' in kind
+        if len(rules) > 1 and (len(types) > 1 or (types and pending)):
+            return None
+        return {kind: rules for kind in types}
+    mapped = defaultdict(set)
+    for part in parts:
+        label = RULE_LABEL.match(part)
+        targets = {normalise_target(t) for t in LINK_TARGET.findall(part)}
+        if not label or not targets:
+            return None
+        for kind in FAILURE_TYPE.findall(label.group(1)):
+            mapped[kind].update(targets)
+    return mapped if set(mapped) == types else None
+
+
 def normalise_target(target):
     target = target.split('?')[0]
     target = re.sub(r'^(\.\./)+', '', target)
@@ -200,6 +236,34 @@ def used_since(rows, day):
     return used
 
 
+def last_activity(cells, today):
+    first = date.fromisoformat(cells[0])
+    if '最近更新' not in cells[3]:
+        return first
+    marks = LAST_UPDATE.findall(cells[3])
+    if len(marks) != 1 or cells[3].count('最近更新') != 1:
+        raise ValueError
+    latest = date.fromisoformat(marks[0])
+    if not first <= latest <= today:
+        raise ValueError
+    return latest
+
+
+def possibly_used_since(rows, day, today):
+    """Protect old jobs revised in the window. A feedback date is not proof of a new read or a new job."""
+    used = used_since(rows, day)
+    for cells in rows:
+        if cells[0] >= day or '最近更新' not in cells[3]:
+            continue
+        try:
+            if last_activity(cells, today).isoformat() < day:
+                continue
+        except ValueError:
+            pass  # Uncertain update date: err on the side of keeping the file.
+        used |= cited_files(cells[2]) | cited_files(cells[5])
+    return used
+
+
 def category(rel):
     """The area a file belongs to, as Jianwei names it when he gives a task: 培训, 开发 as a whole domain
     (work/domains/training), 设计 split into its first folders (work/domains/design/video, .../graphic).
@@ -224,11 +288,14 @@ def demotion(root, rows, today):
     unlinked = [f'{cells[0]} {cells[1][:20]}' for cells in since if not LINK_TARGET.search(cells[2])]
     start = date.fromisoformat(CITATION_START)
     required, registry, candidates = agents_links(root), on_demand_registry(root), []
+    by_window = {}
     for rel in method_files(root):
         days = SEASONAL_DAYS if any(m in rel for m in SEASONAL_MARKERS) else UNUSED_DAYS
         if today < start + timedelta(days=days) or rel in required or rel in registry:
             continue
-        if in_use(rel, used_since(since, (today - timedelta(days=days)).isoformat())):
+        if days not in by_window:
+            by_window[days] = possibly_used_since(rows, (today - timedelta(days=days)).isoformat(), today)
+        if in_use(rel, by_window[days]):
             continue
         recent = category_rows(since, category(rel), CITATION_START)[-CATEGORY_TASKS_DEMOTE:]
         if len(recent) < CATEGORY_TASKS_DEMOTE or in_use(rel, used_since(recent, '0000-00-00')):
@@ -273,7 +340,7 @@ def deletion(root, rows, today):
         # An on-demand file is searched, not read through its README (the README says “遇到……时查”), so only the
         # file itself counts as use. Tasks are counted in its own folder (development/tools/miaoda), not the whole
         # domain: thirty development jobs that never touched 秒哒 say nothing about the 秒哒 pitfalls.
-        if rel in used_since(rows, since):
+        if rel in possibly_used_since(rows, since, today):
             continue
         folder = Path(rel).parent.as_posix()
         folder_rows = category_rows(rows, folder, since)
@@ -340,15 +407,14 @@ def heavy_rows(root, everything=False):
         if not everything:
             files -= set(DATA_FILES) | conditional.get(first, set())
         size = sum((Path(root) / f).stat().st_size for f in files if (Path(root) / f).is_file())
-        if everything:
-            # Reported for reference only: what one task of the row may read at most, records and 加读 included.
-            if size > ROW_BUDGET_BYTES:
-                heavy.append(f'{first[:24]}（{size // 1024} KB）')
-            continue
-        limit = max([ROW_BUDGET_BYTES] + [int(a.get('maxBytes', 0)) for a in accepted
-                                          if isinstance(a, dict) and a.get('row') and first.startswith(a['row'])])
+        # The reference total includes data and optional reads, without a row-specific allowance.
+        limit = ROW_BUDGET_BYTES
+        if not everything:
+            limit = max([limit] + [int(a.get('maxBytes', 0)) for a in accepted
+                                   if isinstance(a, dict) and a.get('row') and first.startswith(a['row'])])
         if size > limit:
-            heavy.append(f'{first[:24]}（{size // 1024} KB）')
+            label = first[:24].rstrip('（(').rstrip()
+            heavy.append(f'{label}（{size:,} 字节）')
     return heavy
 
 
@@ -364,7 +430,7 @@ def review_retries(rows):
     return found
 
 
-def _log_snapshot(log, archive):
+def _log_snapshot(log, archive, *, strict=False):
     """Keep multiplicity and include archived rows. Reject incomplete input."""
     markers = MARKER.findall(log)
     if len(markers) != 1:
@@ -379,7 +445,9 @@ def _log_snapshot(log, archive):
                 not re.fullmatch(r'\|(?: *:?-{3,}:? *\|){7}', table[1]) or misplaced_rows(text, '日志')):
             raise ValueError('日志或归档的表头不完整')
         for cells in table_rows(text, '日志'):
-            if len(cells) < 7 or not DATE.fullmatch(cells[0]):
+            # Some pre-checkpoint explanations contain an extra pipe. Compare those
+            # verbatim, but do not trust a checkpoint on a malformed current table.
+            if len(cells) < 7 or (strict and len(cells) != 7) or not DATE.fullmatch(cells[0]):
                 raise ValueError('日期或列数异常')
             date.fromisoformat(cells[0])
             counts[tuple(cells)] += 1
@@ -418,61 +486,84 @@ def compare_logs(root, revision):
 def comparison_text(data):
     if 'unavailable' in data:
         return '无法试算，' + data['unavailable'] + '。按原条件提醒。'
-    return (f'对照 {data["base"]} 试算，原计数中 {data["unchangedRecent"]} 行未变，'
+    return (f'对照 {data["base"]} 试算，升级当天及以后有 {data["unchangedRecent"]} 行未变，'
             f'{data["recentCandidates"]} 行可能新增。更早日期另有 {data["olderChanges"]} 行变化。'
             f'原有 {data["removedOrEdited"]} 行改过或已移除。请核对改名、补反馈和重复行，仍按原条件提醒。')
 
 
+def routine_count(log, archive, dates, today, warnings):
+    """Count new rows, not revisions. A monthly move must not restart the clock."""
+    markers = MARKER.findall(log)
+    if len(markers) != 1 or log.count('last-upgrade:') != 1:
+        warnings.append('升级日期缺失或重复，暂按全部日志计数')
+        return '未知', sum(dates.values())
+    last = markers[0]
+    try:
+        if date.fromisoformat(last) > today:
+            raise ValueError
+    except ValueError:
+        warnings.append('升级日期无效或晚于今天，暂按全部日志计数')
+        return '未知', sum(dates.values())
+    total = sum(n for day, n in dates.items() if day >= last)
+    # Old logs predate the checkpoint. Never silently subtract an ambiguous count.
+    if 'reviewed-on-day' not in log:
+        return last, total
+    lines = [line.strip() for line in log.splitlines() if 'reviewed-on-day' in line]
+    match = REVIEWED_ON_DAY.fullmatch(lines[0]) if len(lines) == 1 else None
+    try:
+        if not match or match[1] != last or int(match[2]) > dates[last]:
+            raise ValueError
+        _log_snapshot(log, archive, strict=True)  # both tables, including dates and headers, must be legible
+    except ValueError:
+        warnings.append('升级当天的已复盘行数或日志表有误，暂按升级当天及以后全部计数，请核对两张表')
+        return last, total
+    return last, total - int(match[2])
+
+
 def status(root=ROOT, today=None):
     """Triggers 1-3 count every row still in the tables (handled rows move to the archive at an
-    upgrade, unhandled ones stay and keep counting); trigger 4 counts rows dated on or after the
-    last upgrade. Demotion candidates count links in both the log and its archive."""
+    upgrade, unhandled ones stay and keep counting); trigger 4 excludes rows already reviewed on
+    the upgrade date. Demotion candidates count links in both the log and its archive."""
     root = Path(root)
     today = today or date.today()
     log_text = read(root, LOG)
-    marker = MARKER.search(log_text)
-    last = marker.group(1) if marker else '0000-00-00'
-    entries, warnings, unlinked_b = [], [], []
+    archive_text = read(root, ARCHIVE)
+    warnings, unlinked_b, unmapped = [], [], []
+    b_hits, misfit, missed = Counter(), Counter(), 0
     for name, text, heading in ((LOG, log_text, '日志'), (OBSERVATIONS, read(root, OBSERVATIONS), '观察')):
         if misplaced_rows(text, heading):
             warnings.append(f'{name} 有 {misplaced_rows(text, heading)} 行写在表头和分隔行（|---|）之间，脚本数不到；把分隔行挪回表头正下方，新行写在分隔行下面')
-    archived = [cells for cells in table_rows(read(root, ARCHIVE), '日志') if len(cells) >= 6 and DATE.match(cells[0])]
+    archived = [cells for cells in table_rows(archive_text, '日志') if len(cells) >= 6 and DATE.match(cells[0])]
     cited_rows = list(archived)
     for cells in table_rows(log_text, '日志'):
         if len(cells) < 6 or not DATE.match(cells[0]):
             warnings.append(f'使用日志有一行没被计数（日期要写成 YYYY-MM-DD，至少 6 列）：{" | ".join(cells)[:60]}')
             continue
-        types = set(FAILURE_TYPE.findall(DENIED_TYPES.sub(' ', cells[4])))
-        if 'B' in types and not LINK_TARGET.search(cells[5]):
-            unlinked_b.append(f'{cells[0]} {cells[1][:20]}')
+        types = failure_types(cells[4])
+        missed += int('A' in types)
+        mapped = rules_by_type(types, cells[5], cells[4])
+        if mapped is None:
+            unmapped.append(f'{cells[0]} {cells[1][:20]}')
+        else:
+            if 'B' in types and not mapped.get('B'):
+                unlinked_b.append(f'{cells[0]} {cells[1][:20]}')
+            b_hits.update(mapped.get('B', ()))
+            misfit.update(mapped.get(MISFIT, ()))
         cited_rows.append(cells)
-        entries.append({'date': cells[0], 'types': types,
-                        'rules': sorted({normalise_target(t) for t in LINK_TARGET.findall(cells[5])})})
     # Rows archived at the monthly cut still count toward the routine review (2026-12-01 review: otherwise
     # every monthly cut would reset the count and the 20-row trigger would never fire).
-    recent = [entry for entry in entries if entry['date'] >= last] + [cells for cells in archived if cells[0] >= last]
+    last, recent = routine_count(log_text, archive_text, Counter(c[0] for c in cited_rows), today, warnings)
     reasons = []
-    if len(recent) >= ROUTINE_LOG_ROWS:
-        reasons.append(f'上次升级（{last}）以来已记 {len(recent)} 条使用日志，该做一次例行复盘')
-    b_hits = defaultdict(list)
-    for entry in entries:
-        if 'B' in entry['types']:
-            for rule in entry['rules']:
-                b_hits[rule].append(entry['date'])
-    for rule, dates in sorted(b_hits.items()):
-        if len(dates) >= REPEATED_B:
-            reasons.append(f'{rule} 读了仍被违反 {len(dates)} 次（B 类），写法管不住，要改成检查动作')
-    misfit = defaultdict(list)
-    for cells in table_rows(log_text, '日志'):
-        if len(cells) >= 6 and MISFIT in cells[4]:
-            for rule in {normalise_target(t) for t in LINK_TARGET.findall(cells[5])}:
-                misfit[rule].append(cells[0])
-    for rule, dates in sorted(misfit.items()):
-        if len(dates) >= REPEATED_MISFIT:
-            reasons.append(f'{rule} 有 {len(dates)} 单照做了却用错场合（{MISFIT}），规则写宽了，要收窄适用范围')
-    missed = [entry for entry in entries if 'A' in entry['types']]
-    if len(missed) >= MISSED_READS:
-        reasons.append(f'有 {len(missed)} 次该读的经验没读到（A 类），入口或任务表要改')
+    if recent >= ROUTINE_LOG_ROWS:
+        reasons.append(f'上次升级（{last}）以来已记 {recent} 条使用日志，该做一次例行复盘')
+    for rule, count in sorted(b_hits.items()):
+        if count >= REPEATED_B:
+            reasons.append(f'{rule} 读了仍被违反 {count} 次（B 类），写法管不住，要改成检查动作')
+    for rule, count in sorted(misfit.items()):
+        if count >= REPEATED_MISFIT:
+            reasons.append(f'{rule} 有 {count} 单照做了却用错场合（{MISFIT}），规则写宽了，要收窄适用范围')
+    if missed >= MISSED_READS:
+        reasons.append(f'有 {missed} 次该读的经验没读到（A 类），入口或任务表要改')
     groups, disputed = defaultdict(set), []
     for cells in table_rows(read(root, OBSERVATIONS), '观察'):
         if len(cells) < 8 or not DATE.match(cells[0]):
@@ -493,12 +584,12 @@ def status(root=ROOT, today=None):
     if stale:
         reasons.append(f'观察记录有 {len(stale)} 条“待定”超过 {OBSERVATION_STALE_DAYS} 天没人复核（最早 {stale[0]}），'
                        '升级时逐条复核：能判的升规则、并进已有条款或不晋升后归档；只有一例、还判不了的继续待定，状态后补“复核 日期：原因”')
-    archive_waiting = archivable_rows(table_rows(log_text, '日志'), today)
+    archive_waiting = archivable_rows(table_rows(log_text, '日志'), today, warnings)
     # A disputed observation waits for one answer from Jianwei; it is not an upgrade.
     # Demotion candidates are listed for the next upgrade; they never make it due on their own.
     candidates, unlinked_reads = demotion(root, cited_rows, today)
-    return {'lastUpgrade': last, 'entries': len(entries), 'entriesSinceUpgrade': len(recent),
-            'due': bool(reasons), 'reasons': reasons, 'disputed': disputed, 'unlinkedB': unlinked_b,
+    return {'lastUpgrade': last, 'entries': len(cited_rows) - len(archived), 'entriesSinceUpgrade': recent,
+            'due': bool(reasons), 'reasons': reasons, 'disputed': disputed, 'unlinkedB': unlinked_b, 'unmappedRules': unmapped,
             'demotionCandidates': candidates, 'unlinkedReads': unlinked_reads,
             'deletionCandidates': deletion(root, cited_rows, today),
             'singleSourceDue': single_source_rules(root, cited_rows, today),
@@ -518,20 +609,24 @@ def observation_last_seen(cells):
     return max([cells[0]] + REVIEWED.findall(cells[7]))
 
 
-def archivable_rows(rows, today):
-    """Log rows the monthly cut should already have moved: from an earlier month, typed 无, or 待反馈 with no answer
-    for ARCHIVE_WAIT_DAYS (evolution.md 一 · 按月归档). 待核 rows wait for the upgrade to judge A/B/C, and rows
-    already typed A/B/C wait for it to be handled, so neither is listed."""
-    month_start = today.replace(day=1).isoformat()
-    silent_before = (today - timedelta(days=ARCHIVE_WAIT_DAYS)).isoformat()
+def archivable_rows(rows, today, warnings=None):
+    """Age a revised delivery from its last update; routine review still counts the original date."""
+    month_start = today.replace(day=1)
+    silent_before = today - timedelta(days=ARCHIVE_WAIT_DAYS)
     found = []
     for cells in rows:
-        if len(cells) < 6 or not DATE.match(cells[0]) or cells[0] >= month_start:
+        if len(cells) < 6 or not DATE.match(cells[0]):
             continue
         kind = cells[4].strip()
-        if FAILURE_TYPE.search(DENIED_TYPES.sub(' ', kind)):
+        if failure_types(kind) or '待核' in kind or not kind.startswith(('无', '待反馈')):
             continue
-        if kind.startswith('无') or (kind.startswith('待反馈') and cells[0] < silent_before):
+        try:
+            latest = last_activity(cells, today)
+        except ValueError:
+            if warnings is not None:
+                warnings.append(f'{cells[0]} {cells[1][:20]}：请核对首次交付日期或最近更新日期，暂不归档')
+            continue
+        if latest < month_start and ('待反馈' not in kind or latest < silent_before):
             found.append(f'{cells[0]} {cells[1][:16]}')
     return found
 
@@ -542,7 +637,7 @@ def reminder(result):
         parts.append('仓库该升级了：' + '；'.join(result['reasons']) +
                      '。按 system/repository/evolution.md 的“升级怎么做”处理；在升级完成前，每次回复末尾用一句话提醒建委。')
     if result.get('archiveWaiting'):
-        parts.append(f'使用日志有 {len(result["archiveWaiting"])} 行该按月归档还没剪（上个月及更早、失败类型是“无”，或“待反馈”一个月没回音）：'
+        parts.append(f'使用日志有 {len(result["archiveWaiting"])} 行该按月归档还没剪（最近更新在上月及更早、失败类型是“无”，或“待反馈”超过 30 天没回音）：'
                      '这次记日志时顺手按 evolution.md 第一节“按月归档”剪到日志归档，不用等升级。')
     if result.get('disputed'):
         parts.append(f'有 {len(result["disputed"])} 条规则冲突等建委定（观察记录里状态为“冲突待定”）：'
@@ -576,6 +671,9 @@ if __name__ == '__main__':
             print(f'仓库暂不需要升级：上次升级 {result["lastUpgrade"]}，之后已记 {result["entriesSinceUpgrade"]} 条使用日志。')
         if result['due'] or result['disputed'] or result['archiveWaiting']:
             print(reminder(result))
+        if result['unmappedRules']:
+            print(f'提示：{len(result["unmappedRules"])} 条日志的失败类型和规则未对应，先核对再按规则计数：'
+                  + '；'.join(result['unmappedRules']))
         if result['unlinkedB']:
             print(f'提示：{len(result["unlinkedB"])} 条 B 类日志的“涉及规则”没写链接，同一规则反复被违反时数不出来：'
                   + '；'.join(result['unlinkedB']))
@@ -590,13 +688,13 @@ if __name__ == '__main__':
         if result['singleSourceDue']:
             print(f'单例规则到期复核 {len(result["singleSourceDue"])} 条（只来自一单、{SINGLE_SOURCE_DAYS} 天没被引用）：' + '；'.join(result['singleSourceDue']))
         if result['heavyRows']:
-            print(f'必读太重的任务行 {len(result["heavyRows"])} 行（直接链接的文件超过 {ROW_BUDGET_BYTES // 1000} KB，升级时按使用时刻拆成开工必读和遇到再查）：'
+            print(f'必读太重的任务行 {len(result["heavyRows"])} 行（直接链接的文件超过 {ROW_BUDGET_BYTES:,} 字节，升级时按使用时刻拆成开工必读和遇到再查）：'
                   + '；'.join(result['heavyRows']))
         if result['heavyRowsWithRecords']:
             print('参考（不算超标）：连使用日志、观察、历次升级和“加读”文件都算上，一单最多要读这么多的行：'
                   + '；'.join(result['heavyRowsWithRecords']))
         if result['upgradeHistoryBytes'] > UPGRADE_HISTORY_MAX:
-            print(f'历次升级已有 {result["upgradeHistoryBytes"] // 1024} KB，超过 {UPGRADE_HISTORY_MAX // 1000} KB：升级收尾时把三个月前的行原样剪到日志归档的“历次升级”一节')
+            print(f'历次升级已有 {result["upgradeHistoryBytes"]:,} 字节，超过 {UPGRADE_HISTORY_MAX:,} 字节：升级收尾时只归档三个月前的行，不足三个月的保留')
         if result['leftoverSandboxes']:
             print('抽测副本没删（打完分要用 route-eval.py clean 删掉）：' + '；'.join(result['leftoverSandboxes']))
         if result['reviewRetriesUnrecorded']:

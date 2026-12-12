@@ -101,21 +101,39 @@ def overlays(validator, root, rows):
     """Always allowed: the auto-overlay table (any deliverable with pictures, Word, text for outsiders) and the
     observation log, which every task opens. Other AGENTS links (the 容易混淆 notes) belong to specific tasks."""
     overlay_links = set().union(set(), *(links for row, (links, _) in rows.items() if row.startswith(OVERLAY_ROWS)))
-    return overlay_links | {'system/repository/observations.md'}
+    # Cache the one-hop allowance once per answer sheet, including tasks made entirely of overlays.
+    # Observations themselves are allowed; their changing links are not general task guidance.
+    return validator.closure(root, overlay_links, 1) | {'system/repository/observations.md'}
 
 
-def extras(validator, root, case, named, must, through, always):
-    """Named files outside the task's own neighbourhood: two links down from its files, the README of every
-    folder on the way down to them, and anything inside a folder whose README is one of them."""
-    anchor = must | through
+# Index and commissioning pages are not a specific project or course session.
+PROJECT_ROOT = 'work/projects/'
+PROJECT_INDEXES = {PROJECT_ROOT + 'README.md', PROJECT_ROOT + 'ai-training/README.md',
+                   PROJECT_ROOT + 'ai-training/sessions-index.md'}
+CHANNEL = PROJECT_ROOT + 'ai-training/wanrong-commissioned/README.md'
+
+
+def extras(validator, root, case, named, anchor, always):
+    """Only the case's explicit project briefs establish project scope, never its wording."""
+    required = set(case.get('mustRead', []))
+    projects = tuple(p[:-len('README.md')] for p in required - PROJECT_INDEXES - {CHANNEL}
+                     if p.startswith(PROJECT_ROOT) and p.endswith('/README.md'))
     off = named - always
+    if projects:
+        # A project index is for navigation. Neither it nor an optional channel opens all its links.
+        anchor = anchor - PROJECT_INDEXES - ({CHANNEL} - required)
     if anchor:
-        near = validator.closure(root, anchor, NEAR_HOPS) | validator.closure(root, always, 1)
+        near = validator.closure(root, anchor, NEAR_HOPS)
+        parents = set()
         for rel in anchor:
             parts = rel.split('/')[:-1]
-            near |= {'/'.join(parts[:i] + ['README.md']) for i in range(1, len(parts) + 1)}
+            parents |= {'/'.join(parts[:i] + ['README.md']) for i in range(1, len(parts) + 1)}
         folders = tuple(t[:-len('README.md')] for t in anchor if t.endswith('/README.md'))
-        off = {p for p in off if p not in near and not (folders and p.startswith(folders))}
+        off = {p for p in off - near - parents if not p.startswith(folders)}
+        if projects:
+            # Other rows (e.g. training) may indirectly reach a sibling's history, too.
+            off |= {p for p in named - required - parents - PROJECT_INDEXES
+                    if p.startswith(PROJECT_ROOT) and not p.startswith(projects)}
     # One witness per requirement. One path can cover overlapping folders.
     for fragment in sorted(case.get('mustReadUnder', []), key=len, reverse=True):
         matches = {p for p in named if validator.matches_under(p, fragment)}
@@ -232,12 +250,19 @@ def score(root, cases, answers, asked_numbers=None):
         named &= existing
         must, must_not, through = expected(root, case, rows, conditional)
         unscorable = not (must or case.get('mustReadUnder')) or any(r not in rows for r in case_rows(case))
-        optional = set().union(set(), *(conditional.get(r, set()) for r in case_rows(case)))
         missed = sorted(t for t in must if not reached(t, named, through))
         missed += [f'{f}…' for f in case.get('mustReadUnder', []) if not any(validator.matches_under(p, f) for p in named)]
         wrong = set(must_not & named)
         wrong |= {p for p in named for f in case.get('mustNotReadUnder', []) if validator.matches_under(p, f)}
-        off = extras(validator, root, case, named, must | optional, through, always)
+        # Shared obligations must not open the whole design tree to unrelated reads.
+        anchors = set(case.get('mustRead', []))
+        shared = set()
+        selected = case_rows(case)
+        for row in selected:
+            if row in rows:
+                overlay = len(selected) > 1 and row.startswith(OVERLAY_ROWS + ('任何设计成品',))
+                (shared if overlay else anchors).update(rows[row][0])
+        off = extras(validator, root, case, named - shared, anchors, always)
         too_many = len(named) > MAX_NAMED or len(off) > EXTRA_LIMIT
         if not unscorable and not missing_files and not missed and not wrong and not too_many:
             passed += 1
@@ -250,7 +275,17 @@ def score(root, cases, answers, asked_numbers=None):
             if too_many:
                 item['overRead'] = {'named': len(named), 'outsideTask': off}
             report.append(item)
-    return {'cases': len(numbers), 'passed': passed, 'failed': report}
+    # Diagnostic counts overlap; they never turn a failed answer into a pass.
+    counts = {key: sum(bool(item.get(key)) for item in report) for key in
+              ('noAnswer', 'invalidAnswer', 'noPositiveExpectation', 'nonexistent', 'missed', 'shouldNotRead')}
+    over = [item for item in report if 'overRead' in item]
+    counts['outsideLimit'] = sum(len(item['overRead']['outsideTask']) > EXTRA_LIMIT for item in over)
+    counts['namedLimit'] = sum(item['overRead']['named'] > MAX_NAMED for item in over)
+    counts['namedLimitOnly'] = sum(
+        item['overRead']['named'] > MAX_NAMED and len(item['overRead']['outsideTask']) <= EXTRA_LIMIT
+        and not (item['missed'] or item['shouldNotRead'] or item.get('nonexistent') or item.get('noPositiveExpectation'))
+        for item in over)
+    return {'cases': len(numbers), 'passed': passed, 'failed': report, 'failureCounts': counts}
 
 
 def main():
