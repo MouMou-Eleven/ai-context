@@ -13,9 +13,9 @@ so the model cannot look the answers up.
 
 A case passes when:
 - every must-read file was named (links a row asks for only under a condition, like 要写提示词再读 or
-  含讲师介绍加读, are allowed but not required; a pass-through README written as `[入口](x/README.md) →` counts as reached
-  when the model named a file inside that folder) and some named path contains each mustReadUnder fragment;
-- no must-not-read file was named and no named path contains a mustNotReadUnder fragment;
+  含讲师介绍加读, are optional unless explicitly in mustRead; only implicit pass-through README links allow a
+  real descendant). Paths must exist. Each mustReadUnder matches complete folder segments or a Markdown stem;
+- no must-not-read file was named; mustNotReadUnder uses the same folder and stem boundaries;
 - it did not over-read: at most MAX_NAMED files, and at most EXTRA_LIMIT named files outside what the task's
   rows and must-read files link to within two steps (plus the auto-overlay table and the observation log). Listing everything is not a way to pass.
 A case that was asked (in --prompt) but has no answer fails. Not sampled: cases without anything that must be
@@ -28,7 +28,7 @@ import random
 import shutil
 from pathlib import Path
 import sys
-from context_common import ROOT, load_module, read_json
+from context_common import ROOT, load_module, read_json, repo_files
 
 CASES = 'system/repository/navigation/route-cases.json'
 # Left out of the sandbox: the cases and their scorer, and the logs, which describe past tasks and what was read.
@@ -52,8 +52,7 @@ def case_rows(case):
 
 def expected(root, case, rows, conditional=None):
     """(must, must_not, pass_through) for one case; AGENTS rows are read live, never copied.
-    Links a row only asks for under a condition (要写提示词再读…、含讲师介绍加读…) are allowed, not required:
-    whether the condition holds depends on the task, and the case sentence does not say."""
+    A case specifies triggered conditional files explicitly. Never infer intent from keywords here."""
     if conditional is None:
         validator = load_module('validate-context', root)
         conditional = validator.agents_conditional_links((root / 'AGENTS.md').read_text(encoding='utf-8-sig'))
@@ -63,7 +62,7 @@ def expected(root, case, rows, conditional=None):
             links, row_through = rows[row]
             must |= links - conditional.get(row, set())
             through |= row_through
-    return must, set(case.get('mustNotRead', [])), through
+    return must, set(case.get('mustNotRead', [])), through - set(case.get('mustRead', []))
 
 
 def has_positive(case):
@@ -109,14 +108,20 @@ def extras(validator, root, case, named, must, through, always):
     """Named files outside the task's own neighbourhood: two links down from its files, the README of every
     folder on the way down to them, and anything inside a folder whose README is one of them."""
     anchor = must | through
-    if not anchor:
-        return []
-    near = validator.closure(root, anchor, NEAR_HOPS) | validator.closure(root, always, 1)
-    for rel in anchor:
-        parts = rel.split('/')[:-1]
-        near |= {'/'.join(parts[:i] + ['README.md']) for i in range(1, len(parts) + 1)}
-    folders = tuple(t[:-len('README.md')] for t in anchor if t.endswith('README.md'))
-    return sorted(p for p in named if p not in near and not (folders and p.startswith(folders)))
+    off = named - always
+    if anchor:
+        near = validator.closure(root, anchor, NEAR_HOPS) | validator.closure(root, always, 1)
+        for rel in anchor:
+            parts = rel.split('/')[:-1]
+            near |= {'/'.join(parts[:i] + ['README.md']) for i in range(1, len(parts) + 1)}
+        folders = tuple(t[:-len('README.md')] for t in anchor if t.endswith('/README.md'))
+        off = {p for p in off if p not in near and not (folders and p.startswith(folders))}
+    # One witness per requirement. One path can cover overlapping folders.
+    for fragment in sorted(case.get('mustReadUnder', []), key=len, reverse=True):
+        matches = {p for p in named if validator.matches_under(p, fragment)}
+        if matches and matches <= off:
+            off.remove(min(matches))
+    return sorted(off)
 
 
 SANDBOX_MARK = '.route-eval-sandbox'
@@ -184,6 +189,15 @@ def build_prompt(cases, picked, repo='当前目录'):
     return '\n'.join(lines) + '\n'
 
 
+def parse_answers(text):
+    def unique(pairs):
+        data = dict(pairs)
+        if len(data) != len(pairs):
+            raise ValueError('duplicate case numbers')
+        return data
+    return json.loads(text, object_pairs_hook=unique)
+
+
 def score(root, cases, answers, asked_numbers=None):
     validator = load_module('validate-context', root)
     agents = (root / 'AGENTS.md').read_text(encoding='utf-8-sig')
@@ -191,29 +205,48 @@ def score(root, cases, answers, asked_numbers=None):
     conditional = validator.agents_conditional_links(agents)
     always = overlays(validator, root, rows)
     report, passed = [], 0
-    answers = {int(key): value for key, value in answers.items()}
-    for index in answers:
+    if not isinstance(answers, dict) or any(not str(k).isdecimal() for k in answers):
+        raise ValueError('answers must be an object keyed by case number')
+    normalized = {int(key): value for key, value in answers.items()}
+    if len(normalized) != len(answers):
+        raise ValueError('duplicate case numbers')
+    answers = normalized
+    numbers = sorted(set(asked_numbers) if asked_numbers is not None else answers)
+    if not numbers:
+        raise ValueError('no questions to score')
+    for index in numbers:
         if not 0 <= index < len(cases):
             raise ValueError(f'unknown case number: {index}')
-    numbers = sorted(set(asked_numbers) | set(answers)) if asked_numbers is not None else sorted(answers)
+    existing = set(repo_files(root))
     for index in numbers:
         case = cases[index]
         if index not in answers:
             report.append({'case': index, 'task': case['task'], 'noAnswer': True})
             continue
-        named = {normalize(p) for p in answers[index]}
+        paths = answers[index]
+        if not isinstance(paths, list) or not all(isinstance(p, str) for p in paths):
+            report.append({'case': index, 'task': case['task'], 'invalidAnswer': True})
+            continue
+        named = {normalize(p) for p in paths}
+        missing_files = sorted(named - existing)
+        named &= existing
         must, must_not, through = expected(root, case, rows, conditional)
+        unscorable = not (must or case.get('mustReadUnder')) or any(r not in rows for r in case_rows(case))
         optional = set().union(set(), *(conditional.get(r, set()) for r in case_rows(case)))
         missed = sorted(t for t in must if not reached(t, named, through))
-        missed += [f'{f}…' for f in case.get('mustReadUnder', []) if not any(f in p for p in named)]
+        missed += [f'{f}…' for f in case.get('mustReadUnder', []) if not any(validator.matches_under(p, f) for p in named)]
         wrong = set(must_not & named)
-        wrong |= {p for p in named for f in case.get('mustNotReadUnder', []) if f in p}
+        wrong |= {p for p in named for f in case.get('mustNotReadUnder', []) if validator.matches_under(p, f)}
         off = extras(validator, root, case, named, must | optional, through, always)
         too_many = len(named) > MAX_NAMED or len(off) > EXTRA_LIMIT
-        if not missed and not wrong and not too_many:
+        if not unscorable and not missing_files and not missed and not wrong and not too_many:
             passed += 1
         else:
             item = {'case': index, 'task': case['task'], 'missed': missed, 'shouldNotRead': sorted(wrong)}
+            if unscorable:
+                item['noPositiveExpectation'] = True
+            if missing_files:
+                item['nonexistent'] = missing_files
             if too_many:
                 item['overRead'] = {'named': len(named), 'outsideTask': off}
             report.append(item)
@@ -235,10 +268,10 @@ def main():
     prompt.add_argument('--from', dest='source', default=None, help='only cases whose "from" starts with this, e.g. 建委原话')
     prompt.add_argument('--repo', default='当前目录', help='where the model should open the repository (use the sandbox)')
     prompt.add_argument('--include-fixed', action='store_true',
-                        help='also sample sentences already used to fix the entry (usedToFix); they are no longer held out')
+                        help='also sample sentences already used to fix routing or scoring (usedToFix); they are no longer held out')
     scorer = sub.add_parser('score', help='score a JSON answer file {"case number": [paths]}')
     scorer.add_argument('answers', type=Path)
-    scorer.add_argument('--prompt', type=Path, default=None, help='the prompt that was asked; unanswered cases fail')
+    scorer.add_argument('--prompt', type=Path, required=True, help='the prompt that was asked; unanswered cases fail')
     args = parser.parse_args()
     root = args.root.resolve()
     if args.command == 'sandbox':
@@ -262,9 +295,12 @@ def main():
         picked = sorted(pool if args.sample <= 0 or args.sample >= len(pool) else random.Random(args.seed).sample(pool, args.sample))
         sys.stdout.write(build_prompt(cases, picked, args.repo))
         return 0
-    answers = json.loads(args.answers.read_text(encoding='utf-8-sig'))
-    numbers = asked(args.prompt.read_text(encoding='utf-8-sig')) if args.prompt else None
-    result = score(root, cases, answers, numbers)
+    try:
+        answers = parse_answers(args.answers.read_text(encoding='utf-8-sig'))
+        numbers = asked(args.prompt.read_text(encoding='utf-8-sig'))
+        result = score(root, cases, answers, numbers)
+    except ValueError as exc:
+        parser.error(str(exc))
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if not result['failed'] else 1
 

@@ -10,12 +10,13 @@ triggers written there. Standard library only; never writes files.
                                                                         # hookSpecificOutput only when due
 """
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, timedelta
 import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -363,6 +364,65 @@ def review_retries(rows):
     return found
 
 
+def _log_snapshot(log, archive):
+    """Keep multiplicity and include archived rows. Reject incomplete input."""
+    markers = MARKER.findall(log)
+    if len(markers) != 1:
+        raise ValueError('升级日期缺失或不唯一')
+    last = date.fromisoformat(markers[0]).isoformat()
+    counts = Counter()
+    for text in (log, archive):
+        body = re.search(r'(?ms)^## 日志[ \t]*\n(.*?)(?=^## |\Z)', text)
+        table = [line.strip() for line in body[1].splitlines() if line.strip().startswith('|')] if body else []
+        header = ['日期', '任务', '读了', '结果', '失败类型', '涉及规则', '说明']
+        if (len(table) < 2 or [c.strip() for c in table[0].strip('|').split('|')] != header or
+                not re.fullmatch(r'\|(?: *:?-{3,}:? *\|){7}', table[1]) or misplaced_rows(text, '日志')):
+            raise ValueError('日志或归档的表头不完整')
+        for cells in table_rows(text, '日志'):
+            if len(cells) < 7 or not DATE.fullmatch(cells[0]):
+                raise ValueError('日期或列数异常')
+            date.fromisoformat(cells[0])
+            counts[tuple(cells)] += 1
+    return last, counts
+
+
+def _log_delta(before, after):
+    last, old = before
+    if last != after[0]:
+        raise ValueError('基准的升级日期与当前不符')
+    now = after[1]
+    # A title or date can be corrected. Never pair rows by title alone.
+    added, disappeared = now - old, old - now
+    def recent(counts):
+        return sum(n for key, n in counts.items() if key[0] >= last)
+    return {'unchangedRecent': recent(old & now), 'recentCandidates': recent(added),
+            'olderChanges': sum(added.values()) - recent(added),
+            'removedOrEdited': sum(disappeared.values())}
+
+
+def compare_logs(root, revision):
+    """Optional local comparison only. Never replace any of the five triggers."""
+    if not re.fullmatch('[a-fA-F0-9]{7,40}', revision):
+        return {'unavailable': '请填升级提交的哈希值'}
+    def show(name):
+        return subprocess.check_output(['git', 'show', f'{revision}:{name}'], cwd=root,
+                                       stderr=subprocess.DEVNULL, timeout=10).decode('utf-8-sig')
+    try:
+        old = _log_snapshot(show(LOG), show(ARCHIVE))
+        now = _log_snapshot(read(root, LOG), read(root, ARCHIVE))
+        return {'base': revision, **_log_delta(old, now)}
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return {'unavailable': '请核对本地升级提交、升级日期和两张日志表'}
+
+
+def comparison_text(data):
+    if 'unavailable' in data:
+        return '无法试算，' + data['unavailable'] + '。按原条件提醒。'
+    return (f'对照 {data["base"]} 试算，原计数中 {data["unchangedRecent"]} 行未变，'
+            f'{data["recentCandidates"]} 行可能新增。更早日期另有 {data["olderChanges"]} 行变化。'
+            f'原有 {data["removedOrEdited"]} 行改过或已移除。请核对改名、补反馈和重复行，仍按原条件提醒。')
+
+
 def status(root=ROOT, today=None):
     """Triggers 1-3 count every row still in the tables (handled rows move to the archive at an
     upgrade, unhandled ones stay and keep counting); trigger 4 counts rows dated on or after the
@@ -496,8 +556,13 @@ if __name__ == '__main__':
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--hook', action='store_true')
     parser.add_argument('--today', type=date.fromisoformat, help='测试用：按这一天计算超期，默认今天')
+    parser.add_argument('--compare', metavar='HASH', help='与上次升级提交对照试算，不改提醒')
     args = parser.parse_args()
+    if args.compare is not None and args.hook:
+        parser.error('--compare 只供手动试算')
     result = status(args.root, today=args.today)
+    if args.compare is not None:
+        result['comparison'] = compare_logs(args.root, args.compare)
     if args.hook:
         if result['due'] or result['disputed'] or result['archiveWaiting']:
             print(json.dumps({'hookSpecificOutput': {'hookEventName': 'SessionStart',
@@ -505,6 +570,8 @@ if __name__ == '__main__':
     elif args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
+        if 'comparison' in result:
+            print(comparison_text(result['comparison']))
         if not result['due']:
             print(f'仓库暂不需要升级：上次升级 {result["lastUpgrade"]}，之后已记 {result["entriesSinceUpgrade"]} 条使用日志。')
         if result['due'] or result['disputed'] or result['archiveWaiting']:

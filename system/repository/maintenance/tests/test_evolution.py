@@ -48,6 +48,42 @@ def obs(date, project, category, state='待定'):
     return f'| {date} | {project} | {category} | 不好 | 原话 | 成品 v1 | 改法 | {state} |\n'
 
 
+class LogComparison(unittest.TestCase):
+    # The first data row of LOG_HEAD is a job on the review date.
+    head = LOG_HEAD.split('| 2026-11-13 | 升级当天')[0]
+    task = row('2026-11-13')
+
+    def check(self, old, new, archived=''):
+        original = evolution._log_snapshot(LOG_HEAD + old, self.head)
+        current = evolution._log_snapshot(LOG_HEAD + new, self.head + archived)
+        return evolution._log_delta(original, current)
+
+    def test_same_day_and_identical_rows(self):
+        data = self.check(self.task, self.task * 3)
+        self.assertEqual((data['unchangedRecent'], data['recentCandidates']), (2, 2))
+
+    def test_archive_is_not_a_new_entry(self):
+        data = self.check(self.task, '', self.task)
+        self.assertEqual((data['recentCandidates'], data['removedOrEdited']), (0, 0))
+
+    def test_rename_and_old_feedback_need_review(self):
+        previous = row('2026-11-09')
+        data = self.check(previous + self.task, previous.replace('原话', '补反馈') + self.task.replace('某单', '另一个名字'))
+        self.assertEqual((data['olderChanges'], data['removedOrEdited'], data['recentCandidates']), (1, 2, 1))
+
+    def test_bad_base_never_returns_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for revision in ('HEAD', '0000000'):
+                self.assertIn('unavailable', evolution.compare_logs(tmp, revision))
+        for log in ('', LOG_HEAD.replace('11-13', '11-99'), LOG_HEAD + '| 2026-11-14 | 缺列 |',
+                    LOG_HEAD.replace('日期 | 任务', '日期'), LOG_HEAD.replace('不计入 |', '').rstrip(),
+                    LOG_HEAD.replace('|---|---|---|---|---|---|---|', '|---|---|')):
+            with self.assertRaises(ValueError):
+                evolution._log_snapshot(log, self.head)
+        with self.assertRaises(ValueError):
+            evolution._log_delta(('2026-11-12', {}), ('2026-11-13', {}))
+
+
 class Evolution(unittest.TestCase):
     def status(self, log_rows='', obs_rows=''):
         with tempfile.TemporaryDirectory() as tmp:

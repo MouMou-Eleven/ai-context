@@ -92,6 +92,10 @@ class RouteCases(unittest.TestCase):
         errors = self.check(edit_cases=lambda c: c.append({'task': '查一个不存在的文件', 'mustRead': ['work/nope.md']}))
         self.assertTrue(any('work/nope.md' in e for e in errors), errors)
 
+    def test_missing_target_fragment_is_blocked(self):
+        errors = self.check(edit_cases=lambda c: c.append({'task': '失效目录', 'mustReadUnder': ['not-a-board/']}))
+        self.assertTrue(any('not-a-board/' in e for e in errors), errors)
+
     def test_unreachable_must_read_is_blocked(self):
         # A file nothing links to stands for an entry chain that was cut.
         orphan = 'work/domains/orphan-method.md'
@@ -128,6 +132,12 @@ class RouteEval(unittest.TestCase):
         self.assertIn(readme, through)
         named = {p for p in must if p != readme} | {'work/domains/design/video/promo/README.md'}
         self.assertEqual(evaluator.score(ROOT, self.cases, {str(i): sorted(named)})['passed'], 1)
+
+    def test_negative_only_cannot_pass_with_an_empty_answer(self):
+        case = {'task': 'negative only', 'mustNotRead': ['AGENTS.md']}
+        result = evaluator.score(ROOT, [case], {'0': []})
+        self.assertEqual(result['passed'], 0)
+        self.assertTrue(result['failed'][0]['noPositiveExpectation'])
 
     def test_must_not_read_fails_the_case(self):
         i = self.index(lambda c: c.get('mustNotRead') and not c.get('agentsRow'))
@@ -195,6 +205,102 @@ class RouteEval(unittest.TestCase):
         courseware = next(k for k in rows if k.startswith('写培训**课件**'))
         self.assertNotIn('work/domains/training/knowledge-pack/README.md', conditional[courseware],
                          'a file the row also asks for without a condition stays required')
+
+    def test_triggered_files_must_each_be_named(self):
+        required = {'personal/README.md', 'work/domains/other/commercial/delivery-formats/gov-enterprise-word.md'}
+        i = self.index(lambda c: required <= set(c.get('mustRead', [])) and '培训**方案' in str(c.get('agentsRow')))
+        rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
+        full = evaluator.expected(ROOT, self.cases[i], rows)[0]
+        self.assertEqual(evaluator.score(ROOT, self.cases, {i: list(full)})['passed'], 1)
+        for path in required:
+            score = evaluator.score(ROOT, self.cases, {i: list(full - {path})})
+            self.assertEqual(score['failed'][0]['missed'], [path])
+
+    def test_ae_project_edit_needs_video_checks_as_well_as_the_ae_guide(self):
+        i = self.index(lambda c: 'AE的工程进行一个替换' in c['task'])
+        ae = 'work/domains/design/video/common/ae/ai-ae-collaboration.md'
+        check = 'work/domains/design/video/common/video-craft/verification.md'
+        self.assertIn(check, evaluator.score(ROOT, self.cases, {i: [ae]})['failed'][0]['missed'])
+        rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
+        full = evaluator.expected(ROOT, self.cases[i], rows)[0]
+        self.assertEqual(evaluator.score(ROOT, self.cases, {i: list(full)})['passed'], 1)
+        for path in (ae, check, 'work/domains/design/common/design-principles/README.md'):
+            with self.subTest(path=path):
+                result = evaluator.score(ROOT, self.cases, {i: list(full - {path})})
+                self.assertEqual(result['failed'][0]['missed'], [path])
+
+    def test_publicity_course_needs_the_right_audience_and_topics(self):
+        i = self.index(lambda c: '文化品牌专管员' in c['task'])
+        base = 'work/domains/training/knowledge-pack/'
+        audience = base + 'audiences/publicity-staff.md'
+        topics = {base + path for path in ('office/ppt.md', 'publicity/writing.md', 'publicity/visual-design.md')}
+        rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
+        full = evaluator.expected(ROOT, self.cases[i], rows)[0]
+        self.assertEqual(evaluator.score(ROOT, self.cases, {i: list(full)})['passed'], 1)
+        wrong = full - {audience} | {base + 'audiences/power-engineering.md'}
+        self.assertIn(audience, evaluator.score(ROOT, self.cases, {i: list(wrong)})['failed'][0]['missed'])
+        for topic in topics:
+            result = evaluator.score(ROOT, self.cases, {i: list(full - {topic})})
+            self.assertIn(topic, result['failed'][0]['missed'])
+        # The same lesson file covers both brand design and AI imagery (§3).
+        visual = base + 'publicity/visual-design.md'
+        unrelated = full - {visual} | {base + 'publicity/public-info.md'}
+        result = evaluator.score(ROOT, self.cases, {i: list(unrelated)})
+        self.assertEqual(result['failed'][0]['missed'], [visual])
+
+    def test_fake_path_and_partial_name_never_satisfy_a_fragment(self):
+        path = 'work/domains/training/knowledge-pack/tools/workbuddy.md'
+        fake = 'no-such-dir/tools/workbuddy/fake.md'
+        cases = [{'task': '指定主题', 'mustReadUnder': ['tools/workbuddy']}] * 3
+        score = evaluator.score(ROOT, cases, {0: [fake], 1: [path], 2: [path, fake]})
+        self.assertEqual(score['passed'], 1)
+        self.assertEqual([x['nonexistent'] for x in score['failed']], [[fake], [fake]])
+        self.assertEqual(score['failed'][0]['missed'], ['tools/workbuddy…'])
+        for fragment in ('tools/work', 'ools/workbuddy', 'tools/workbuddy/', '/'):
+            self.assertFalse(validator.matches_under(path, fragment))
+
+    def test_pass_through_requires_real_path_and_never_overrides_explicit_file(self):
+        video = self.index(lambda c: str(c.get('agentsRow')).startswith('视频：'))
+        case = {'task': '转接', 'agentsRow': self.cases[video]['agentsRow']}
+        rows = validator.agents_task_rows((ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
+        readme = 'work/domains/design/video/README.md'
+        base = list(evaluator.expected(ROOT, case, rows)[0] - {readme})
+        exact = dict(case, mustRead=[readme])
+        score = evaluator.score(ROOT, [case, exact], {0: base + ['work/domains/design/video/fake.md'],
+                                                     1: base + ['work/domains/design/video/promo/README.md']})
+        self.assertEqual([x['missed'] for x in score['failed']], [[readme], [readme]])
+
+    def test_prompt_limits_denominator_and_rejects_malformed_answers(self):
+        path = 'work/domains/training/README.md'
+        cases = [{'task': '示例', 'mustRead': [path]}] * 4
+        score = evaluator.score(ROOT, cases, {0: [path], 1: path, 2: [None]}, [1, 2, 3])
+        self.assertEqual((score['passed'], score['cases']), (0, 3))
+        self.assertTrue(all(x.get('invalidAnswer') for x in score['failed'][:2]))
+        self.assertTrue(score['failed'][2]['noAnswer'])
+        for numbers in ([], [-1], [4]):
+            with self.assertRaises(ValueError):
+                evaluator.score(ROOT, cases, {}, numbers)
+
+    def test_directory_criteria_do_not_excuse_all_extra_files(self):
+        case = {'task': '宽目录', 'mustReadUnder': ['work/domains/']}
+        paths = ['work/domains/training/README.md', 'work/domains/training/standards/tutorial-writing.md',
+                 'work/domains/design/video/README.md', 'work/domains/design/video/promo/README.md']
+        def passed(n):
+            return evaluator.score(ROOT, [case], {'0': paths[:n]})['passed']
+        self.assertEqual(passed(3), 1)
+        self.assertEqual(passed(4), 0)
+        case['mustReadUnder'].append('work/domains/training/')
+        self.assertEqual(passed(4), 0)
+        case['mustReadUnder'] = ['work/domains/training/', 'work/domains/design/']
+        self.assertEqual(passed(4), 1)
+        case['mustNotReadUnder'] = ['train']
+        self.assertEqual(passed(4), 1)
+        case['mustNotReadUnder'] = ['training/']
+        self.assertEqual(passed(4), 0)
+
+    def test_duplicate_json_keys_are_not_silently_overwritten(self):
+        with self.assertRaises(ValueError):
+            evaluator.parse_answers('{"1": [],"1": ["x"]}')
 
     def test_condition_words_are_phrases(self):
         # 2026-12-01 review: the single character 时 made required links optional.
@@ -275,6 +381,10 @@ class RouteCaseShapes(unittest.TestCase):
         self.assertTrue(any('must be lists of non-empty strings' in e for e in errors), errors)
         errors = self.check(edit_cases=lambda c: c.append({'task': '片段为空', 'mustNotReadUnder': ['  ']}))
         self.assertTrue(any('must be lists of non-empty strings' in e for e in errors), errors)
+
+    def test_unknown_excluded_fragment_is_blocked(self):
+        errors = self.check(edit_cases=lambda c: c.append({'task': '禁读目录拼错', 'mustNotReadUnder': ['no-such-dir/']}))
+        self.assertTrue(any('no file matches mustNotReadUnder' in e for e in errors), errors)
 
     def test_fragment_only_case_is_accepted(self):
         errors = self.check(edit_cases=lambda c: c.append({'task': '只有目录断言', 'mustNotReadUnder': ['/premium-course/']}))

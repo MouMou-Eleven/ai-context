@@ -11,7 +11,7 @@ python -B system/repository/maintenance/validate-context.py
 python -B -m unittest discover -s system/repository/maintenance/tests -v
 ```
 
-说法回归抽测：先 `route-eval.py sandbox` 在系统临时目录现拷一份不含答案的仓库，再 `route-eval.py prompt --from 建委原话 --repo 新目录` 生成题目交给全新子代理，回复存成 JSON 后用 `route-eval.py score 回复.json --prompt 题目.txt` 打分，打完用 `route-eval.py clean 那个目录` 删掉副本；做法见[说法回归集](../navigation/README.md#说法回归集route-casesjson)。AI 日常干活不运行任何脚本，按 AGENTS.md 读。
+说法回归抽测：先 `route-eval.py sandbox` 在系统临时目录现拷一份不含答案的仓库，再 `route-eval.py prompt --from 建委原话 --repo 新目录` 生成题目交给全新子代理，回复存成 JSON 后用 `route-eval.py score 回复.json --prompt 题目.txt` 打分，打完用 `route-eval.py clean 那个目录` 删掉副本；做法见[说法回归集](../navigation/README.md#说法回归集route-casesjson)。日常选文件不用路由脚本；开工升级提醒按 AGENTS.md 执行。
 
 写入完成后依次生成导航与结构，复核变化，再明确暂存本次文件。检查时使用 `--check` 查看导航或结构漂移；校验器有 `--json` 供机器读取。
 
@@ -33,7 +33,7 @@ python -B -m unittest discover -s system/repository/maintenance/tests -v
 | [validate-context.py](./validate-context.py) | 校验必需入口、旧路径、Markdown链接、最近README索引、方法与项目登记路径、Skill来源与能力、敏感线索、重复内容及全部生成漂移；AGENTS 任务表每一行在 route-cases.json 里至少有一句示例说法，示例里的文件都存在，必读文件能从 AGENTS.md 三步链接内到达（入口链断了会被拦下） |
 | [validation-policy.json](./validation-policy.json) | 四主目录、必需入口、关键发现链接及废弃路径检查；每个文件允许的红线数（`redlineBudget`） |
 | [context_common.py](./context_common.py) | 实际文件清单、Markdown链接、快照边界与脚本加载的共用实现 |
-| [content-guards.py](./content-guards.py) | 内容规则检查（由校验调用）：领域方法里的本机路径、过长的大脑条目和入口表单元格、跨文件高度相似的规则段落、任何文件的红线数超过 validation-policy.json 里 `redlineBudget` 记的数（新红线只有建委能定）、[已退役的说法](../retired-rules.md)的检测词又出现在规则文件里、AGENTS.md 超过 30000 字节（Codex 读到 32 KiB 就停）；规则的家见[写入规范](../ingestion-workflow.md#一条规则只有一个家默认) |
+| [content-guards.py](./content-guards.py) | 内容规则检查（由校验调用）：领域方法里的本机路径、过长的大脑条目和入口表单元格、跨文件高度相似的规则段落、任何文件的红线数超过 validation-policy.json 里 `redlineBudget` 记的数（新红线只有建委能定）、[已退役的说法](../retired-rules.md)的检测词又出现在规则文件里、AGENTS.md 超过 24000 字节；规则的家见[写入规范](../ingestion-workflow.md#一条规则只有一个家默认) |
 | [evolution-status.py](./evolution-status.py) | 读[使用日志](../usage-log.md)和[观察记录](../observations.md)，按[进化机制第六节](../evolution.md#六仓库什么时候该升级看内容量不看日期)判断仓库该不该升级；观察里的“冲突待定”单独提示等建委定；`--hook` 供 Claude Code 会话开始时提醒，不到期不输出；只读不写 |
 | [pre-commit.py](./pre-commit.py) | 先确认本地没有落后 GitHub（落后就拒绝提交，防止在旧副本上按旧规则写），再导出 Git 暂存区到临时目录，在同一快照内运行校验与回归，不修改实际索引 |
 | [desktop-sync.py](./desktop-sync.py) | Windows桌面镜像，仅复制已存在的仓库HTML并核对hash；其他平台或桌面不可用时不阻断 |

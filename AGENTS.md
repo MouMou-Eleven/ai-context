@@ -6,13 +6,13 @@
 
 ### 第 1 步：弄清楚要交付什么
 
-从对话里提取：**交付什么东西、给谁看、用在哪里**。建委说"看我的仓库，帮我……"时，后半句就是任务。建委指定了目录，就从那个目录开始，但仍按下表补齐必要的文件。
+从对话里提取：**交付什么东西、给谁看、用在哪里**。建委说"看我的仓库，帮我……"时，后半句就是任务。建委指定了目录，就从那个目录开始，但仍按下表补齐必要的文件。另调模型前先看[调用和复核怎么选模型](system/repository/execution-checks.md#正式交付前请一个全新的审查者默认)。
 
 ### 第 2 步：按下表读文件
 
-表里的文件都要读完正文，只看标题或目录不算读过。一个任务同时属于几行时，每行都读。
+按交付物逐项查表，同一项命中几行就读几行。每项再沿入口找点名的课题、项目和符合条件的加读文件。必读看完正文，只看标题或目录不算。注明分阶段的按文件内指引读，定稿前补齐，拿不准就读全文。本轮已读且版本没变的内容可复用。
 
-读完表里的文件，再打开[观察记录](system/repository/observations.md)，按本次的项目名和交付物类别（课件、PPT、视频、方案等）找状态为“待定”的行。那是建委刚纠正过、还没升成通用规则的判断，同类成品这一单也照做；它们不在任何领域文件里，不看观察表就读不到（2026-11-18 付费社群第 10 课的表格列宽就是这样漏的）。
+读完表里的文件，再打开[观察记录](system/repository/observations.md)，按本次的项目名和交付物类别（课件、PPT、视频、方案等）找状态为“待定”的行。同类成品在适用条件下照做，留意项目别名和不同说法。拿不准范围就通读待定行。
 
 表里找不到对应的任务时：打开 [work/domains/README.md](work/domains/README.md) 和 [work/projects/README.md](work/projects/README.md)，按领域和项目名找最接近的目录，读它的 README；再用任务里的关键词搜仓库。实在找不到，照常完成任务，并告诉建委"仓库里没找到相关经验"，不要编造"仓库里说……"。
 
@@ -20,7 +20,7 @@
 |---|---|
 | 准备演讲 / 对外分享 / 主题分享（台下是听众，没有评委） | [培训入口](work/domains/training/README.md) + [演讲与分享方法](work/domains/training/standards/speech-and-sharing.md) + [口语样稿](system/expression/voice-samples.md) |
 | 写培训**课件** / 分享资料 / 课堂文档（讲什么、怎么讲） | [培训入口](work/domains/training/README.md) → [课件风格](work/domains/training/standards/courseware-style.md)（分阶段读，定稿前补完其余节） + [口语样稿](system/expression/voice-samples.md) + [课程设计](work/domains/training/standards/course-design.md) + [素材包说明](work/domains/training/knowledge-pack/README.md)，再读这节课讲到的每个课题文件（提示词、Skill、办公、PPT……）；讲排错、跨岗位入门、版本更新类的课加读[特定课型](work/domains/training/standards/course-types.md)；培训对象是具体岗位加读[岗位与行业场景](work/domains/training/knowledge-pack/README.md#按受众岗位与行业) |
-| 写培训**方案 / 大纲**（给主办方） | [素材包说明](work/domains/training/knowledge-pack/README.md)（选课题，再读选中的课题文件挑知识点） + [对外方案写法](work/domains/training/standards/proposal-and-outline.md) + [岗位与行业场景](work/domains/training/knowledge-pack/README.md#按受众岗位与行业)（有对应岗位时） + [内外稿边界](work/domains/other/commercial/experience/external-deliverable-language.md)；Word 加读[政企排版](work/domains/other/commercial/delivery-formats/gov-enterprise-word.md)；含讲师介绍加读[个人信息](personal/README.md) |
+| 写培训**方案 / 大纲**（给主办方） | [素材包说明](work/domains/training/knowledge-pack/README.md)（已点名的课题直接找对应文件，其他课题先选再读） + [对外方案写法](work/domains/training/standards/proposal-and-outline.md) + [岗位与行业场景](work/domains/training/knowledge-pack/README.md#按受众岗位与行业)（有对应岗位时） + [内外稿边界](work/domains/other/commercial/experience/external-deliverable-language.md)；Word 加读[政企排版](work/domains/other/commercial/delivery-formats/gov-enterprise-word.md)；含讲师介绍加读[个人信息](personal/README.md) |
 | 写实操教程、保姆级教程（不管讲什么主题） | [教程写法](work/domains/training/standards/tutorial-writing.md) + 主题所在领域的方法 |
 | 写这个仓库本身：个人或企业知识库、数字分身怎么搭、怎么演进（文章、分享、介绍都算） | 按成品类型读上下行；仓库的事实只从[仓库重大变化](system/repository/revisions/README.md)、[历次升级](system/repository/upgrade-history.md)和 `git log` 取，日期、文件数、哪一轮被推翻都要对着提交记录核对，不凭记忆写 |
 | 公众号 / 图文文章 | [自媒体入口](work/domains/self-media/README.md) → [文章](work/domains/self-media/articles/README.md) + [标题](work/domains/self-media/titles/README.md) |
@@ -28,7 +28,7 @@
 | 做教师课件模板去卖（选题排期、教材内容来源、制作流水线、小红书店铺） | [课件模板售卖入口](work/domains/self-media/teacher-courseware-store/README.md) → 按其中的步骤表读；动手做页面时同时按下面的 PPT 行读 |
 | 朋友圈 / 社群话术 / 口播 / 直播 | [自媒体入口](work/domains/self-media/README.md) 里对应的那一类 + [口语样稿](system/expression/voice-samples.md) |
 | 任何设计成品：PPT、海报、折页、书籍、视频画面、网页界面、流程图；用户只说“做好看点”“高级点” | [设计原则与审美](work/domains/design/common/design-principles/README.md)（含[审美词库](work/domains/design/common/design-principles/aesthetic-vocabulary.md)、[建委审美标尺](work/domains/design/common/design-principles/taste-benchmarks.md)）+ [设计入口](work/domains/design/README.md) → 对应交付物目录 |
-| 做任何 PPT（含自我介绍、作品集、公司介绍）、PPT 美化、课件美化或排版、首页定调、设计图转可编辑 PPT | [PPT入口](work/domains/design/graphic/ppt/README.md) → [自由视觉PPT](work/domains/design/graphic/ppt/ai-assisted-design/README.md) + [拆页与版式](work/domains/design/graphic/ppt/ai-assisted-design/layout-and-pagination.md)；有指定模板或录课合成才走精品课 |
+| 做任何 PPT（含自我介绍、作品集、公司介绍）、PPT 美化、课件美化或排版、首页定调、设计图转可编辑 PPT | [PPT入口](work/domains/design/graphic/ppt/README.md) → [自由视觉PPT](work/domains/design/graphic/ppt/ai-assisted-design/README.md) + [拆页与版式](work/domains/design/graphic/ppt/ai-assisted-design/layout-and-pagination.md)；只在录课合成或教师出镜时加读精品课 |
 | 视频：宣传片、微课、故事片、AI 视频提示词 | [视频入口](work/domains/design/video/README.md) → 对应片型目录；要写视频提示词再读 [Seedance](work/domains/design/video/common/ai-generation/seedance/README.md) |
 | AI 自己动手做视频：剪辑、包装、加特效 / 字幕 / 标题 / 标注、做动画、出成片（不管用户提没提代码，不管用哪种做法） | [视频通用设计与验收](work/domains/design/video/common/video-craft/README.md)（含[出片检查](work/domains/design/video/common/video-craft/verification.md)）+ [设计原则与审美](work/domains/design/common/design-principles/README.md)；再按做法加读视频共用方法里对应的文件夹（ai-generation、code-generation、blender，AE 读下一行）；片型照常读上一行，比赛视频再读该比赛目录 |
 | AI 操作 After Effects：改 AE 模板、在 AE 里做动画或包装、渲染 AE 工程（任何片型，不管用户提没提 MCP） | [AI 与 AE 协作](work/domains/design/video/common/ae/ai-ae-collaboration.md)：本机有两个 AE MCP，AI 自己挑；先用自带工具，不自己写脚本；开工先查是否最新版。用现成模板加读[改 AE 模板的设计判断](work/domains/design/video/common/ae/ae-template-design.md)。片型和设计照常读上两行 |
@@ -104,7 +104,7 @@
 - **百度秒哒 ≠ 飞书妙搭（红线）。** 建委说"秒哒""秒嗒"、网址含 miaoda.cn 或 appmiaoda.com，都是百度秒哒。**不要**调用 lark-apps、lark-cli apps、Spark 这些飞书妙搭的工具和接口。只有明确出现"飞书妙搭"或 miaoda.feishu.cn 时才是飞书的产品。
 - **培训 ≠ 会员社群。** 企业、机关、图书馆、夜校的培训属于 [AI 培训项目](work/projects/ai-training/README.md)；课号只在自己的系列里有效。
 - **给学员的 ≠ 给讲师的 ≠ 给主办方的（红线）。** 同一场培训，课件、备课稿、方案是三种东西，分开写。
-- **课件有三种。** 建委自己去讲课用的课件（培训大纲、培训内容、演示用的 Word/Excel 案例）属于[培训](work/domains/training/README.md)；建委自己批量做、挂到小红书卖的教师课件模板属于[课件模板售卖](work/domains/self-media/teacher-courseware-store/README.md)（页面制作仍借 PPT 方法）；给老师做或美化的课件是客户订单，属于设计：有指定模板或要录课合成走[精品课](work/domains/design/graphic/ppt/premium-course/README.md)，没有约束走[自由视觉PPT](work/domains/design/graphic/ppt/ai-assisted-design/README.md)。教育领域说的**万彩微课就是 MG 动画**，走[微课与教育交互](work/domains/design/video/education/README.md)；企业的 MG 动画按普通视频走。
+- **课件有三种。** 建委自己去讲课用的课件（培训大纲、培训内容、演示用的 Word/Excel 案例）属于[培训](work/domains/training/README.md)；出售模板未说明用途时先问清，建委自己批量做、挂到小红书卖的教师课件模板属于[课件模板售卖](work/domains/self-media/teacher-courseware-store/README.md)（页面制作仍借 PPT 方法）；给老师做或美化的课件是客户订单，属于设计：按[PPT 入口](work/domains/design/graphic/ppt/README.md)分流，指定模板只替代定调。录制要求含糊时，先问是否只交课件、是否还要合成教师画面，再决定是否加读[精品课](work/domains/design/graphic/ppt/premium-course/README.md)。教育领域说的**万彩微课就是 MG 动画**，走[微课与教育交互](work/domains/design/video/education/README.md)；企业的 MG 动画按普通视频走。
 - **“出一份××培训”默认是课件。** 建委说“出一份培训”“做一场培训”，没提方案、大纲、主办方时，要交的是讲课用的课件，按课件行读；提了“方案”“大纲”“给主办方”才按方案行读（2026-12-01 用建委原话抽测时，这类说法被读成了方案）。
 - **路演 ≠ 演讲。** 路演、答辩是项目做出来后面对评委或投资人、要回答提问，归[商业化](work/domains/other/commercial/README.md)；演讲、分享是公开讲自己的观点，台下没有评委，归[培训](work/domains/training/README.md)。
 - **比赛宣传片、参赛视频 ≠ 创赛。** 只有大学生创新创业比赛才用创赛方法，其他比赛按[视频入口](work/domains/design/video/README.md)的比赛分流走。

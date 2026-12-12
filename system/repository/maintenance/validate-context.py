@@ -398,12 +398,19 @@ def closure(root, start, hops):
     return seen
 
 
+def matches_under(path, fragment):
+    """Match complete folder segments or a Markdown file named without its suffix."""
+    part = fragment.strip('/')
+    return bool(part) and ('/' + part + '/' in '/' + path or
+                           (not fragment.endswith('/') and ('/' + path).endswith('/' + part + '.md')))
+
+
 def check_route_cases(root):
     """AGENTS.md is the only routing. route-cases.json keeps Jianwei's ways of asking and what they must
     (not) lead to. Checked on every commit: every AGENTS task row has an example; every named file exists;
     every must-read file is reachable, so the entry chain cannot break silently: within ROW_HOPS links of the
     case's own AGENTS row, or within REACH_HOPS links of AGENTS.md when the case has no row. mustReadUnder /
-    mustNotReadUnder are folder fragments (some / no read path contains one); they only have a shape check here.
+    mustNotReadUnder both match whole folder segments or Markdown file stems.
     Reachability is a necessary condition, not proof a model follows it: that is sampled with route-eval.py."""
     agents, cases_path = root / 'AGENTS.md', root / ROUTE_CASES
     if not agents.is_file():
@@ -419,6 +426,7 @@ def check_route_cases(root):
         return [f'Invalid registry schema: {ROUTE_CASES}']
     rows = agents_task_rows(agents.read_text(encoding='utf-8-sig'))
     reachable = reachable_from_agents(root)
+    existing = set(repo_files(root))
     errors, covered, tasks = [], set(), set()
     for case in cases:
         task = case.get('task') if isinstance(case, dict) else None
@@ -446,8 +454,12 @@ def check_route_cases(root):
             errors.append(f'{ROUTE_CASES}: case needs agentsRow, mustRead, mustNotRead, mustReadUnder or mustNotReadUnder: {task[:30]}')
         if set(must) & set(must_not):
             errors.append(f'{ROUTE_CASES}: same file is both must and must-not: {task[:30]}')
+        for field in ('mustReadUnder', 'mustNotReadUnder'):
+            for fragment in fields[field]:
+                if not any(matches_under(p, fragment) for p in existing):
+                    errors.append(f'{ROUTE_CASES}: no file matches {field}: {fragment}')
         for rel in must + must_not:
-            if not (root / rel).is_file():
+            if rel not in existing:
                 errors.append(f'{ROUTE_CASES}: file does not exist: {rel}')
         known = [row for row in case_rows if row in rows]
         if known:
