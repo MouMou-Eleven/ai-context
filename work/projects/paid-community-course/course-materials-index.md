@@ -23,7 +23,7 @@
 - [第9课 · 报错不可怕：从"描述给 AI"到"让 AI 自己看"](https://hv21wf9uao9.feishu.cn/wiki/DGPIw6IeYiKO3wk9wO7cdkb8ngp)
 - [第10课 · 零代码打造专属浏览器插件](https://hv21wf9uao9.feishu.cn/wiki/ArPAwIqIdi4oKbkNd9nc588QnZW)
 - [第11课 · 小红书小游戏·小工具掘金实战 × 2026 AI 做游戏全景讲义](https://hv21wf9uao9.feishu.cn/wiki/Ci9ZwIEQqi2yHekwbpCczjbwnbe)
-- [第12课 · 从一个需求看懂该做什么工具](https://hv21wf9uao9.feishu.cn/wiki/OiZgweIeqiQpQIkPXcDcEPJunbb)
+- [第12课 · AI 编程系统总结：串起前 11 课，用 MCP 让 AI 从零建站](https://hv21wf9uao9.feishu.cn/wiki/OiZgweIeqiQpQIkPXcDcEPJunbb)
 
 ## 系统课程资料（保留原核验时的课号）
 
