@@ -6,7 +6,28 @@
 
 2026-09-13原宣传改稿对话中，建委明确确认12节AI编程系统课程已更新；最终介绍页revision 228与之相符。当前整体口径见[项目README](./README.md)，来源和前后差异见[修订](./revisions/2026-09-13-reader-questions-and-introduction.md)。下表是已有具体链接和归属证据的条目，不代表会员区完整目录；本次不补造其余逐课链接、最终标题或授课日期，也不把待归属和外部培训资料自动转入。
 
-## 系统课程资料
+## 第一期飞书目录（2026-12-13）
+
+按[系列课程](https://hv21wf9uao9.feishu.cn/wiki/P1ihwS8FHig6guk6cGMc81ybntX)子页面核对标题和链接。[AI 通识基础](https://hv21wf9uao9.feishu.cn/wiki/XjfNw5gd8iJEMHkphUCcbTddnwf)在学习区单列，不占编程课号。本轮回读先导、第12课和通识正文，目录顺序不证明单场授课或会员端播放状态。
+
+- [AI 编程先导：不是为了转行当程序员，而是为了多一种解决问题的能力](https://hv21wf9uao9.feishu.cn/wiki/RtadwFIH2iBfqdkOJ6ycQLtBncd)
+- [AI时代技术词典：普通人从开发前到上线后的关键节点](https://hv21wf9uao9.feishu.cn/wiki/MODXwIqpOiE7wqkk3s3cZQ17nid)
+- [第1课 · 先知道 AI 编程能帮你做什么，再看懂工具地图](https://hv21wf9uao9.feishu.cn/wiki/Gx7NwNqNaiaKMNkcsn1c8vC6nqe)
+- [第2课 · 保姆级实操：把普通电脑变成 AI 工作台，环境配置一次讲清](https://hv21wf9uao9.feishu.cn/wiki/GwBowJDDRi0pjhkGTThczVs6nlh)
+- [第3课 · Codex、Claude Code的全面详解（涵盖会员购买，中转站，模型能力解析等）](https://hv21wf9uao9.feishu.cn/wiki/CaXvwoIlciuslpkcjB9crbfnnA3)
+- [第4课 · AI时代的协作心法：从 Prompt 到 Skill、MCP、CLI、API 与 Harness](https://hv21wf9uao9.feishu.cn/wiki/VsvFwdyHRiHuDIkxx5gcM6nanmh)
+- [第5课 · 用 AI 做出并发布一个静态网页](https://hv21wf9uao9.feishu.cn/wiki/Pwo5wdyFIiB9qVkjFvVclENVnOf)
+- [第6课 · 网页背后的常识：图床、服务器、域名、备案](https://hv21wf9uao9.feishu.cn/wiki/RFYCwIPd0i7CeZk8e0ycT7Q2nuR)
+- [第7课 · 从想法到完整应用：百度秒哒的全链路讲解](https://hv21wf9uao9.feishu.cn/wiki/WkOYwPVKfi3tBTkRGjJczknqndj)
+- [第8课 · 利用Codex辅助秒哒开发全流程以及第7课秒哒内容的补充](https://hv21wf9uao9.feishu.cn/wiki/LYYxwgj0siJKi8kqv1Tc2QQ6nEd)
+- [第9课 · 报错不可怕：从"描述给 AI"到"让 AI 自己看"](https://hv21wf9uao9.feishu.cn/wiki/DGPIw6IeYiKO3wk9wO7cdkb8ngp)
+- [第10课 · 零代码打造专属浏览器插件](https://hv21wf9uao9.feishu.cn/wiki/ArPAwIqIdi4oKbkNd9nc588QnZW)
+- [第11课 · 小红书小游戏·小工具掘金实战 × 2026 AI 做游戏全景讲义](https://hv21wf9uao9.feishu.cn/wiki/Ci9ZwIEQqi2yHekwbpCczjbwnbe)
+- [第12课 · 从一个需求看懂该做什么工具](https://hv21wf9uao9.feishu.cn/wiki/OiZgweIeqiQpQIkPXcDcEPJunbb)
+
+## 系统课程资料（保留原核验时的课号）
+
+以下是历史正文和讲后记录，同一篇看飞书链接对应关系。例如原第3课协作心法现为第4课，原第7课报错处理现为第9课。
 
 | 主题与正文 | 社群归属依据 | 资料状态 | 最近正文核验（原记录） | 授课状态 |
 |---|---|---|---|---|
