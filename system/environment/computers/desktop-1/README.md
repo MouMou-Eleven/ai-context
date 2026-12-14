@@ -135,6 +135,14 @@ Codex -> CC Switch 本地端口 127.0.0.1:15721 -> 当前外部供应商
 - `codex doctor` 确认配置解析正常，`codex plugin list` 确认当前插件均为已安装并启用；本次不是网络故障或插件包丢失。
 - 变化摘要见 [`history.md`](./history.md)。
 
+## 本人克隆配音
+
+2026-12-14 核验。按[克隆口播方法](../../../../work/domains/self-media/video-scripts/voice-cloning.md)选表达状态。本机工作目录为 `F:\声音克隆`，使用本人第二次录音的参考片段。本地克隆权重为 VoxCPM 2 原版约 4.96 GB，独立 Python 3.12 和 CUDA 运行。转写检查也在本地进行。
+
+- AI 在该目录执行 `E:\Python\python.exe -B voice.py --script "稿件绝对路径" --output-dir "输出目录绝对路径" --style explain`。按任务把 `explain` 换成 `live` 或 `promo`。仅本地加 `--engine local`。普通任务默认自动选择引擎。
+- 自己使用时把正文写入 `配音稿.txt`，双击 `一键配音.cmd`，只按文稿推断语气。私密稿件用 `仅本地配音.cmd`。在新生成的时间目录里核对 `生成信息.txt` 和 `完整配音.wav`。
+- 云端型号为 `mimo-v2.5-tts-voiceclone`，核对[小米国内定价](https://mimo.mi.com/docs/zh-CN/price/pay-as-you-go)。本机设有每日限免提醒，换电脑需重新核对任务、运行环境与本机加密配置。
+
 ## 待处理
 
 - 新增的部分站点规则已经写入 Clash 持久配置，但在 2026-07-23 检查时，当前运行内核尚未全部加载。为避免中断正在执行的 Codex 任务，当时未强制重载；应在无活动任务的安全窗口重载后逐条验证。

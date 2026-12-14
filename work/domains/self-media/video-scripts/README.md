@@ -3,6 +3,7 @@
 | 文件 | 内容 |
 |---|---|
 | [`script-patterns.md`](./script-patterns.md) | 故事性、信息密度、推力结构、PREP 与 SCQA |
+| [`voice-cloning.md`](./voice-cloning.md) | 用建委的克隆音配音时，先按任务自动选授课、讲解或推广语气，再生成和验收音频 |
 
 ## 使用顺序
 

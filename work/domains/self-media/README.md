@@ -33,7 +33,7 @@ self-media/
 | 营销文章、推广文案、产品介绍和跨平台转化文字 | [`marketing-copy/README.md`](./marketing-copy/README.md) |
 | 朋友圈文案和连续朋友圈组合 | [`moments-copy/README.md`](./moments-copy/README.md) |
 | 社群公告、群内话术和资料承接说明 | [`community-copy/README.md`](./community-copy/README.md) |
-| 短视频口播和脚本 | [`video-scripts/README.md`](./video-scripts/README.md) |
+| 短视频口播、脚本和建委本人克隆配音 | [`video-scripts/README.md`](./video-scripts/README.md) |
 | 直播销售、评论关键词、资料与社群承接 | [`live-sales/README.md`](./live-sales/README.md) |
 | 做教师课件模板去卖：选类型和学段、找教材内容、按学期排上新、AI 制作流水线、小红书店铺 | [`teacher-courseware-store/README.md`](./teacher-courseware-store/README.md) |
 | 账号规划、成果展示、用户动机、内容测试和复盘 | [`experience/README.md`](./experience/README.md) |

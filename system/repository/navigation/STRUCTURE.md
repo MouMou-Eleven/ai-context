@@ -1308,7 +1308,8 @@ ai-context/
 │   │   │   │       └── upstream.json  结构化配置与索引
 │   │   │   └── video-scripts/  撰写口播与短视频脚本，按需衔接制作方法
 │   │   │       ├── README.md  口播与短视频脚本入口
-│   │   │       └── script-patterns.md  脚本结构模式
+│   │   │       ├── script-patterns.md  脚本结构模式
+│   │   │       └── voice-cloning.md  为建委本人克隆配音选择语气、生成引擎和验收方法
 │   │   └── training/  查备课、学员资料与复盘方法，先区分授课系列
 │   │       ├── knowledge-pack/  培训素材包：按课题分好的知识点（讲什么）
 │   │       │   ├── agents/  智能体功能：Skill、专家与专家团、连接器与 MCP、定时任务，让 AI 持续替人干活的几样能力
