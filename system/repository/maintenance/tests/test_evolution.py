@@ -316,6 +316,20 @@ class Evolution(unittest.TestCase):
             self.assertIn('按月归档', context)
             self.assertNotIn('该升级', context)
 
+    def test_review_day_rolls_over_at_beijing_midnight(self):
+        from datetime import datetime, timezone
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(evolution, 'datetime') as clock:
+            log = Path(tmp) / evolution.LOG
+            log.parent.mkdir(parents=True)
+            log.write_text(LOG_HEAD, encoding='utf-8')
+            for hour, minute, expected in [(15, 59, '未知'), (16, 0, '2026-11-13')]:
+                instant = datetime(2026, 11, 12, hour, minute, tzinfo=timezone.utc)
+                clock.now.side_effect = instant.astimezone
+                self.assertEqual(evolution.status(Path(tmp))['lastUpgrade'], expected)
+            self.assertEqual(evolution.status(Path(tmp), today=fixed_date(2026, 11, 12))['lastUpgrade'], '未知')
+
     def test_real_log_and_observations_parse(self):
         result = evolution.status(ROOT)
         self.assertRegex(result['lastUpgrade'], r'^\d{4}-\d{2}-\d{2}$')

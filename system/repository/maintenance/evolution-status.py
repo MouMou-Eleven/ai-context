@@ -11,7 +11,7 @@ triggers written there. Standard library only; never writes files.
 """
 import argparse
 from collections import Counter, defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -525,7 +525,9 @@ def status(root=ROOT, today=None):
     upgrade, unhandled ones stay and keep counting); trigger 4 excludes rows already reviewed on
     the upgrade date. Demotion candidates count links in both the log and its archive."""
     root = Path(root)
-    today = today or date.today()
+    # Log dates and review checkpoints use Beijing time, including on UTC runners.
+    if today is None:
+        today = datetime.now(timezone(timedelta(hours=8))).date()
     log_text = read(root, LOG)
     archive_text = read(root, ARCHIVE)
     warnings, unlinked_b, unmapped = [], [], []
@@ -650,7 +652,7 @@ if __name__ == '__main__':
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--hook', action='store_true')
-    parser.add_argument('--today', type=date.fromisoformat, help='测试用：按这一天计算超期，默认今天')
+    parser.add_argument('--today', type=date.fromisoformat, help='测试用：按这一天计算超期，默认按北京时间取今天')
     parser.add_argument('--compare', metavar='HASH', help='与上次升级提交对照试算，不改提醒')
     args = parser.parse_args()
     if args.compare is not None and args.hook:
