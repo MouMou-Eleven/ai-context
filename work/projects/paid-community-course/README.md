@@ -81,7 +81,7 @@ AI 超级个体陪跑社群，是一个面向普通人的长期、综合型 AI �
 
 来源：建委2026-09-12对回放归属的说明、2026-12-13对会员学习路径的修订及飞书目录回读。
 
-- [新人入口](https://hv21wf9uao9.feishu.cn/wiki/IZPdwbHtTiZfNmkTNGuc0QnUncb)：介绍学习区、公告区、资料区及首次学习与入群方式。
+- 新人入口：介绍学习区、公告区、资料区及首次学习与入群方式。
 - [学习区](https://hv21wf9uao9.feishu.cn/wiki/X22Dwh5qFiGtj6kvxSAcMUqSn0d)的[知识库使用指南](https://hv21wf9uao9.feishu.cn/wiki/WheJwpcmLiaIGAkDu98c99CcnBg)与[AI 通识基础](https://hv21wf9uao9.feishu.cn/wiki/XjfNw5gd8iJEMHkphUCcbTddnwf)同级。想了解目录先看指南，已有学习方向可以直接选已更新课程，其他方向不以编程课为前置。
 - 【公告区】公益分享与学员答疑只收录公益直播回放、社群学员答疑；系列课程回放在学习区对应课程页查看。
 - 直播安排、经验分享及最新信息在会员社群发布；未入群的会员联系社群老师。
