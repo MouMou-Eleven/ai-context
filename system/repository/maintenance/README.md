@@ -1,8 +1,10 @@
 # 仓库维护工具
 
-Python 3.10+ 标准库是跨平台校验与生成的唯一实现；Windows PowerShell 保留兼容入口。脚本分为只读检查、显式生成和非阻断桌面镜像，不在检查过程中静默修改或暂存文件。
+导航生成和仓库内容校验使用 Python 3.10+ 标准库；Windows PowerShell 保留兼容入口。脚本分为只读检查、显式生成和非阻断桌面镜像，不在检查过程中静默修改或暂存文件。
 
 ## 常用流程
+
+截图标注检查和全量单测还需要 Pillow（代码里导入的是 `PIL`）。首次运行时在执行测试的同一 Python 环境中运行 `python -m pip install "Pillow>=11"`。要复现 GitHub 的检查，用 Python 3.12 和[工作流](../../../.github/workflows/context-validation.yml)指定的版本。普通内容校验无需安装它。
 
 ```text
 python -B system/repository/maintenance/sync-navigation.py

@@ -10,6 +10,6 @@
 - [test_guards.py](./test_guards.py)：内容规则检查。故意构造本机路径、过长大脑条目、过长入口单元格、换了说法的重复规则和复活的退役说法，确认都会被拦下（来历小节和“已被取代”的句子不误拦）；AGENTS.md 不超过读取上限；当前仓库必须全部通过。
 - [test_evolution.py](./test_evolution.py)：进化机制。升级提醒只按日志和观察的内容触发（满 20 条、同一规则两次 B、两次 A、同类观察出现在两个项目），“冲突待定”的观察单独提示等建委定、不算该升级，升级当天及以前的行不计；会话开始钩子不到期时不输出、到期时输出合法 JSON；任何文件（含项目、案例）红线变多会被拦下；AGENTS 链到进化机制。
 
-执行：`python -B -m unittest discover -s system/repository/maintenance/tests -v`。测试使用临时目录和独立 Git 索引，不写实际工作区，也不推送。
+先按[维护工具说明](../README.md#常用流程)安装测试依赖。执行：`python -B -m unittest discover -s system/repository/maintenance/tests -v`。测试使用临时目录和独立 Git 索引，不写实际工作区，也不推送。
 
 2026-12-01：关键词路由（routes.json、context-route.py、context_retrieval.py）退役，依赖它的路由断言连同 test_real_tasks.py、test_retrieval.py、test_agents_routes.py 一起删除；其中的 287 句任务说法和“必须读到 / 不该读到”的断言已整理进 [route-cases.json](../../navigation/route-cases.json)，改由全新模型抽测。
