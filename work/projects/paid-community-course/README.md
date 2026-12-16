@@ -73,7 +73,7 @@ AI 超级个体陪跑社群，是一个面向普通人的长期、综合型 AI �
 | 内容原则 | 解决真实问题，适合新手小白，步骤清晰，保姆级 |
 | 知识沉淀 | 教程正文写入飞书；社群方向与课程规划维护在本项目，通用培训经验和自媒体方法分别回到所属领域 |
 | 流量入口 | 后续通过自媒体获取课程与社群流量 |
-| 当前介绍与报名页 | [飞书文档](https://hv21wf9uao9.feishu.cn/wiki/R9Gsw9KVuiLEppklfqHc1DuMnMg?from=from_copylink)，已加入微信小店商品二维码，可扫码查看并下单；2026-12-17 更新并回读第 265 版，保留首图和微信小店二维码，报名区补充新人入口链接。人称规则见[介绍页人称修订](./revisions/2026-09-15-reader-address-you-and-everyone.md)。首期论证见[同日口径校正](./revisions/2026-09-15-ai-programming-breadth-rationale-correction.md)，报名者问题串联见[介绍页修订](./revisions/2026-09-13-reader-questions-and-introduction.md)；对外统一使用“499 元 / 年”，见[会员口径修订](./revisions/2026-09-15-public-term-and-internal-continuity.md) |
+| 当前介绍与报名页 | [飞书文档](https://hv21wf9uao9.feishu.cn/wiki/R9Gsw9KVuiLEppklfqHc1DuMnMg?from=from_copylink)，2026-12-17 更新并回读第 279 版。报名流程为微信扫码下单，付款后私信微信小店客服申请入群。新人入口仅在报名后提供，公开介绍页不放会员入口链接或商品卡名称说明。人称规则见[介绍页人称修订](./revisions/2026-09-15-reader-address-you-and-everyone.md)。首期论证见[同日口径校正](./revisions/2026-09-15-ai-programming-breadth-rationale-correction.md)，报名者问题串联见[介绍页修订](./revisions/2026-09-13-reader-questions-and-introduction.md)；对外统一使用“499 元 / 年”，见[会员口径修订](./revisions/2026-09-15-public-term-and-internal-continuity.md) |
 | 介绍页读者称谓 | 面向读者的飞书社群介绍页以“你”为主要代称，需要指代群体时使用“大家”；不得在同一段直接交流正文中切换为“成员”或“学员”。“成员／学员”只用于内部规则、受众分类或第三人称事实记录。局部改稿前必须先检查相邻章节的人称，不能只保证单段成立 |
 | 关键营销原则 | 社群总定位与季度主题必须分开；报名页先列年费、跨期学习和各项权益，再用第一期学员成果引出第二期实战案例。免费教程和群内个性化答疑分别说明，讲师区只留履历，报名后放常见问题。需要深入解释首期为什么选择 AI 编程时，可以使用建委个人实践判断，但必须用具体工具与连接方式支撑：Codex、WorkBuddy、API、GitHub 项目与 Skill、MCP，以及它们在办公、内容提炼、AI 视频等任务中的用途；不得只写“目标表达、任务拆解、工具调用”等抽象能力。还要说明 AI 办公、AI 设计和 AI 视频会在后续阶段展开，不能写成普遍定律或社群只有编程。朋友圈可以借真实人物和对话展开，正式介绍页必须直接解释产品设计；两者可以共享论据，不能直接复制叙事语句。正式介绍页还要延续全文既有的“你／大家”称谓，不能换成内部视角的“成员／学员”。内部用技术名保证课程完整，对外用人群、场景和结果完成表达；职业案例只用于说明用途，不代表社群只服务某个行业 |
 
