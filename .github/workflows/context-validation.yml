@@ -24,5 +24,6 @@ jobs:
           python-version: "3.12"
       - run: python -B system/repository/maintenance/validate-context.py
       - name: Install screenshot test dependency
-        run: python -m pip install --only-binary=:all: Pillow==13.0.0
+        run: |
+          python -m pip install --only-binary=:all: Pillow==13.0.0
       - run: python -B -m unittest discover -s system/repository/maintenance/tests -v
