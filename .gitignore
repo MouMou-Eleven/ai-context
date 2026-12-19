@@ -16,6 +16,6 @@ Desktop.ini
 *.bak
 
 # AE dialog guard runtime files
-work/domains/design/video/common/tools/aeguard.log
-work/domains/design/video/common/tools/aeguard.pid
-work/domains/design/video/common/tools/guard.active
+work/domains/design/video/common/ae/tools/aeguard.log
+work/domains/design/video/common/ae/tools/aeguard.pid
+work/domains/design/video/common/ae/tools/guard.active
