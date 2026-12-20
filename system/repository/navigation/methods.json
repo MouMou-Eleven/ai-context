@@ -176,17 +176,17 @@
     },
     {
       "id": "ai-ae-collaboration",
-      "label": "AI与AE协作（两个AE MCP）",
+      "label": "AI 与 AE 协作（交互和批处理）",
       "status": "active",
       "path": "work/domains/design/video/common/ae/ai-ae-collaboration.md",
       "useWhen": "AI要在After Effects里读工程、改模板、做动画或包装、渲染出片时，不管片型（MG、自媒体、特效包装、企业片、创赛片）",
       "notFor": "只写AE风格的视频提示词，或只用Remotion、Python代码做动画不碰AE时；片型自己的版面和设计规则仍读片型目录",
-      "acceptance": "交付前检查表填实测值：用了哪个MCP的哪些工具、命令行脚本几次及原因、两个MCP版本、ae_proof结果；成片按出片检查的通用验收表查黑帧频闪接缝",
+      "acceptance": "交付前检查表填实测值：调用方式、版本、任务回执、分项计时与实际审查结果；成片按出片检查的通用验收表查黑帧频闪接缝",
       "entryPoints": [
         "work/domains/design/video/common/README.md"
       ],
       "evidence": "work/domains/design/video/common/ae/ai-ae-collaboration.md",
-      "source": "2026-11-23建委要求：装surehand，两个MCP写进视频共用方法由AI自己挑，先用自带工具不自己写脚本；通用操作要点从创赛片流程搬来",
+      "source": "2026-11-23建委要求：装surehand，两个MCP写进视频共用方法由AI自己挑，2026-12-21补多工程批处理和分项计时",
       "confirmedAt": "2026-11-23"
     },
     {
@@ -209,9 +209,9 @@
       "label": "创赛片AI代码与AE自动化流程",
       "status": "active",
       "path": "work/domains/design/video/promo/competition/ai-code-ae-pipeline.md",
-      "useWhen": "AI要实际做创赛片：代码出预览、用AE MCP改模板、做画面包装、按配音合成出片，或按建委反馈返修并沉淀经验时",
+      "useWhen": "AI要实际做创赛片：代码出预览、用AE交互或批量改模板、做画面包装、按配音合成出片，或按建委反馈返修并沉淀经验时",
       "notFor": "不用于教师微课；不固定所有视频的叙事顺序、设备、蓝色背景或镜头数量，按具体场景借鉴",
-      "acceptance": "先有代码预览定版面；改模板按预览版面实现；出片带真实配音并核对音画；每轮反馈按回流规则写入",
+      "acceptance": "无模板先出有声初版，有模板核变体与用途，查实际入场和配音，按镜头修改表反查版本与图层",
       "entryPoints": [
         "work/domains/design/video/promo/competition/README.md"
       ],
