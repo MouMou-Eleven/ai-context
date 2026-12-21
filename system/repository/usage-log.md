@@ -9,6 +9,7 @@
 
 | 日期 | 任务 | 读了 | 结果 | 失败类型 | 涉及规则 | 说明 |
 |---|---|---|---|---|---|---|
+| 2026-12-21 | 职规赛全栈开发工程师指定七页整图 | [设计原则](../../work/domains/design/common/design-principles/README.md)、[拆页与版式](../../work/domains/design/graphic/ppt/ai-assisted-design/layout-and-pagination.md)、[成品自查](execution-checks.md) | 返工 2 轮，待反馈，最近更新 2026-12-21 | 待核 | [图片裁切](../../work/domains/design/common/design-principles/images-and-charts.md#怎么检查) | 建委：“最关键的是没有设计感。”“图片都已经生成完了，怎么存放起来那么慢呢？”原会话中断后，补存三张已修整图并同步七图压缩包，逐张核对。独审提示年份和榜单边缘，核过原图，保留等比居中。 |
 | 2026-12-21 | 近月四盘项目占用清单 | [设备环境](../environment/README.md)、[磁盘专题](../environment/computers/desktop-1/disk-cleanup-and-codex-storage.md)、[成品自查](execution-checks.md) | 返工 0 轮，待反馈 | 待反馈 | — | 建委：“如果说是某一个项目的话，直接以项目名去写就好了。”按项目合并跨盘环节，缺日用系统区间补证，清单仅保存在本机。 |
 | 2026-12-21 | 精尺匠造第八幕三代项目名称替换 | [设计原则](../../work/domains/design/common/design-principles/README.md)、[出片检查](../../work/domains/design/video/common/video-craft/verification.md)、[创赛片改模板](../../work/domains/design/video/promo/competition/ae-template-layout.md)、[成品自查](execution-checks.md) | 返工 0 轮，待反馈 | 待反馈 | — | 建委：“只需要改这一个画面”。沿用 AE 动画，按红框核对三组六行，回填无水印版并导出小于 20 MB 的提交版。独立抽帧复核提示原光轨经过文字，按要求保留。 |
 | 2026-12-21 | 合同模板填写 | [商业化](../../work/domains/other/commercial/README.md)、[交付格式](../../work/domains/other/commercial/delivery-formats/README.md)、[内外稿](../../work/domains/other/commercial/experience/external-deliverable-language.md)、[设计原则](../../work/domains/design/common/design-principles/README.md)、[成品自查](execution-checks.md) | 返工 0 轮，待反馈 | 待反馈 | — | 建委：“该留空的留空，该填写填写”。替换模板旧信息，未定项留空，Word 重开比对和两页独立复看。 |
