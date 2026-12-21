@@ -56,11 +56,13 @@ ai-context/
 │   │   │   │   ├── ppt/  制作演示文稿时查内容组织与视觉设计要求
 │   │   │   │   │   ├── ai-assisted-design/  无强制模板PPT从内容拆页、首页定调到可编辑重建的完整协作方法
 │   │   │   │   │   │   ├── case-reference-rebuild-optics.md  设计图还原的光带定位、局部边缘光、自然渐变和低噪点照片返修证据
+│   │   │   │   │   │   ├── case-reference-split-fidelity.md  同一套24页PPT两种拆分做法的对比：返修点与七页高还原样例证据
 │   │   │   │   │   │   ├── case-self-intro-share-deck.md  外出分享用自我介绍PPT：代码直出、作品展示页排版纠错与动图素材处理
 │   │   │   │   │   │   ├── case-shanju-qiuming.md  山居秋暝报价、视觉迭代、分层制作与未验收边界的单一事实记录
 │   │   │   │   │   │   ├── layout-and-pagination.md  按任务拆页并用网格、层级、语义断行和实际渲染检查版式
 │   │   │   │   │   │   ├── prompt-playbook.md  按实际首页和当前页构思提示词，指导生成、重建与定点返修
 │   │   │   │   │   │   ├── README.md  按当前阶段发现自由视觉PPT流程，区分精品课并规定维护边界
+│   │   │   │   │   │   ├── reference-split.md  定稿美化图拆成可编辑PPT：认页核内容、可编辑边界、照片贴窗、光效分离与样页回测
 │   │   │   │   │   │   └── workflow.md  内容图文稿、报价确认、风格设计、分层重建与终审的阶段闸门
 │   │   │   │   │   ├── premium-course/  教师委托精品课的模板课件、素材、交互及验收经验
 │   │   │   │   │   │   ├── animation-and-geometry.md  按问答安排揭示，联合检查旋转中心、路径尺寸和箭头接合

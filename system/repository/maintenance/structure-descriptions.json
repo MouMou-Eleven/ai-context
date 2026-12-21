@@ -547,7 +547,9 @@
     "work/domains/training/knowledge-pack/audiences/power-engineering.md": "电力工程咨询：设计、技经、项目管理岗位的日常活儿、可交给 AI 的场景与专属风险",
     "work/domains/design/graphic/ppt/ai-assisted-design/case-reference-rebuild-optics.md": "设计图还原的光带定位、局部边缘光、自然渐变和低噪点照片返修证据",
     "system/repository/observations-archive.md": "观察归档：已处理完的观察原样保存，不占开工必读",
-    "work/domains/design/video/promo/competition/template-catalog.md": "创赛片模板类型目录：证书类、排版类、文字效果、数据页、产品案例等类型怎么识别、用在哪、改时注意、验收哪一行"
+    "work/domains/design/video/promo/competition/template-catalog.md": "创赛片模板类型目录：证书类、排版类、文字效果、数据页、产品案例等类型怎么识别、用在哪、改时注意、验收哪一行",
+    "work/domains/design/graphic/ppt/ai-assisted-design/reference-split.md": "定稿美化图拆成可编辑PPT：认页核内容、可编辑边界、照片贴窗、光效分离与样页回测",
+    "work/domains/design/graphic/ppt/ai-assisted-design/case-reference-split-fidelity.md": "同一套24页PPT两种拆分做法的对比：返修点与七页高还原样例证据"
   },
   "knowledgeLabels": {
     "README.md": "建委日常使用的四个主入口",
