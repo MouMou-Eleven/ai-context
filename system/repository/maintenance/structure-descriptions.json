@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "confirmedDate": "2026-12-08",
+  "confirmedDate": "2026-12-23",
   "descriptions": {
     "work/projects/yancut-ai/case-b3-loading-hotfixes.md": "言剪 B3 后加载热修复盘",
     "work/projects/yancut-ai/revisions/2026-09-27-b3-editor-runtime-and-rendering.md": "B3编辑器与动画任务交付、实测证据和未完成的生产渲染验证",
@@ -548,6 +548,9 @@
     "work/domains/design/graphic/ppt/ai-assisted-design/case-reference-rebuild-optics.md": "设计图还原的光带定位、局部边缘光、自然渐变和低噪点照片返修证据",
     "system/repository/observations-archive.md": "观察归档：已处理完的观察原样保存，不占开工必读",
     "work/domains/design/video/promo/competition/template-catalog.md": "创赛片模板类型目录：证书类、排版类、文字效果、数据页、产品案例等类型怎么识别、用在哪、改时注意、验收哪一行",
+    "work/domains/design/graphic/ppt/ai-assisted-design/component-check.md": "PPT 组件清单、结构核对与 PowerPoint 副本实测用法",
+    "work/domains/design/graphic/ppt/ai-assisted-design/check-components.py": "检查 PPTX 组件归属、原生类型、重复样式，按需导出独立移动和删除对照",
+    "work/domains/design/graphic/ppt/ai-assisted-design/test-components.py": "PPT 组件检查器的跨版式正反例与异常回归测试",
     "work/domains/design/graphic/ppt/ai-assisted-design/reference-split.md": "定稿美化图拆成可编辑PPT：认页核内容、可编辑边界、照片贴窗、光效分离与样页回测",
     "work/domains/design/graphic/ppt/ai-assisted-design/case-reference-split-fidelity.md": "同一套24页PPT两种拆分做法的对比：返修点与七页高还原样例证据"
   },

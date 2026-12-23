@@ -296,7 +296,7 @@
       "path": "work/domains/design/graphic/ppt/ai-assisted-design/workflow.md",
       "useWhen": "所有PPT的制作、美化、拆页、首页定调、双图逐页设计及设计图重建可编辑成品；有指定模板时模板代替首页定调",
       "notFor": "精品课的录课合成、教师留位与封面保护由精品课主导（页面美化仍用本流程）；已确认稿从当前阶段接续",
-      "acceptance": "内容图文稿先过关；风格图与内容图分工；完整素材用生图重建不裁碎；原生文字可编辑；静态、动画、播放分别验收",
+      "acceptance": "内容图文稿先过关；风格图与内容图分工；核对原件与图表用途，实测改字、换图、移动和删除，复查共用组件；静态、动画、播放分别验收",
       "entryPoints": [
         "work/domains/design/graphic/ppt/README.md",
         "work/domains/design/graphic/ppt/ai-assisted-design/README.md"
