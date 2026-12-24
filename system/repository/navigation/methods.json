@@ -294,16 +294,16 @@
       "label": "PPT设计：AI全流程协作",
       "status": "active",
       "path": "work/domains/design/graphic/ppt/ai-assisted-design/workflow.md",
-      "useWhen": "所有PPT的制作、美化、拆页、首页定调、双图逐页设计及设计图重建可编辑成品；有指定模板时模板代替首页定调",
+      "useWhen": "所有 PPT 的制作、美化、拆页、定调、逐页设计和可编辑还原。AI 按材料和页面任务选择做法，指定模板代替首页定调",
       "notFor": "精品课的录课合成、教师留位与封面保护由精品课主导（页面美化仍用本流程）；已确认稿从当前阶段接续",
-      "acceptance": "内容图文稿先过关；风格图与内容图分工；核对原件与图表用途，实测改字、换图、移动和删除，复查共用组件；静态、动画、播放分别验收",
+      "acceptance": "用真实图文试排，核对风格与内容依据、上色和回填差异、原件与图表用途，实测改字、换图、移动和删除。复查共用组件，静态、动画、播放分别验收",
       "entryPoints": [
         "work/domains/design/graphic/ppt/README.md",
         "work/domains/design/graphic/ppt/ai-assisted-design/README.md"
       ],
       "evidence": "work/domains/design/graphic/ppt/ai-assisted-design/case-shanju-qiuming.md",
-      "source": "建委完整口述确认、两段Codex聊天及真实素材和返修记录；跨行业效果尚未验证",
-      "confirmedAt": "2026-10-09"
+      "source": "建委口述、拆分返修及模板样本。建委认可按页选用五种制作思路，跨行业效果仍需逐单验证",
+      "confirmedAt": "2026-12-25"
     },
     {
       "id": "graphic-design-principles",

@@ -443,9 +443,9 @@
     "work/domains/development/tools/miaoda/topics/case-shiyichuang-r9-auth-lock.md": "十一创R9认证锁抢占报错、依赖实测、验收遗漏与云端热修保护",
     "work/domains/design/graphic/ppt/ai-assisted-design": "无强制模板PPT从内容拆页、首页定调到可编辑重建的完整协作方法",
     "work/domains/design/graphic/ppt/ai-assisted-design/README.md": "按当前阶段发现自由视觉PPT流程，区分精品课并规定维护边界",
-    "work/domains/design/graphic/ppt/ai-assisted-design/workflow.md": "内容图文稿、报价确认、风格设计、分层重建与终审的阶段闸门",
-    "work/domains/design/graphic/ppt/ai-assisted-design/layout-and-pagination.md": "按任务拆页并用网格、层级、语义断行和实际渲染检查版式",
-    "work/domains/design/graphic/ppt/ai-assisted-design/prompt-playbook.md": "按实际首页和当前页构思提示词，指导生成、重建与定点返修",
+    "work/domains/design/graphic/ppt/ai-assisted-design/workflow.md": "从现有材料接续，按页选设计做法、试排、制作与验收",
+    "work/domains/design/graphic/ppt/ai-assisted-design/layout-and-pagination.md": "拆页、文案分层、素稿上色、比例光影与页面实导检查",
+    "work/domains/design/graphic/ppt/ai-assisted-design/prompt-playbook.md": "按设计任务和实际参考写生成、上色、重建与返修指令",
     "personal/evidence": "背书表引用的证书、聘书等原件照片",
     "personal/evidence/miaoda-ai-gold-lecturer-2026-05.jpg": "百度秒哒 AI 金牌讲师荣誉证书照片（2026年5月签发）",
     "system/repository/maintenance/content-guards.py": "提交前拦截本机路径进方法、大脑条目过长、入口表过长、同一规则写在两处、任何文件红线数增加",
@@ -548,11 +548,11 @@
     "work/domains/design/graphic/ppt/ai-assisted-design/case-reference-rebuild-optics.md": "设计图还原的光带定位、局部边缘光、自然渐变和低噪点照片返修证据",
     "system/repository/observations-archive.md": "观察归档：已处理完的观察原样保存，不占开工必读",
     "work/domains/design/video/promo/competition/template-catalog.md": "创赛片模板类型目录：证书类、排版类、文字效果、数据页、产品案例等类型怎么识别、用在哪、改时注意、验收哪一行",
-    "work/domains/design/graphic/ppt/ai-assisted-design/component-check.md": "PPT 组件清单、结构核对与 PowerPoint 副本实测用法",
-    "work/domains/design/graphic/ppt/ai-assisted-design/check-components.py": "检查 PPTX 组件归属、原生类型、重复样式，按需导出独立移动和删除对照",
+    "work/domains/design/graphic/ppt/ai-assisted-design/component-check.md": "模板页检索、组件清单、结构核对与 PowerPoint 副本实测用法",
+    "work/domains/design/graphic/ppt/ai-assisted-design/check-components.py": "查候选模板的页与分组，核对 PPTX 组件、图片填充与移动删除",
     "work/domains/design/graphic/ppt/ai-assisted-design/test-components.py": "PPT 组件检查器的跨版式正反例与异常回归测试",
-    "work/domains/design/graphic/ppt/ai-assisted-design/reference-split.md": "定稿美化图拆成可编辑PPT：认页核内容、可编辑边界、照片贴窗、光效分离与样页回测",
-    "work/domains/design/graphic/ppt/ai-assisted-design/case-reference-split-fidelity.md": "同一套24页PPT两种拆分做法的对比：返修点与七页高还原样例证据"
+    "work/domains/design/graphic/ppt/ai-assisted-design/reference-split.md": "模板取件与回填、可编辑还原、照片贴窗、光效分离与样页回测",
+    "work/domains/design/graphic/ppt/ai-assisted-design/case-reference-split-fidelity.md": "职规赛拆分、整页设计反馈与模板取件实测"
   },
   "knowledgeLabels": {
     "README.md": "建委日常使用的四个主入口",

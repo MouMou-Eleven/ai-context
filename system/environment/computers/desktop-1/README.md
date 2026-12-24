@@ -32,6 +32,10 @@ Codex -> CC Switch 本地端口 127.0.0.1:15721 -> 当前外部供应商
 
 本地 `127.0.0.1` 已绕过系统代理，Codex 到 CC Switch 的本地通信不经过 Clash。WinHTTP 为直连；Windows 用户代理由 Clash 使用 `127.0.0.1:7890`。
 
+## PPTBox 本地素材库
+
+2026-12-25 核对。台式电脑1 当前使用“十一的PPT素材库”，源文件在 `E:\PPT插件\PPTBox安装包\资源库\十一的PPT素材库\data`。每份素材在独立子目录中，可按文件名找到 PPTX 和同目录的封面预览。F 盘另有同名位置，库切换后以软件当前选中的库和实际文件为准。检索与使用见[模板与组件](../../../../work/domains/design/graphic/ppt/ai-assisted-design/workflow.md#按内容找模板和组件默认)。
+
 ## 浏览器调用约定（2026-11-05建委明确要求）
 
 本机所有访问网页、查看在线对话、上传下载和网站验收的浏览器操作，统一通过 `ego-browser` 调用；不再另用Chrome扩展、侧边栏浏览器、Computer Use或独立Playwright/Chromium会话。每次先读已安装技能并运行 `ego-browser skill`，按当前工具指南执行。当前建委指定的技能入口是 `C:/Program Files/Citro Labs/ego lite/Application/0.6.2.7/ego-skills/ego-browser/SKILL.md`；版本目录变化时重新定位当前入口，不机械沿用旧版本路径。
