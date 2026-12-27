@@ -20,11 +20,17 @@
 |---|---|---|
 | 言剪AI | [MouMou-Eleven/yancut-ai](https://github.com/MouMou-Eleven/yancut-ai) | 先读[上下文项目](./yancut-ai/README.md)，源码以项目当前声明为准 |
 | 混世魔牛游戏 | [ai-programming-development](https://github.com/MouMou-Eleven/ai-programming-development)中的`projects/hunshi-moniu/` | 进入该源码目录README，核对基线、测试与状态 |
-| 建委JIANWEI 作品集网站 | [ai-programming-development 中的 projects/jianwei-portfolio/](https://github.com/MouMou-Eleven/ai-programming-development/tree/main/projects/jianwei-portfolio)（历史登记） | 2026-10-03 远端 README 为 JIANWEI Digital Field 数字场景网站（建委 2026-11-27 说明：参加美学黑客松做的网站；页面效果推荐组合在该目录 `docs/recommended-effect-combination.md`），不能认定已同步秒哒 R44；当前本地工作树见下方项目边界 |
+| 建委JIANWEI 作品集网站 | [ai-programming-development 中的 projects/jianwei-portfolio/](https://github.com/MouMou-Eleven/ai-programming-development/tree/main/projects/jianwei-portfolio)（历史登记） | 2026-10-03 远端 README 为 JIANWEI Digital Field 数字场景网站（建委 2026-11-27 说明：参加美学黑客松做的网站；页面效果推荐组合在该目录 `docs/recommended-effect-combination.md`），不能用来认定秒哒现行版本。见下方项目边界和[数据库约定](#建委作品集的数据库约定) |
 
-**项目边界（红线，建委 2026-10-03 明确纠正，2026-11-13 再次确认）**：建委JIANWEI 作品集网站（建委JIANWEI独立设计师在线平台）与言剪AI（建委的 AI 剪辑项目）是两个独立项目，不要混为一谈。作品集已核实的本地工作树为 `F:/Codex_Workspaces/2026-09-06/c-users-administrator-documents-codex-2026-4/work/r42-app`（非 Git checkout），含 R42/R43 交付记录；已收到 R44 云端差异包，尚未确认为完整同步基线。`F:/桌面文件/言剪AI归档版`、应用 `app-enipq7iozwn5`、v75 和 `MouMou-Eleven/yancut-ai` 均属于言剪AI，不能套用到作品集。即使聊天窗口混入另一项目内容，也应按项目名、源码证据、应用与仓库重新定位，不能跨项目覆盖、制包或推送。`ai-context` 是跨项目上下文仓库，不属于任何一个项目。
+**项目边界（红线，建委 2026-10-03 明确纠正，2026-11-13 再次确认）**：建委JIANWEI 作品集网站（建委JIANWEI独立设计师在线平台）与言剪AI（建委的 AI 剪辑项目）是两个独立项目，不要混为一谈。作品集已核实的本地工作树为 `F:/Codex_Workspaces/2026-09-06/c-users-administrator-documents-codex-2026-4/work/r42-app`（非 Git checkout）。接手时先看该目录 AGENTS.md 顶部交接，对照秒哒应用 `app-e6qfpypd02yp` 与[正式站](https://jianwei.appmiaoda.com/)的实际版本，再核对本轮涉及的文件。`F:/桌面文件/言剪AI归档版`、应用 `app-enipq7iozwn5`、v75 和 `MouMou-Eleven/yancut-ai` 均属于言剪AI，不能套用到作品集。即使聊天窗口混入另一项目内容，也应按项目名、源码证据、应用与仓库重新定位，不能跨项目覆盖、制包或推送。`ai-context` 是跨项目上下文仓库，不属于任何一个项目。
 
 新项目登记源码位置、公开范围、基线和待确认项；不复制完整工程到上下文仓库。涉及秒哒分包再读[部署方法](../domains/development/tools/miaoda/workflow.md)。
+
+## 建委作品集的数据库约定
+
+建委于 2026-12-27 确认，百度秒哒可选开发和正式环境共用数据库，也可分别用独立的库。为方便维护，**建委 JIANWEI 作品集选择了共用数据库（单环境）**。保留这个选择，未经建委确认不切换。此决定只适用于本项目。
+
+在开发环境保存业务记录、导入数据或执行数据库迁移，都会直接影响正式库。保留已有作品、素材、会员记录和原文件。开发验证优先只读，写入测试用本地隔离数据，不清库、不用样例覆盖历史内容。涉及线上变更时，按[单环境兼容与备份步骤](../domains/development/tools/miaoda/topics/backend-storage.md)执行。
 
 <!-- generated-projects:start -->
 ## 当前项目与活动入口
