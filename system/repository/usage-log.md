@@ -9,6 +9,7 @@
 
 | 日期 | 任务 | 读了 | 结果 | 失败类型 | 涉及规则 | 说明 |
 |---|---|---|---|---|---|---|
+| 2026-12-28 | 四盘已结项目、测试构建和指定旧会话分批清理 | [设备环境](../environment/README.md)、[磁盘清理](../environment/computers/desktop-1/disk-cleanup-and-codex-storage.md)、[执行检查](execution-checks.md) | 0轮，分批核验 | — | — | 区分正式开发目录与隔离测试副本；先验保留成片，按父子依赖核查指定对话。以卷可用空间变化为准，路径和会话清单只留本机。 |
 | 2026-12-28 | 电脑清理项目编号补漏与会话分组 | [设备环境](../environment/README.md)、[磁盘清理](../environment/computers/desktop-1/disk-cleanup-and-codex-storage.md)、[执行检查](execution-checks.md)、[设计原则](../../work/domains/design/common/design-principles/README.md) | 两轮复核与补充，待反馈 | 待反馈 | — | “不要只列大的，像这种小的也要列出来”。沿用旧号，补列小目录，分开归档、删除确认和仅缺索引。明细仅存本机。 |
 | 2026-12-28 | Codex 视频对话频繁断流排查与兼容修复 | [设备](../environment/README.md)、[台式电脑1](../environment/computers/desktop-1/README.md)、[网络排障](../environment/computers/desktop-1/network-and-codex.md)、[执行检查](execution-checks.md)、[观察记录](observations.md)、[写入](ingestion-workflow.md)、[进化机制](evolution.md) | 返工0轮，待原窗口反馈，最近更新 2026-12-28 | 待反馈 | — | 两条对话在工具返回音频后断流。合成静音复现，仅修正对应模型输入声明。新进程两种音频历史测试正常，原对话离线检查不再包含音频输入项。独审提示区分临时测试与原窗口，未重启或代跑任务。 |
 | 2026-12-27 | ChatGPT 桌面端本地对话置顶排障 | [设备](../environment/README.md)、[台式电脑1](../environment/computers/desktop-1/README.md)、[网络](../environment/computers/desktop-1/network-and-codex.md)、[自查](execution-checks.md) | 用户返工 0 轮，待验证 | 待核 | [运行中不重启](../environment/computers/desktop-1/README.md#操作禁区) | “这个置顶的按钮为什么用不了？帮我修复一下。”菜单和应用置顶接口失败，官方同步长连接反复报错。通过内置本地分区操作置顶目标，界面及列表复核原 12 条顺序保留。已备专用启动入口，任务运行中未重启，原按钮仍待复测。 |
