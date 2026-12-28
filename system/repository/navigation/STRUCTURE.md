@@ -1286,8 +1286,11 @@ ai-context/
 │   │   │   │   └── README.md  朋友圈文案入口
 │   │   │   ├── README.md  内容传播与个人IP经营入口
 │   │   │   ├── recorded-courses/  为独自跟学的学员制作录播视频、同步逐字课件和可用练习
+│   │   │   │   ├── code-rendered-demo.md  录播课用代码重建软件界面做操作演示：好处、做法、可复用样例工程与验收
+│   │   │   │   ├── mg-style-library.md  代码化 MG 的 15 种风格清单、系列课与自媒体口播的选风格规则和用法
 │   │   │   │   ├── README.md  从口语逐字稿到录屏、动画、出镜与跟做验收
-│   │   │   │   └── reference-notes.md  两条教程的时间点、表达手段与录课取舍
+│   │   │   │   ├── reference-notes.md  两条教程的时间点、表达手段与录课取舍
+│   │   │   │   └── review-prompt.md  录播课通篇审查提示词：把抽象要求写成 AI 能逐条检查的话，附原培训版为什么好用
 │   │   │   ├── teacher-courseware-store/  用AI流水线量产对应最新教材的教师课件模板，在小红书开店售卖
 │   │   │   │   ├── content-sources-and-calendar.md  教材内容从哪来，按学期上下册提前上新的时效规则
 │   │   │   │   ├── market-and-products.md  为什么做教师课件、三种课件类型、按学段定风格

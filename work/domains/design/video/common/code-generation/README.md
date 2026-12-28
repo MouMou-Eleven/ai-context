@@ -10,7 +10,7 @@
 |---|---|---|---|
 | [三维场景与运镜](./3d-scene/README.md) | 程序化搭建三维场景，设计镜头路线，渲染成片 | 智慧工厂、产线、园区、设备原理动画 | 有实战经验 |
 | [成片上叠加包装](./footage-overlay/README.md) | 已经有拍好或生成好的视频，在上面逐帧画标注、面板、坐标、扫描线、标题条 | 实拍厂房上标设备位置和空间坐标，镜头上加装备名条 | 有实战经验 |
-| MG 图形动画 | 用图形、图标、文字和数据做讲解动画 | 流程图、数据增长、概念讲解 | 暂无实战经验；可编辑参数化动画先看 [Remotion Skill](../../../../other/skills/jianwei-ai-community-remotion-video/README.md) |
+| MG 图形动画 | 用图形、图标、文字和数据做讲解动画 | 流程图、数据增长、概念讲解；录播课用代码重建界面做操作演示见[用代码重建界面来做演示](../../../../self-media/recorded-courses/code-rendered-demo.md)，15 种 MG 风格见[代码化 MG 风格库](../../../../self-media/recorded-courses/mg-style-library.md) | 录播课已有一套界面演示样板工程和外部风格库（2026-12-28）；本目录的方法正文待第一单 MG 后补；可编辑参数化动画先看 [Remotion Skill](../../../../other/skills/jianwei-ai-community-remotion-video/README.md) |
 | 手绘效果 | 线条逐笔画出、手绘质感的插画动画 | 手绘白板讲解、笔画生长 | 暂无实战经验 |
 
 暂无经验的门类，做第一单时先按本页的通用流程做，做完先问建委要不要新建门类（按[写入规范](../../../../../../system/repository/ingestion-workflow.md)给出放进已有位置和新建两个方案），同意后再建，把学到的写进去。不提前建空目录。

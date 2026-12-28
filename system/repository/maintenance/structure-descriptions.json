@@ -555,7 +555,10 @@
     "work/domains/design/graphic/ppt/ai-assisted-design/check-components.py": "查候选模板的页与分组，核对 PPTX 组件、图片填充与移动删除",
     "work/domains/design/graphic/ppt/ai-assisted-design/test-components.py": "PPT 组件检查器的跨版式正反例与异常回归测试",
     "work/domains/design/graphic/ppt/ai-assisted-design/reference-split.md": "模板取件与回填、可编辑还原、照片贴窗、光效分离与样页回测",
-    "work/domains/design/graphic/ppt/ai-assisted-design/case-reference-split-fidelity.md": "职规赛拆分、整页设计反馈与模板取件实测"
+    "work/domains/design/graphic/ppt/ai-assisted-design/case-reference-split-fidelity.md": "职规赛拆分、整页设计反馈与模板取件实测",
+    "work/domains/self-media/recorded-courses/code-rendered-demo.md": "录播课用代码重建软件界面做操作演示：好处、做法、可复用样例工程与验收",
+    "work/domains/self-media/recorded-courses/mg-style-library.md": "代码化 MG 的 15 种风格清单、系列课与自媒体口播的选风格规则和用法",
+    "work/domains/self-media/recorded-courses/review-prompt.md": "录播课通篇审查提示词：把抽象要求写成 AI 能逐条检查的话，附原培训版为什么好用"
   },
   "knowledgeLabels": {
     "README.md": "建委日常使用的四个主入口",
