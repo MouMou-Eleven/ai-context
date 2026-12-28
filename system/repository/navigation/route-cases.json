@@ -3,6 +3,7 @@
   "principle": "AGENTS.md 是唯一的读取入口，这里不写任何关键词规则。只存“建委会怎么说 → 按入口读下去必须读到 / 不该读到的文件”。agentsRow 对应 AGENTS.md 任务表的第一格，必读文件按那一行当前的链接算，不在这里重抄。题意明确触发的条件项写进 mustRead，要求准确文件。提交检查只核对：每行都有示例、文件都存在、必读文件顺着链接到得了（有 agentsRow 的从那一行的链接起两步内，没有的从 AGENTS.md 起三步内）；mustReadUnder / mustNotReadUnder 是目录片段：两者均按完整目录段或省略 .md 的文件名匹配仓库里的真实文件，前者必读，后者禁读；读得对不对由全新模型抽测（route-eval.py）。from 如实写来源：“建委原话 日期”是建委原句（可删路径链接，不改写）；“AI 编写：…”是 AI 写的句子，测不出建委真实说法，抽测时用 --from 建委原话 单独算一组。agentsRow 可以是一行，也可以是几行的列表（一句话同时属于几类任务）。新增示例只用建委原话。建委原话的 agentsRow 和目录断言是 AI 标的，标错了按实际改。usedToFix 写日期：这句话已经被用来改过入口或调过评分条件，不再算抽测成绩，抽测要用新的原话。",
   "cases": [
     {"task": "下周我要去一个行业大会做主题分享，讲AI怎么改变工作，帮我准备内容", "agentsRow": "准备演讲 / 对外分享 / 主题分享（台下是听众，没有评委）", "from": "AI 编写：入口表示例"},
+    {"task": "因为现在相当于是在做录播课，把课程做出来。", "agentsRow": "制作线上录播课、录课逐字稿、配套学员文档和实操教程视频（学员自己看视频学习）", "mustRead": ["work/domains/self-media/recorded-courses/README.md"], "mustNotReadUnder": ["work/domains/training/standards/courseware-style"], "usedToFix": "2026-12-28", "from": "建委原话 2026-12-28"},
     {"task": "给济南城市建设集团宣传岗写一节培训课件，讲提示词怎么写", "agentsRow": "写培训**课件** / 分享资料 / 课堂文档（讲什么、怎么讲）", "from": "AI 编写：入口表示例"},
     {"task": "给城建集团宣传岗写一节培训课件，讲怎么用AI写宣传稿", "agentsRow": "写培训**课件** / 分享资料 / 课堂文档（讲什么、怎么讲）", "from": "AI 编写：入口表示例"},
     {"task": "帮我写一份给银行员工的AI办公培训课件，3小时", "agentsRow": "写培训**课件** / 分享资料 / 课堂文档（讲什么、怎么讲）", "mustRead": ["system/expression/voice-samples.md", "work/domains/training/knowledge-pack/README.md", "work/domains/training/standards/course-design.md", "work/domains/training/standards/courseware-style.md"], "from": "AI 编写：入口表示例"},

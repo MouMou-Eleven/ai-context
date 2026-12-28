@@ -12,6 +12,7 @@ self-media/
 ├── marketing-copy/ 营销文案与推广文章
 ├── moments-copy/   朋友圈文案
 ├── community-copy/ 社群文案与话术
+├── recorded-courses/ 线上录播课制作
 ├── video-scripts/  口播视频与脚本结构
 ├── live-sales/     直播销售与内容承接
 ├── teacher-courseware-store/ 教师课件模板售卖（小红书店铺）
@@ -33,6 +34,7 @@ self-media/
 | 营销文章、推广文案、产品介绍和跨平台转化文字 | [`marketing-copy/README.md`](./marketing-copy/README.md) |
 | 朋友圈文案和连续朋友圈组合 | [`moments-copy/README.md`](./moments-copy/README.md) |
 | 社群公告、群内话术和资料承接说明 | [`community-copy/README.md`](./community-copy/README.md) |
+| 线上录播课制作、同步逐字课件与操作演示 | [线上录播课制作](./recorded-courses/README.md) |
 | 短视频口播、脚本和建委本人克隆配音 | [`video-scripts/README.md`](./video-scripts/README.md) |
 | 直播销售、评论关键词、资料与社群承接 | [`live-sales/README.md`](./live-sales/README.md) |
 | 做教师课件模板去卖：选类型和学段、找教材内容、按学期排上新、AI 制作流水线、小红书店铺 | [`teacher-courseware-store/README.md`](./teacher-courseware-store/README.md) |

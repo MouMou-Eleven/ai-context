@@ -19,6 +19,7 @@
 | 任务 | 必读 |
 |---|---|
 | 准备演讲 / 对外分享 / 主题分享（台下是听众，没有评委） | [培训入口](work/domains/training/README.md) + [演讲与分享方法](work/domains/training/standards/speech-and-sharing.md) + [口语样稿](system/expression/voice-samples.md) |
+| 制作线上录播课、录课逐字稿、配套学员文档和实操教程视频（学员自己看视频学习） | [线上录播课制作](work/domains/self-media/recorded-courses/README.md) 主导，按其中链接加读；讲师现场或直播授课用下一行 |
 | 写培训**课件** / 分享资料 / 课堂文档（讲什么、怎么讲） | [培训入口](work/domains/training/README.md) → [课件风格](work/domains/training/standards/courseware-style.md)（分阶段读，定稿前补完其余节） + [口语样稿](system/expression/voice-samples.md) + [课程设计](work/domains/training/standards/course-design.md) + [素材包说明](work/domains/training/knowledge-pack/README.md)，再读这节课讲到的每个课题文件（提示词、Skill、办公、PPT……）；讲排错、跨岗位入门、版本更新类的课加读[特定课型](work/domains/training/standards/course-types.md)；培训对象是具体岗位加读[岗位与行业场景](work/domains/training/knowledge-pack/README.md#按受众岗位与行业) |
 | 写培训**方案 / 大纲**（给主办方） | [素材包说明](work/domains/training/knowledge-pack/README.md)（已点名的课题直接找对应文件，其他课题先选再读） + [对外方案写法](work/domains/training/standards/proposal-and-outline.md) + [岗位与行业场景](work/domains/training/knowledge-pack/README.md#按受众岗位与行业)（有对应岗位时） + [内外稿边界](work/domains/other/commercial/experience/external-deliverable-language.md)；Word 加读[政企排版](work/domains/other/commercial/delivery-formats/gov-enterprise-word.md)；含讲师介绍加读[个人信息](personal/README.md) |
 | 写实操教程、保姆级教程（不管讲什么主题） | [教程写法](work/domains/training/standards/tutorial-writing.md) + 主题所在领域的方法 |
