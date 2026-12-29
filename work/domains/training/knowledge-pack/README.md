@@ -53,7 +53,7 @@
 | | [宣传设计](./publicity/visual-design.md) | 海报的课堂演示和交付两种做法、画面怎么写；AI 影像四种形式与提示词；Lovart 品牌套件四步 |
 | | [公开信息搜集与汇总](./publicity/public-info.md) | AI 搜索回到原始出处、定时汇总公开报道 |
 | **building/ 做工具** | [工作台与小工具](./building/workbench.md) | 个人工作台、发布成链接、数据不能上云时的本机小工具 |
-| | [AI 编程](./building/ai-coding.md) | AI 编程和我的关系、五类工具、需求怎么写、网页常识、报错先看哪里、报错怎么交代 |
+| | [AI 编程](./building/ai-coding.md) | AI 编程和我的关系、五类工具、需求怎么写、开店讲域名和备案、用电脑讲服务器配置和对象存储、报错先看哪里、报错怎么交代 |
 | **audiences/ 按受众** | [宣传岗](./audiences/publicity-staff.md)、[电力工程咨询](./audiences/power-engineering.md) | 这个岗位用什么例子、特有的风险和说法 |
 | **tools/ 工具操作** | [WorkBuddy](./tools/workbuddy.md) | 按知识点分节的按钮、入口、限制和核实日期 |
 | **figures/ 配图库** | [配图库](./figures/README.md) | 建委认可、跨场次复用的课件配图：全景图、技能作业包、渐进式披露、五步、创建菜单 |
