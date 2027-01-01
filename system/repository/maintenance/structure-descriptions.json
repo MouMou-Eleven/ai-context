@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "confirmedDate": "2026-12-23",
+  "confirmedDate": "2027-01-02",
   "descriptions": {
     "work/projects/yancut-ai/case-b3-loading-hotfixes.md": "言剪 B3 后加载热修复盘",
     "work/projects/yancut-ai/revisions/2026-09-27-b3-editor-runtime-and-rendering.md": "B3编辑器与动画任务交付、实测证据和未完成的生产渲染验证",
@@ -197,9 +197,9 @@
     "work/domains/self-media/live-sales/README.md": "直播销售与转化入口",
     "work/domains/self-media/experience/media-growth.md": "账号增长与内容规划",
     "work/domains/self-media/experience/README.md": "自媒体经验索引",
-    "work/domains/self-media/recorded-courses": "为独自跟学的学员制作录播视频、同步逐字课件和可用练习",
-    "work/domains/self-media/recorded-courses/README.md": "从口语逐字稿到录屏、动画、出镜与跟做验收",
-    "work/domains/self-media/recorded-courses/reference-notes.md": "两条教程的时间点、表达手段与录课取舍",
+    "work/domains/self-media/recorded-courses": "先写能照着录的飞书课件，再按实录制作画面，已有课按问题返修",
+    "work/domains/self-media/recorded-courses/README.md": "按新选题、改旧稿、已有录音、配画面和审查选择下一步",
+    "work/domains/self-media/recorded-courses/production-workflow.md": "从选题、逐字稿和录前试演，到按实录配画面、改旧课和验收",
     "work/domains/self-media/teacher-courseware-store": "用AI流水线量产对应最新教材的教师课件模板，在小红书开店售卖",
     "work/domains/self-media/teacher-courseware-store/README.md": "课件模板生意总览：全流程、每步读哪、待定项",
     "work/domains/self-media/teacher-courseware-store/market-and-products.md": "为什么做教师课件、三种课件类型、按学段定风格",
@@ -556,9 +556,10 @@
     "work/domains/design/graphic/ppt/ai-assisted-design/test-components.py": "PPT 组件检查器的跨版式正反例与异常回归测试",
     "work/domains/design/graphic/ppt/ai-assisted-design/reference-split.md": "模板取件与回填、可编辑还原、照片贴窗、光效分离与样页回测",
     "work/domains/design/graphic/ppt/ai-assisted-design/case-reference-split-fidelity.md": "职规赛拆分、整页设计反馈与模板取件实测",
-    "work/domains/self-media/recorded-courses/code-rendered-demo.md": "录播课用代码重建软件界面做操作演示：好处、做法、可复用样例工程与验收",
+    "work/domains/self-media/recorded-courses/code-rendered-demo.md": "核对真实界面，按实录控制输入、点击、推镜和反馈，附可复用工程",
     "work/domains/self-media/recorded-courses/mg-style-library.md": "代码化 MG 的 15 种风格清单、系列课与自媒体口播的选风格规则和用法",
-    "work/domains/self-media/recorded-courses/review-prompt.md": "录播课通篇审查提示词：把抽象要求写成 AI 能逐条检查的话，附原培训版为什么好用"
+    "work/domains/self-media/recorded-courses/review-prompt.md": "按已有材料逐段查稿、查画面，给出可替换的原句、镜头和复验位置",
+    "work/domains/self-media/recorded-courses/case-script-to-screen.md": "对照讲稿、配图与视频，查阅跨选题写法和旧课镜头返修实例"
   },
   "knowledgeLabels": {
     "README.md": "建委日常使用的四个主入口",
@@ -690,6 +691,13 @@
       "competition",
       "enterprise",
       "product"
+    ],
+    "work/domains/self-media/recorded-courses": [
+      "production-workflow.md",
+      "review-prompt.md",
+      "code-rendered-demo.md",
+      "mg-style-library.md",
+      "case-script-to-screen.md"
     ]
   }
 }
