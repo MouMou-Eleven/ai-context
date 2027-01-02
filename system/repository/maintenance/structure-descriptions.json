@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "confirmedDate": "2027-01-02",
+  "confirmedDate": "2027-01-03",
   "descriptions": {
     "work/projects/yancut-ai/case-b3-loading-hotfixes.md": "言剪 B3 后加载热修复盘",
     "work/projects/yancut-ai/revisions/2026-09-27-b3-editor-runtime-and-rendering.md": "B3编辑器与动画任务交付、实测证据和未完成的生产渲染验证",
@@ -290,6 +290,9 @@
     "work/domains/design/video/education/case-little-leaf-microcourse-mv.md": "《小树叶》AI 教师音乐微课商单案例",
     "system/repository/navigation/methods.json": "方法登记：唯一正文、用途、边界、验收与短表位置；不写触发词",
     "system/repository/navigation/route-cases.json": "说法回归集：建委会怎么说 → 必须读到 / 不该读到的文件",
+    "system/repository/maintenance/route-check.py": "按交付物核对拟读知识、条件冲突和原文读取阶段",
+    "system/repository/maintenance/review-evidence.py": "按导出版本、时间窗和指定对象查画面证据缺口并归并告警",
+    "system/repository/maintenance/tests/test_selection.py": "选读关系、分段原文、视觉证据和异常输入的正反例",
     "system/repository/maintenance/route-eval.py": "说法回归抽测：给全新模型出题并对照必读文件打分",
     "system/repository/maintenance/tests/test_route_cases.py": "说法回归集的提交检查与抽测打分",
     "system/repository/maintenance/tests/test_entry_docs.py": "入口文件结构：AGENTS 链接存在、单一规则家、来源锚点、视频共用写入表",

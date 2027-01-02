@@ -1,6 +1,6 @@
 # AI 读取和写入本仓库的规则
 
-这是杨建委（建委）的长期上下文仓库：他是谁、怎么想、会做什么、在做什么。任何 AI（GPT、Claude、GLM、Gemini 等，不论哪个版本）接到建委的任务都按本页执行。本页是唯一入口，读完本页就知道下一步读什么，不需要运行脚本。本页的规则对所有模型一样，不因为换了模型就换一套做法。
+这是杨建委（建委）的长期上下文仓库：他是谁、怎么想、会做什么、在做什么。任何 AI（GPT、Claude、GLM、Gemini 等，不论哪个版本）接到建委的任务都按本页执行。本页是唯一入口，读完本页就知道下一步读什么，没有 Python 也能照表找。本页的规则对所有模型一样，不因为换了模型就换一套做法。
 
 ## 一、读取：接到任务怎么找经验
 
@@ -11,6 +11,8 @@
 ### 第 2 步：按下表读文件
 
 按交付物逐项查表，同一项命中几行就读几行。每项再沿入口找点名的课题、项目和符合条件的加读文件。必读看完正文，只看标题或目录不算。注明分阶段的按文件内指引读，定稿前补齐，拿不准就读全文。本轮已读且版本没变的内容可复用。
+
+跨领域、录播画面、易混或返工的任务，先按上文判断，再用 `python -B system/repository/maintenance/route-check.py 录播 出片 视频代码 --plan 拟读路径` 这样的[只读核对](system/repository/maintenance/README.md#选读核对默认)查漏和多选，用 `--list` 查分类。先查歧义、错路和多选，再补漏，不把两张清单直接相加。每项交付分开核，合并共用正文。范围、阶段或依据变了再核，不逐镜调用。条件不明、程序不可用或与正文有出入时，回原文判断。
 
 读完表里的文件，再打开[观察记录](system/repository/observations.md)，按本次的项目名和交付物类别（课件、PPT、视频、方案等）找状态为“待定”的行。同类成品在适用条件下照做，留意项目别名和不同说法。拿不准范围就通读待定行。
 
@@ -32,7 +34,7 @@
 | 做任何 PPT（含自我介绍、作品集、公司介绍）、PPT 美化、课件美化或排版、首页定调、设计图转可编辑 PPT | [PPT入口](work/domains/design/graphic/ppt/README.md) → [自由视觉PPT](work/domains/design/graphic/ppt/ai-assisted-design/README.md) + [拆页与版式](work/domains/design/graphic/ppt/ai-assisted-design/layout-and-pagination.md)；只在录课合成或教师出镜时加读精品课 |
 | 视频：宣传片、微课、故事片、AI 视频提示词 | [视频入口](work/domains/design/video/README.md) → 对应片型目录；要写视频提示词再读 [Seedance](work/domains/design/video/common/ai-generation/seedance/README.md) |
 | AI 自己动手做视频：剪辑、包装、加特效 / 字幕 / 标题 / 标注、做动画、出成片（不管用户提没提代码，不管用哪种做法） | [视频通用设计与验收](work/domains/design/video/common/video-craft/README.md)（含[出片检查](work/domains/design/video/common/video-craft/verification.md)）+ [设计原则与审美](work/domains/design/common/design-principles/README.md)；再按做法加读对应文件夹（给了 AE 模板或样片就用 AE，读下一行，不写代码；没给才读 ai-generation、code-generation、blender）；片型照常读上一行，比赛视频再读该比赛目录 |
-| AI 操作 After Effects：改 AE 模板、在 AE 里做动画或包装、渲染 AE 工程（任何片型，不管用户提没提 MCP） | [AI 与 AE 协作](work/domains/design/video/common/ae/ai-ae-collaboration.md)：交互用 MCP，多工程按任务选择批处理，开工先查版本。用现成模板加读[改 AE 模板的设计判断](work/domains/design/video/common/ae/ae-template-design.md)。片型和设计照常读上两行 |
+| AI 操作 After Effects：改 AE 模板、在 AE 里做动画或包装、渲染 AE 工程（任何片型，不管用户提没提 MCP） | [AI 与 AE 协作](work/domains/design/video/common/ae/ai-ae-collaboration.md)：交互用 MCP，多工程按任务选择批处理，开工先查版本；用现成模板加读[改 AE 模板的设计判断](work/domains/design/video/common/ae/ae-template-design.md)。片型和设计照常读上两行 |
 | 用百度秒哒开发 | [秒哒入口](work/domains/development/tools/miaoda/README.md)（先看顶部平台识别）→ 按其中的流程表选一条；测试、交付、界面照样读下一行的[通用开发经验](work/domains/development/experience/README.md)；加功能、改功能、加一种类型或页面、往已有网站发新内容，或报告新旧不一致、某个入口看不到或搜不到、新页面变丑时，必读[加功能、改功能的影响面](work/domains/development/experience/delivery-and-testing.md#加功能改功能先列影响面新界面沿用同级的旧样式默认) |
 | 其他网站 / 应用 / 编程 | [开发入口](work/domains/development/README.md) + [通用开发经验](work/domains/development/experience/README.md)；加功能、改功能、加一种类型或页面、往已有网站发新内容，或报告新旧不一致、某个入口看不到或搜不到、新页面变丑时，必读[加功能、改功能的影响面](work/domains/development/experience/delivery-and-testing.md#加功能改功能先列影响面新界面沿用同级的旧样式默认)；有界面时加读[设计原则与审美](work/domains/design/common/design-principles/README.md) |
 | 教育智能体 / 学科应用 / 课堂业务系统开发（任何平台） | [教育行业入口](work/domains/development/industry-cases/education/README.md) + [学科融合方法](work/domains/development/industry-cases/education/subject-integration/classroom-agent-design.md)；教师课件和微课制作仍走设计 |

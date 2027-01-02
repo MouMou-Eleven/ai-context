@@ -33,6 +33,20 @@ RULE_FILES = {
     'system/expression/corrections.md',
     'system/repository/navigation/route-cases.json',
     'system/repository/navigation/methods.json',
+    # test_selection 核对的项目、领域关系入口和分段正文。视频共用方法已由 RULE_PREFIXES 覆盖。
+    'system/repository/navigation/projects.json',
+    'work/domains/design/video/README.md',
+    'work/domains/design/common/design-principles/README.md',
+    'work/domains/design/common/design-principles/aesthetic-vocabulary.md',
+    'work/domains/design/graphic/ppt/ai-assisted-design/README.md',
+    'work/domains/design/graphic/README.md',
+    'work/domains/design/README.md',
+    'work/domains/design/video/promo/competition/README.md',
+    'work/domains/training/README.md',
+    'work/domains/development/experience/README.md',
+    'work/domains/self-media/recorded-courses/README.md',
+    'work/domains/self-media/recorded-courses/production-workflow.md',
+    'work/domains/training/standards/courseware-style.md',
 }
 
 

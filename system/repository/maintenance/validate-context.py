@@ -2,6 +2,7 @@
 import argparse
 from collections import defaultdict
 from datetime import date
+from functools import cache
 import hashlib
 import json
 import os
@@ -359,17 +360,9 @@ def markdown_links(root, rel):
     return found
 
 
-def reachable_from_agents(root, hops=REACH_HOPS):
+def reachable_from_agents(root, hops=REACH_HOPS, *, links=None):
     """Files an AI can reach by following links from AGENTS.md in at most `hops` steps."""
-    seen, frontier = {'AGENTS.md'}, ['AGENTS.md']
-    for _ in range(hops):
-        following = []
-        for rel in frontier:
-            for target in markdown_links(root, rel) - seen:
-                seen.add(target)
-                following.append(target)
-        frontier = following
-    return seen
+    return closure(root, {'AGENTS.md'}, hops, links=links)
 
 
 def case_agents_rows(case):
@@ -385,13 +378,14 @@ def case_agents_rows(case):
     return None
 
 
-def closure(root, start, hops):
+def closure(root, start, hops, *, links=None):
     """Files reachable from `start` by following Markdown links at most `hops` times (start included)."""
+    links = markdown_links if links is None else links
     seen, frontier = set(start), list(start)
     for _ in range(hops):
         following = []
         for rel in frontier:
-            for target in markdown_links(root, rel) - seen:
+            for target in links(root, rel) - seen:
                 seen.add(target)
                 following.append(target)
         frontier = following
@@ -425,7 +419,10 @@ def check_route_cases(root):
     if not isinstance(cases, list):
         return [f'Invalid registry schema: {ROUTE_CASES}']
     rows = agents_task_rows(agents.read_text(encoding='utf-8-sig'))
-    reachable = reachable_from_agents(root)
+    # Reuse outgoing links only inside this one validation of one snapshot.
+    # Each subsequent check starts from disk again, including after edits to a README.
+    links_for_check = cache(markdown_links)
+    reachable = reachable_from_agents(root, links=links_for_check)
     existing = set(repo_files(root))
     errors, covered, tasks = [], set(), set()
     for case in cases:
@@ -464,7 +461,8 @@ def check_route_cases(root):
         known = [row for row in case_rows if row in rows]
         if known:
             # A row case must reach its extra files from its own rows' links, not from anywhere in AGENTS.md.
-            near = closure(root, set().union(*(rows[row][0] for row in known)), ROW_HOPS)
+            near = closure(root, set().union(*(rows[row][0] for row in known)), ROW_HOPS,
+                           links=links_for_check)
             where, hops = f'入口表“{known[0][:12]}”这一行的链接', ROW_HOPS
         else:
             near, where, hops = reachable, 'AGENTS.md', REACH_HOPS
@@ -493,6 +491,10 @@ def validate(root=ROOT):
         errors.extend(load_module('content-guards', root).check(root, files))
     except (OSError, ValueError, KeyError, TypeError) as exc:
         errors.append(f'Cannot run content guards: {exc}')
+    try:
+        load_module('route-check', root).Graph(root).catalog()
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        errors.append(f'Cannot check reading relations: {exc}')
     secret_errors, duplicate_warnings = check_sensitive_and_duplicates(root, files)
     errors.extend(secret_errors)
     warnings.extend(duplicate_warnings)

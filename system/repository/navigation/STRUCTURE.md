@@ -1575,6 +1575,8 @@ ai-context/
 │       │   ├── pre-commit.py  跨平台维护或执行脚本
 │       │   ├── README.md  校验与桌面同步说明
 │       │   ├── relink.py  移动文件后批量修正仓库内的相对链接与路径引用
+│       │   ├── review-evidence.py  按导出版本、时间窗和指定对象查画面证据缺口并归并告警
+│       │   ├── route-check.py  按交付物核对拟读知识、条件冲突和原文读取阶段
 │       │   ├── route-eval.py  说法回归抽测：给全新模型出题并对照必读文件打分
 │       │   ├── structure-descriptions.json  结构化配置与索引
 │       │   ├── structure-viewer.template.html  HTML 思维导图界面与交互模板
@@ -1591,6 +1593,7 @@ ai-context/
 │       │   │   ├── test_methods.py  跨领域方法发现、误触发与登记维护回归
 │       │   │   ├── test_route_cases.py  说法回归集的提交检查与抽测打分
 │       │   │   ├── test_seedance.py  视频提示词自动调用、误触发和按需读取回归
+│       │   │   ├── test_selection.py  选读关系、分段原文、视觉证据和异常输入的正反例
 │       │   │   └── test_title_matrix.py  跨平台维护或执行脚本
 │       │   ├── validate-context.ps1  结构、索引与链接校验脚本
 │       │   ├── validate-context.py  跨平台维护或执行脚本
@@ -1656,4 +1659,4 @@ ai-context/
 
 各入口的分工见[仓库运行](../README.md)。命名使用kebab-case，固定工具文件名除外；文本UTF-8与LF，使用相对链接，凭据不入库。
 
-*结构最后确认：2027-01-02*
+*结构最后确认：2027-01-03*

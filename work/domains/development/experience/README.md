@@ -2,6 +2,16 @@
 
 不绑定某个工具、所有 AI 编程项目都能用的经验。某个工具特有的做法放在 `tools/<工具>/`，比如[秒哒](../tools/miaoda/README.md)；某个项目自己的事实放在 `projects/<项目>/`。
 
+<!--选读
+编程 选定 界面 无界面
+秒哒 选定 界面 无界面
+无界面 相斥 界面
+界面 专属 frontend-ui-quality-standards.md
+改功能 依赖 delivery-and-testing.md
+交付测试 依赖 delivery-and-testing.md
+后端 专属 backend-auth-payment.md
+-->
+
 ## 内容
 
 | 内容 | 文件 | 什么时候读 |
